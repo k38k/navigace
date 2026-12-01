@@ -96,7 +96,11 @@ h1 { font: 800 19px/1.1 var(--font-display); margin: 0; letter-spacing: -.01em; 
 .chip svg { width: 16px; height: 16px; }
 
 .stops { display: flex; flex-direction: column; gap: 6px; position: relative; }
-.stop { position: relative; display: flex; align-items: center; gap: 8px; }
+.stop { position: relative; display: flex; align-items: center; gap: 6px; border-radius: 14px; transition: transform .15s ease; }
+.stop.dragging { transition: none; z-index: 40; background: var(--panel); box-shadow: var(--shadow); }
+.drag { cursor: grab; touch-action: none; }
+.drag:active { cursor: grabbing; }
+.stops-hint { margin: -2px 0 0 34px; }
 .pin { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 800 12px var(--font-display); color: #fff; }
 .pin.s { background: var(--go); }
 .pin.m { background: var(--accent); }
@@ -352,6 +356,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
     </div>
 
     <div class="stops" id="stops"></div>
+    <p class="hint stops-hint" id="stops-hint" hidden>Pořadí změníš tažením za ≡. Trasa se hned přepočítá.</p>
     <div class="links">
       <button class="link" id="add-stop"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Přidat zastávku</button>
       <button class="link" id="swap"><svg class="i" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>Prohodit</button>
@@ -697,16 +702,76 @@ function startApp() {
         me.innerHTML = '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
         me.addEventListener("click", useMyLocation);
         row.appendChild(me);
-      } else if (i < state.stops.length - 1) {
-        var rm = el("button", "icon-btn"); rm.title = "Odebrat zastávku"; rm.setAttribute("aria-label", "Odebrat zastávku");
+      } else if (state.stops.length > 2) {
+        var rm = el("button", "icon-btn"); rm.title = "Odebrat bod"; rm.setAttribute("aria-label", "Odebrat bod " + pinLetter(i));
         rm.innerHTML = '<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';
         rm.addEventListener("click", function () { state.stops.splice(i, 1); renderStops(); autoRoute(); });
         row.appendChild(rm);
       }
+      if (state.stops.length > 2) {
+        var hd = el("button", "icon-btn drag"); hd.title = "Přesunout (táhni nahoru nebo dolů)";
+        hd.setAttribute("aria-label", "Přesunout bod " + pinLetter(i) + ", šipkami nahoru a dolů");
+        hd.innerHTML = '<svg class="i" viewBox="0 0 24 24"><path d="M5 8h14M5 12h14M5 16h14"/></svg>';
+        hd.addEventListener("pointerdown", function (e) { dragStop(e, i, row, hd); });
+        hd.addEventListener("keydown", function (e) {
+          var to = e.key === "ArrowUp" ? i - 1 : e.key === "ArrowDown" ? i + 1 : -1;
+          if (to < 0 || to >= state.stops.length) return;
+          e.preventDefault(); moveStop(i, to);
+          var nh = $("stops").children[to].querySelector(".drag"); if (nh) nh.focus();
+        });
+        row.appendChild(hd);
+      }
       setupSearch(input, list, i);
       box.appendChild(row);
     });
+    $("stops-hint").hidden = state.stops.length < 3;
     syncMarkers();
+  }
+  // přesun bodu v seznamu (A, B, C…) a nový výpočet trasy
+  function moveStop(from, to) {
+    if (from === to) return;
+    var s = state.stops.splice(from, 1)[0];
+    state.stops.splice(to, 0, s);
+    renderStops(); autoRoute();
+  }
+  // tažení prstem / myší za úchyt ≡
+  function dragStop(e, i, row, handle) {
+    if (e.button > 0) return;
+    e.preventDefault();
+    var rows = Array.prototype.slice.call($("stops").children);
+    var rects = rows.map(function (r) { return r.getBoundingClientRect(); });
+    var gap = rows.length > 1 ? rects[1].top - rects[0].bottom : 6, h = rects[i].height + gap;
+    var y0 = e.clientY, target = i, moved = false;
+    try { handle.setPointerCapture(e.pointerId); } catch (x) {}
+    row.classList.add("dragging");
+    function move(ev) {
+      var dy = ev.clientY - y0; if (Math.abs(dy) > 4) moved = true;
+      var lo = rects[0].top - rects[i].top, hi = rects[rects.length - 1].top - rects[i].top;
+      dy = Math.max(lo - 10, Math.min(hi + 10, dy));
+      row.style.transform = "translateY(" + dy + "px)";
+      var cy = rects[i].top + rects[i].height / 2 + dy;
+      target = i;
+      for (var k = 0; k < i; k++) { if (cy < rects[k].top + rects[k].height / 2) { target = k; break; } }
+      for (var k2 = rects.length - 1; k2 > i; k2--) { if (cy > rects[k2].top + rects[k2].height / 2) { target = k2; break; } }
+      rows.forEach(function (r, k) {
+        if (k === i) return;
+        var sh = 0;
+        if (target > i && k > i && k <= target) sh = -h;
+        if (target < i && k >= target && k < i) sh = h;
+        r.style.transform = sh ? "translateY(" + sh + "px)" : "";
+      });
+    }
+    function up() {
+      handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("pointerup", up);
+      handle.removeEventListener("pointercancel", up);
+      rows.forEach(function (r) { r.style.transform = ""; });
+      row.classList.remove("dragging");
+      if (moved && target !== i) moveStop(i, target);
+    }
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", up);
+    handle.addEventListener("pointercancel", up);
   }
   function syncMarkers() {
     markers.forEach(function (m) { m.remove(); }); markers = [];
@@ -731,7 +796,7 @@ function startApp() {
     syncMarkers();
     if (rev) reverse(i, lat, lon);
   }
-  function autoRoute() { state.exclude = []; if (state.stops.every(Boolean)) findRoute(); else clearRoute(); }
+  function autoRoute() { state.exclude = []; if (state.stops.filter(Boolean).length >= 2) findRoute(); else clearRoute(); }
   // ---------- ťuknutí do mapy ----------
   var coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches;
   // vzdálenost bodu na obrazovce od čáry trasy v pixelech
@@ -780,10 +845,12 @@ function startApp() {
     setStop(i, e.lngLat.lat, e.lngLat.lng, null, true);
     autoRoute();
   });
+  // nový bod se přidá na konec (dosavadní cíl se stane zastávkou), pořadí jde pak změnit tažením
   $("add-stop").addEventListener("click", function () {
-    if (state.stops.length >= 7) { toast("Víc než 5 zastávek zatím nejde."); return; }
-    state.stops.splice(state.stops.length - 1, 0, null); renderStops();
-    var inp = $("stop-" + (state.stops.length - 2)); if (inp) inp.focus();
+    if (state.stops.length >= 10) { toast("Víc než 10 bodů (A–J) nejde."); return; }
+    var empty = state.stops.findIndex(function (s) { return !s; });
+    if (empty < 0) { state.stops.push(null); renderStops(); empty = state.stops.length - 1; }
+    var inp = $("stop-" + empty); if (inp) inp.focus();
   });
   $("swap").addEventListener("click", function () { state.stops.reverse(); renderStops(); autoRoute(); });
   // auto = start se vyplnil sám podle GPS (quiet === true), jinak ťuknutí na tlačítko polohy
@@ -1120,7 +1187,7 @@ function startApp() {
           m = Object.assign({}, m, { verbal_pre_transition_instruction: m.verbal_pre_transition_instruction });
         }
         if (!last && isEnd(m)) {
-          m = Object.assign({}, m, { instruction: "Zastávka " + pinLetter(li + 1), verbal_pre_transition_instruction: "Dorazili jste na zastávku.", verbal_transition_alert_instruction: "Dorazíte na zastávku." });
+          m = Object.assign({}, m, { instruction: "Zastávka " + pinLetter(state.legStops ? state.legStops[li + 1] : li + 1), verbal_pre_transition_instruction: "Dorazili jste na zastávku.", verbal_transition_alert_instruction: "Dorazíte na zastávku." });
         }
         var lanes = null, mp = t.pts[m.begin_shape_index];
         if (t.lanes && mp) t.lanes.forEach(function (x) { if (!lanes && hav(x.p, mp) < 30) lanes = x.lanes; });
@@ -1138,8 +1205,10 @@ function startApp() {
   var busy = 0;
   function findRoute(opts) {
     opts = opts || {};
-    var pts = opts.from ? [opts.from].concat(opts.rest) : state.stops;
-    if (!pts.every(Boolean)) return Promise.resolve(false);
+    var legStops = opts.from ? [-1].concat(opts.restIdx) : [];
+    if (!opts.from) state.stops.forEach(function (s, i) { if (s) legStops.push(i); });
+    var pts = legStops.map(function (i) { return i < 0 ? opts.from : state.stops[i]; });
+    if (pts.length < 2 || !pts.every(Boolean)) return Promise.resolve(false);
     var my = ++busy, c = costing();
     if (!opts.silent) {
       var out = $("out"); out.textContent = "";
@@ -1149,7 +1218,7 @@ function startApp() {
     for (var i = 0; i < pts.length - 1; i++) legs.push(routeLeg(pts[i], pts[i + 1], c));
     return Promise.all(legs).then(function (res) {
       if (my !== busy) return false;
-      state.legs = res; buildPlan();
+      state.legs = res; state.legStops = legStops; buildPlan();
       if (!opts.silent) { state.showAlts = true; render(true); }
       return true;
     }).catch(function (e) {
@@ -1810,7 +1879,7 @@ function startApp() {
     document.body.classList.add("nav"); map.resize();
     ["banner", "navbar", "navside"].forEach(function (id) { $(id).hidden = false; });
     $("b-lanes").hidden = true; $("tr-ask").hidden = true;
-    var dst = state.stops[state.stops.length - 1];
+    var dst = state.stops.filter(Boolean).pop();
     $("n-sub").textContent = dst ? "Cíl: " + dst.label : "";
     $("recenter").hidden = true;
     $("sim-speed").hidden = !sim; $("sim-speed").textContent = "×" + nav.simX;
@@ -2002,11 +2071,11 @@ function startApp() {
     say(msg || "Přepočítávám trasu.");
     var plan = state.plan, legIdx = 0;
     while (legIdx < plan.legEnds.length - 1 && plan.legEnds[legIdx] < nav.lastIdx) legIdx++;
-    var rest = state.stops.slice(legIdx + 1);
+    var restIdx = (state.legStops || []).slice(legIdx + 1).filter(function (i) { return i >= 0 && state.stops[i]; });
     var hd = nav.prevPos ? Math.round(bearing(nav.prevPos, p)) : null;
     var oldHz = plan.hz || [];
     var oldTr = plan.tr;
-    findRoute({ silent: true, quietFail: !!done, from: { lat: p[0], lon: p[1], heading: hd }, rest: rest }).then(function (ok) {
+    findRoute({ silent: true, quietFail: !!done, from: { lat: p[0], lon: p[1], heading: hd }, restIdx: restIdx }).then(function (ok) {
       nav.rerouting = false;
       if (done) done(ok && nav.active);
       if (!ok || !nav.active) return;
