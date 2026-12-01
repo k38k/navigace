@@ -1,0 +1,48 @@
+# Poznámky pro Clauda – navigace
+
+Uživatel: Olda. Piš česky, tykej, oslovuj „Oldo“. Není programátor: vysvětluj jednoduše, bez technických výrazů, a výsledky ukazuj (screenshoty).
+Přehled pro uživatele je v `README.md`. Po každé úpravě do něj doplň funkci a řádek do „Historie úprav“.
+
+## Nasazení
+- Celá aplikace je jeden soubor `index.html` (HTML + CSS + JS, bez build kroku).
+- GitHub Pages z větve `main` → https://k38k.github.io/navigace/. Uživatel chce změny rovnou živě: commit a push na `main` (zveřejnění trvá ~20 s).
+- Commity česky.
+
+## Struktura `index.html`
+- Heslo: `#gate`, SHA-256 hash v konstantě `HASH`; po zadání se uloží do `localStorage["navigace-klic"]` a spustí `startApp()`.
+- `startApp()` obsahuje sekce označené komentáři `// ---------- … ----------`:
+  ikony manévrů, třídy silnic, formáty, geometrie, den / noc, mapa, zastávky, ťuknutí do mapy, hledání adres, vozidla, možnosti trasy, hlas, výpočet trasy, výšky mostů a podjezdů, dopravní informace (TomTom Traffic), vykreslení, navigace.
+- Stav: `state = { stops, legs, plan, showAlts, exclude }`; `state.plan` má `pts` ([lat, lon]), `cum` (metry od startu), `mans` (manévry s `at`, `lanes`), `hz` (podjezdy/tonáž), `tr` (dopravní omezení), `trState`, `trAt`.
+- Mapové vrstvy se zakládají v `setupLayers()` při každém `style.load` (přepnutí den/noc mění styl). Data zdrojů nastavuj vždy přes `setSrc(id, data)`, ne `map.getSource().setData()`, jinak se po přepnutí stylu ztratí.
+
+## Externí služby
+| Služba | K čemu |
+|---|---|
+| `valhalla1.openstreetmap.de` | výpočet trasy (`/route`, `costing` truck/auto, `alternates: 3`, `exclude_polygons`), třídy silnic (`/trace_attributes`), jízdní pruhy (stejný dotaz s `format: "osrm"`, `intersections[0].lanes`) |
+| `photon.komoot.io` | hledání adres a reverzní geokódování |
+| `tiles.openfreemap.org` | mapové styly `liberty` (den) a `dark` (noc) |
+| `unpkg.com` | MapLibre GL 4.7.1 |
+| Overpass (`overpass-api.de`, `maps.mail.ru`, `overpass.private.coffee`, `overpass.kumi.systems`) | výšky podjezdů, mosty, `maxweight`; bývají přetížené |
+| `api.tomtom.com` | Traffic Incident Details v5 (`/traffic/services/5/incidentDetails`, bbox po ~35 km úsecích, `categoryFilter=1,6,7,8,9,14`). Klíč zadává uživatel v aplikaci (`localStorage["navigace-doprava"]`), **nikdy ho nedávej do kódu ani do repozitáře**. |
+
+TomTom Routing (truck, traffic, cs-CZ, lanes) funguje s klíčem uživatele, ale neumí vynechat II./III. třídy → zatím nepoužito (rozhodnuto s uživatelem 1. 12. 2026). Uživatel nechce nic platit; bezplatný limit ~2 500 dotazů/den.
+
+## Nastavená pravidla (uživatel je chtěl takhle)
+- Doprava při jízdě: kontrola každých **5 min** (`300000` v `onFix`), dotaz na přepočet **15 km** před omezením, opakování po **5 min** s aktuální vzdáleností (`nav.trAsked[id] = čas`). Navigace nikdy nepřepočítá trasu kvůli provozu sama.
+- Ťuknutí na trasu ji jen vybere (tolerance 32 px dotyk / 18 px myš), start a cíl se nemění. Ťuknutí do mapy zadá jen chybějící bod.
+- Start se vyplní z GPS (`useMyLocation(true)`), ručně zadaný start se nepřepisuje (`stops[0].auto`).
+- Den/noc automaticky podle východu a západu slunce (`sunTimes`), přepínač Auto/Den/Noc.
+- Musí zůstat: vynechání II./III. tříd a nezpevněných cest, rozměry vozidla.
+
+## localStorage
+`navigace-klic` (heslo), `navigace-vozidla`, `navigace-trasa`, `navigace-hlas`, `navigace-vzhled`, `navigace-poloha`, `navigace-doprava` (TomTom klíč).
+
+## Testování
+- Cloudové prostředí **„navigace“** má povolené všechny hosty výše (vč. `api.tomtom.com`, `unpkg.com`, `k38k.github.io`).
+- Playwright (předinstalovaný): otevři `file:///…/index.html`; na `file:` je k dispozici `window.__t = { state, map, startNav, stopNav, nav() }`.
+  Heslo přeskočíš v `addInitScript` nastavením `localStorage["navigace-klic"]` na hodnotu `HASH`.
+  Polohu nastav přes `geolocation` + `permissions: ['geolocation']` v kontextu.
+- Dopravu jde testovat podvrženou odpovědí (`page.route('https://api.tomtom.com/**')`) s incidentem z bodů `state.plan.pts`.
+- Jízda nanečisto: `__t.startNav(true)`, posun přes `__t.nav().simAlong`.
+- Z `file:` Overpass hází CORS chyby; to je jen kvůli testu z disku, na GitHub Pages funguje.
+- Před pushem: `node --check` na vytažený `<script>` a test v prohlížeči (mobil 390×844 i počítač 1280×800).

@@ -1,1 +1,78 @@
-# navigace
+# Navigace pro dodávky a nákladní auta
+
+**Odkaz:** https://k38k.github.io/navigace/
+
+Navigace běží v prohlížeči v telefonu i v počítači. Při prvním otevření chce heslo, potom si ho zařízení pamatuje.
+
+---
+
+## Co navigace umí
+
+### Plánování trasy
+- **Start se vyplní sám** podle polohy telefonu („Moje poloha“). Když ho zadáš ručně, nepřepíše se.
+- Cíl zadáš napsáním adresy. Přidat jde až 5 zastávek, start a cíl se dají prohodit.
+- **Typ trasy:** Hlavní silnice / Nejrychlejší / Nejkratší.
+- **Silnice a poplatky:** vypnutí II. a III. tříd, vyhnutí se placeným úsekům a tunelům, trajektům a nezpevněným cestám.
+- **Vozidlo:** výška, šířka, délka a hmotnost. Trasa se vyhne místům, kam vozidlo nesmí. Vlastní vozidla se dají uložit.
+- **Víc tras najednou:** ťukni na trasu v mapě (stačí i kousek vedle čáry) a zůstane jen ta. Start ani cíl se ťuknutím nezmění. Tlačítko „Ukázat všechny trasy na mapě“ vrátí ostatní trasy.
+- Ťuknutí do prázdné mapy zadá jen chybějící bod, už zadaný start a cíl nepřepíše.
+- **Podjezdy a mosty:** seznam podjezdů na trase s výškou a omezení hmotnosti, která vozidlo překračuje.
+- **Dopravní informace:** kolony, uzavírky, nehody a práce na silnici na trase. Tlačítko „Hledat objížďku“.
+
+### Při jízdě
+- Nahoře **velká šipka** se vzdáleností k odbočce a **jízdní pruhy** (svítí ty správné; jen tam, kde jsou zapsané v mapě).
+- Vlevo **boční panel:** rychlost, kilometry do cíle, zbývající čas a čas příjezdu.
+- **Hlasové pokyny** v češtině, dají se ztlumit.
+- **Upozornění dopředu** na nízký podjezd a omezení hmotnosti (až 1,5 km předem, u nebezpečných míst ještě jednou těsně před nimi).
+- **Provoz se kontroluje každých 5 minut.** Na kolonu, uzavírku nebo nehodu navigace upozorní **15 km předem** a zeptá se, jestli má trasu přepočítat. Sama ji nikdy nepřepočítá. Když řidič odpoví „Ne“, upozornění se **za 5 minut zopakuje** s aktuální vzdáleností, dokud je omezení před ním.
+- Když řidič sjede z trasy, navigace ji sama přepočítá.
+- „Jízda nanečisto“ projede trasu bez GPS, aby šly slyšet pokyny.
+
+### Vzhled
+- **Den a noc se přepínají samy** podle východu a západu slunce v místě, kde jsi. V nastavení „Vzhled a doprava“ jde vybrat i napevno Den nebo Noc.
+- Tmavý noční režim neoslňuje. Tlačítka jsou velká, aby šla ovládat prstem.
+- Na počítači je panel vlevo a mapa vpravo, na telefonu je mapa nahoře a panel dole.
+
+---
+
+## Dopravní informace (TomTom)
+
+Kolony a uzavírky bere navigace z TomTomu. Potřebuje k tomu **bezplatný klíč**:
+
+1. Přihlas se na https://developer.tomtom.com/ (účet už máš).
+2. Klíč najdeš v **Dashboard → Keys**. Je to řada 32 písmen a čísel **bez pomlček**. Číslo s pomlčkami (ID) to není.
+3. V navigaci otevři **Vzhled a doprava**, vlož klíč a dej **Uložit**.
+
+Klíč se ukládá jen v zařízení. Na novém telefonu nebo počítači ho musíš vložit znovu. Do kódu stránky ho nedávej, stránka je veřejná.
+
+**Cena:** zdarma zhruba 2 500 dotazů denně. Platební kartu jsi nezadával, takže nic nezaplatíš. Při vyčerpání limitu by doprava jen do konce dne přestala fungovat. Navigace spotřebuje asi 30–60 dotazů za hodinu jízdy.
+
+---
+
+## Známá omezení
+
+- **Výšky podjezdů** se berou z volných serverů OpenStreetMap, které bývají přetížené. Když neodpovídají, navigace to po nejvýš asi 2 minutách vzdá a nabídne „Zkusit znovu“. Výšky zapsané v mapě ale zohledňuje už samotný výpočet trasy.
+- **Jízdní pruhy** se ukážou jen u křižovatek, kde jsou zapsané v mapě.
+- **Trasu počítá volná mapa (OpenStreetMap)**, ne TomTom. TomTom by uměl počítat trasu pro náklaďáky rovnou s provozem, ale neumí vynechat silnice II. a III. třídy. Proto zatím jen hlásí provoz. Kdyby to bylo potřeba, dá se přidat přepínač.
+- Hlasové pokyny jsou jen tak dobré, jak dobrý český hlas má zařízení.
+
+---
+
+## Jak příště požádat o úpravy
+
+1. Otevři v aplikaci Claude novou konverzaci v **Claude Code**.
+2. Vyber prostředí **„navigace“**. Má povolený přístup ke všem službám, které navigace používá, včetně TomTomu.
+3. Napiš, že jde o navigaci v repozitáři **k38k/navigace**, a co chceš změnit.
+
+Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami a naváže tam, kde jsme skončili.
+
+---
+
+## Historie úprav
+
+| Datum | Co se změnilo |
+|---|---|
+| 27. 11. 2026 | První verze navigace; navigace za jízdy, hlasové pokyny, zastávky; výšky podjezdů, volby trasy a poplatky |
+| 1. 12. 2026 | Vráceno původní rozložení (panel vlevo, mapa vpravo) |
+| 1. 12. 2026 | Automatická poloha, boční panel, výběr trasy ťuknutím, den/noc, velká tlačítka, jízdní pruhy, omezení hmotnosti, dopravní informace z TomTomu |
+| 1. 12. 2026 | Rychlejší vzdání kontroly podjezdů; provoz každých 5 minut, upozornění 15 km předem, opakování po 5 minutách |
