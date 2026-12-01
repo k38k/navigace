@@ -1593,7 +1593,7 @@ function startApp() {
     if (!list.length) {
       ic.style.borderColor = "var(--go)"; ic.textContent = "✓";
       txt.appendChild(el("b", null, "Na trase nejsou hlášené kolony ani uzavírky"));
-      txt.appendChild(el("span", null, "Při jízdě se to kontroluje každé 3 minuty."));
+      txt.appendChild(el("span", null, "Při jízdě se to kontroluje každých 10 minut."));
       return;
     }
     var closed = list.filter(function (t) { return t.closed; }).length, delay = 0;
@@ -1654,7 +1654,7 @@ function startApp() {
     if (!nav.active || !plan || !plan.tr || !$("tr-ask").hidden) return;
     nav.trAsked = nav.trAsked || {};
     var it = plan.tr.filter(function (t) {
-      return t.end > nav.along + 50 && t.along - nav.along < 30000 && !nav.trAsked[t.id] && (t.closed || t.cat === 1 || t.delay >= 180 || (t.cat === 7 && t.delay >= 120));
+      return t.end > nav.along + 50 && t.along - nav.along < 10000 && !nav.trAsked[t.id] && (t.closed || t.cat === 1 || t.delay >= 180 || (t.cat === 7 && t.delay >= 120));
     })[0];
     if (!it) return;
     nav.trAsked[it.id] = true; nav.trPending = it;
@@ -1901,8 +1901,8 @@ function startApp() {
     var pos = onRoute ? s.q : p;
     nav.curPos = p;
     if (onRoute) nav.lastS = { i: s.i, q: pos };
-    // doprava: kontrola kusu trasy před námi každé 3 minuty
-    if (ttCfg.key && !nav.rerouting && (!plan.trAt || Date.now() - plan.trAt > 180000)) checkTraffic(nav.along, 150000);
+    // doprava: kontrola kusu trasy před námi každých 10 minut
+    if (ttCfg.key && !nav.rerouting && (!plan.trAt || Date.now() - plan.trAt > 600000)) checkTraffic(nav.along, 150000);
     if (nav.trPending && nav.along > nav.trPending.end) { $("tr-ask").hidden = true; nav.trPending = null; }
     else if (plan.tr && plan.tr.length && !nav.rerouting) trafficAsk();
     var a = plan.pts[s.i], b = plan.pts[Math.min(s.i + 1, plan.pts.length - 1)];
