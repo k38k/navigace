@@ -10,7 +10,9 @@ Navigace běží v prohlížeči v telefonu i v počítači. Při prvním otevř
 
 ### Plánování trasy
 - **Start se vyplní sám** podle polohy telefonu („Moje poloha“). Když ho zadáš ručně, nepřepíše se.
-- Cíl zadáš napsáním adresy. Přidat jde až 5 zastávek, start a cíl se dají prohodit.
+- Cíl zadáš napsáním adresy. **„+ Přidat zastávku“** přidá další bod na konec (dosavadní cíl se stane zastávkou), celkem až 10 bodů (A–J).
+- **Pořadí bodů změníš tažením** za tři čárky vpravo u bodu, prstem i myší. Trasa se hned přepočítá. Každý bod kromě startu jde odebrat křížkem.
+- Když trasa do bodu nevyjde (třeba střed města se zákazem pro náklaďáky), navigace bod sama přichytí na nejbližší silnici aspoň III. třídy.
 - **Typ trasy:** Hlavní silnice / Nejrychlejší / Nejkratší.
 - **Silnice a poplatky:** vypnutí II. a III. tříd, vyhnutí se placeným úsekům a tunelům, trajektům a nezpevněným cestám.
 - **Vozidlo:** výška, šířka, délka a hmotnost. Trasa se vyhne místům, kam vozidlo nesmí. Vlastní vozidla se dají uložit.
@@ -76,3 +78,4 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 1. 12. 2026 | Vráceno původní rozložení (panel vlevo, mapa vpravo) |
 | 1. 12. 2026 | Automatická poloha, boční panel, výběr trasy ťuknutím, den/noc, velká tlačítka, jízdní pruhy, omezení hmotnosti, dopravní informace z TomTomu |
 | 1. 12. 2026 | Rychlejší vzdání kontroly podjezdů; provoz každých 5 minut, upozornění 15 km předem, opakování po 5 minutách |
+| 1. 12. 2026 | Přidávání bodů na konec, změna pořadí tažením, přichycení bodu na silnici, když trasa nevyjde |

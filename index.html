@@ -356,7 +356,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
     </div>
 
     <div class="stops" id="stops"></div>
-    <p class="hint stops-hint" id="stops-hint" hidden>Pořadí změníš tažením za ≡. Trasa se hned přepočítá.</p>
+    <p class="hint stops-hint" id="stops-hint" hidden>Pořadí změníš tažením za tři čárky vpravo. Trasa se hned přepočítá.</p>
     <div class="links">
       <button class="link" id="add-stop"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Přidat zastávku</button>
       <button class="link" id="swap"><svg class="i" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>Prohodit</button>
@@ -1160,8 +1160,18 @@ function startApp() {
       alternates: 3, units: "kilometers", language: "cs-CZ"
     };
     if (state.exclude.length) body.exclude_polygons = state.exclude;
-    var lanesP = laneData(body);
-    return post("/route", body).then(function (j) {
+    // bod uprostřed města (pěší zóna, zákaz pro náklaďáky): zkusit ho přichytit na silnici aspoň III. třídy
+    function snapped() {
+      var b2 = Object.assign({}, body);
+      b2.locations = body.locations.map(function (l) { return Object.assign({}, l, { search_filter: { min_road_class: "tertiary" } }); });
+      return b2;
+    }
+    var lanesP = null;
+    return post("/route", body).then(function (j) { lanesP = laneData(body); return j; }, function (e) {
+      if (e.code !== 442 && e.code !== 171) throw e;
+      body = snapped(); lanesP = laneData(body);
+      return post("/route", body);
+    }).then(function (j) {
       var trips = [j.trip].concat((j.alternates || []).map(function (x) { return x.trip; }));
       trips.forEach(function (t, i) { t.idx = i; t.pts = decode(t.legs[0].shape); });
       return Promise.all([Promise.all(trips.map(function (t) { return classify(t, c); })), lanesP]).then(function (r) {
