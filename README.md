@@ -13,6 +13,7 @@ Navigace běží v prohlížeči v telefonu i v počítači. Nemá heslo, odkaz 
 ### Plánování trasy
 - **Start se vyplní sám** podle polohy telefonu („Moje poloha“). Když ho zadáš ručně, nepřepíše se.
 - Cíl zadáš napsáním adresy. **„+ Přidat zastávku“** přidá další bod na konec (dosavadní cíl se stane zastávkou), celkem až 10 bodů (A–J).
+- **„Nová trasa“** smaže všechny body i trasu, start se znovu vyplní podle polohy. Smazáním textu v políčku se bod z trasy odebere.
 - **Pořadí bodů změníš tažením** za tři čárky vpravo u bodu, prstem i myší. Trasa se hned přepočítá. Každý bod kromě startu jde odebrat křížkem.
 - Když trasa do bodu nevyjde (třeba střed města se zákazem pro náklaďáky), navigace bod sama přichytí na nejbližší silnici aspoň III. třídy.
 - **Typ trasy:** Hlavní silnice / Nejrychlejší / Nejkratší.
@@ -55,6 +56,7 @@ Klíč se ukládá jen v zařízení. Na novém telefonu nebo počítači ho mus
 
 ## Známá omezení
 
+- **Server s trasami** je zdarma a občas je přetížený. Navigace to při výpadku sama zkusí ještě dvakrát, a když to nejde, ukáže „Zkusit znovu“.
 - **Výšky podjezdů** se berou z volných serverů OpenStreetMap, které bývají přetížené. Když neodpovídají, navigace to po nejvýš asi 2 minutách vzdá a nabídne „Zkusit znovu“. Výšky zapsané v mapě ale zohledňuje už samotný výpočet trasy.
 - **Jízdní pruhy** se ukážou jen u křižovatek, kde jsou zapsané v mapě.
 - **Trasu počítá volná mapa (OpenStreetMap)**, ne TomTom. TomTom by uměl počítat trasu pro náklaďáky rovnou s provozem, ale neumí vynechat silnice II. a III. třídy. Proto zatím jen hlásí provoz. Kdyby to bylo potřeba, dá se přidat přepínač.
@@ -82,3 +84,4 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 1. 12. 2026 | Rychlejší vzdání kontroly podjezdů; provoz každých 5 minut, upozornění 15 km předem, opakování po 5 minutách |
 | 1. 12. 2026 | Přidávání bodů na konec, změna pořadí tažením, přichycení bodu na silnici, když trasa nevyjde |
 | 1. 12. 2026 | Zrušeno heslo, odkaz jde poslat komukoli |
+| 1. 12. 2026 | Tlačítko „Nová trasa“, smazání bodu vymazáním políčka, opakování výpočtu při výpadku serveru, tlačítko „Zkusit znovu“ |

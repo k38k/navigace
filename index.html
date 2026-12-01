@@ -344,6 +344,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
     <p class="hint stops-hint" id="stops-hint" hidden>Pořadí změníš tažením za tři čárky vpravo. Trasa se hned přepočítá.</p>
     <div class="links">
       <button class="link" id="add-stop"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Přidat zastávku</button>
+      <button class="link" id="new-route"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Nová trasa</button>
       <button class="link" id="swap"><svg class="i" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>Prohodit</button>
     </div>
 
@@ -781,7 +782,15 @@ function startApp() {
     syncMarkers();
     if (rev) reverse(i, lat, lon);
   }
-  function autoRoute() { state.exclude = []; if (state.stops.filter(Boolean).length >= 2) findRoute(); else clearRoute(); }
+  var routeT = null;
+  function autoRoute() {
+    state.exclude = [];
+    clearTimeout(routeT);
+    if (state.stops.filter(Boolean).length < 2) { clearRoute(); return; }
+    var out = $("out"); out.textContent = "";
+    var p = el("p", "hint"); p.innerHTML = '<span class="spinner"></span> '; p.appendChild(document.createTextNode("Počítám trasu…")); out.appendChild(p);
+    routeT = setTimeout(function () { findRoute(); }, 450);
+  }
   // ---------- ťuknutí do mapy ----------
   var coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches;
   // vzdálenost bodu na obrazovce od čáry trasy v pixelech
@@ -838,6 +847,15 @@ function startApp() {
     var inp = $("stop-" + empty); if (inp) inp.focus();
   });
   $("swap").addEventListener("click", function () { state.stops.reverse(); renderStops(); autoRoute(); });
+  // smazat všechny body a trasu; start se znovu vyplní podle polohy
+  $("new-route").addEventListener("click", function () {
+    if (nav.active) return;
+    state.stops = [null, null]; state.legs = []; state.plan = null; state.showAlts = true; state.exclude = [];
+    clearTimeout(routeT); clearRoute(); renderStops();
+    useMyLocation(true);
+    var inp = $("stop-1"); if (inp) inp.focus();
+    toast("Trasa smazaná. Zadej, kam jedeš.");
+  });
   // auto = start se vyplnil sám podle GPS (quiet === true), jinak ťuknutí na tlačítko polohy
   var locating = false, locDeniedSaid = false;
   function useMyLocation(quiet) {
@@ -911,6 +929,7 @@ function startApp() {
     input.addEventListener("input", function () {
       clearTimeout(timer);
       var q = input.value.trim();
+      if (!q && state.stops[i]) { state.stops[i] = null; syncMarkers(); autoRoute(); }
       if (q.length < 3) { items = []; close(); return; }
       timer = setTimeout(function () {
         var my = ++seq, c = map.getCenter();
@@ -1086,9 +1105,30 @@ function startApp() {
   renderMute();
 
   // ---------- výpočet trasy ----------
-  function post(path, body) {
-    return fetch(VALHALLA + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
-      .then(function (r) { return r.json().then(function (j) { if (!r.ok) { var e = new Error(j.error || r.statusText); e.code = j.error_code; throw e; } return j; }); });
+  // dotaz na server s trasami; při výpadku, přetížení nebo chybě sítě to zkusí znovu (až 2×)
+  function post(path, body, tries) {
+    tries = tries == null ? 2 : tries;
+    var data = JSON.stringify(body);
+    function once() {
+      return fetch(VALHALLA + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: data }).then(function (r) {
+        return r.text().then(function (t) {
+          var j = null; try { j = JSON.parse(t); } catch (x) {}
+          if (r.ok && j) return j;
+          var e = new Error(j && j.error || ("server odpověděl " + r.status));
+          e.code = j && j.error_code; e.retry = !j || r.status === 429 || r.status >= 500;
+          throw e;
+        });
+      }, function () { var e = new Error("chyba sítě"); e.retry = true; throw e; });
+    }
+    var left = tries;
+    function attempt() {
+      return once().catch(function (e) {
+        if (!e.retry || left <= 0) throw e;
+        var wait = (tries - left + 1) * 1500; left--;
+        return new Promise(function (res) { setTimeout(res, wait); }).then(attempt);
+      });
+    }
+    return attempt();
   }
   function co(c) { var o = {}; o[c.name] = c.opts; return o; }
   function classify(trip, c) {
@@ -1210,8 +1250,11 @@ function startApp() {
       var p = el("p", "hint"); p.innerHTML = '<span class="spinner"></span> '; p.appendChild(document.createTextNode("Počítám trasu…")); out.appendChild(p);
     }
     var legs = [];
-    for (var i = 0; i < pts.length - 1; i++) legs.push(routeLeg(pts[i], pts[i + 1], c));
-    return Promise.all(legs).then(function (res) {
+    var chain = Promise.resolve();
+    for (var i = 0; i < pts.length - 1; i++) (function (a, b2) {
+      chain = chain.then(function () { if (my !== busy) throw new Error("stale"); return routeLeg(a, b2, c).then(function (r) { legs.push(r); }); });
+    })(pts[i], pts[i + 1]);
+    return chain.then(function () { return legs; }).then(function (res) {
       if (my !== busy) return false;
       state.legs = res; state.legStops = legStops; buildPlan();
       if (!opts.silent) { state.showAlts = true; render(true); }
@@ -1223,8 +1266,10 @@ function startApp() {
       var t;
       if (e.code === 442 || e.code === 171) t = "Trasa nenalezena. Některý bod nejspíš leží tam, kam vozidlo s těmito rozměry nesmí (třeba centrum se zákazem nákladních aut). Posuň bod na hlavní silnici, nebo změň rozměry.";
       else if (e.code === 154 || e.code === 155) t = "Trasa je na veřejný výpočetní server příliš dlouhá.";
-      else t = "Výpočet trasy selhal (" + (e.message || "chyba sítě") + "). Zkontroluj připojení a zkus to znovu.";
+      else t = "Výpočet trasy se nepovedl (" + (e.message || "chyba sítě") + "). Server s trasami je nejspíš chvíli přetížený nebo vypadl signál.";
       $("out").textContent = ""; $("out").appendChild(el("p", "msg err", t));
+      var again = el("button", "btn pri", "Zkusit znovu"); again.addEventListener("click", function () { autoRoute(); });
+      $("out").appendChild(again);
       return false;
     });
   }
