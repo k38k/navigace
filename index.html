@@ -1173,8 +1173,8 @@ function startApp() {
   function overpass(q, ms) {
     var i = 0;
     function tryNext() {
-      // každý server se zkusí až dvakrát, servery bývají přetížené
-      if (i >= OVERPASS.length * 2) return Promise.reject(new Error("overpass"));
+      // každý server se zkusí jednou, ať se při přetížení nečeká minuty
+      if (i >= OVERPASS.length) return Promise.reject(new Error("overpass"));
       var url = OVERPASS[i++ % OVERPASS.length], ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, ms || 45000);
       return fetch(url, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: ctl.signal })
         .then(function (r) { clearTimeout(t); if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -1261,7 +1261,7 @@ function startApp() {
         if (my !== hzSeq) return;
         var line = ch.map(function (p) { return p[0].toFixed(5) + "," + p[1].toFixed(5); }).join(",");
         var q = '[out:json][timeout:60];(nwr["maxheight"](around:25,' + line + ');nwr["maxheight:physical"](around:25,' + line + ');way["bridge"]["bridge"!="no"](around:20,' + line + ');way["tunnel"]["tunnel"!="no"](around:10,' + line + ');' + (vehWeight() ? 'way["maxweight"](around:15,' + line + ');way["maxweight:hgv"](around:15,' + line + ');' : '') + ');out tags geom;';
-        return overpass(q, 70000).then(function (j) {
+        return overpass(q, 35000).then(function (j) {
           (j.elements || []).forEach(function (e) { var key = e.type + e.id; if (!seen[key]) { seen[key] = 1; elements.push(e); } });
         });
       });
@@ -1405,12 +1405,12 @@ function startApp() {
     sum.appendChild(ic); sum.appendChild(txt);
     if (plan.hzState === "loading") {
       txt.appendChild(el("b", null, "Kontroluji podjezdy a mosty na trase…"));
-      txt.appendChild(el("span", null, "Trvá to 10–60 vteřin. Navigaci můžeš spustit i mezitím."));
+      txt.appendChild(el("span", null, "Obvykle do minuty, při přetížení serverů až 2 minuty. Navigaci můžeš spustit i mezitím."));
       box.appendChild(sum); return;
     }
     if (plan.hzState === "error") {
       txt.appendChild(el("b", null, "Kontrola podjezdů se nepovedla"));
-      txt.appendChild(el("span", null, "Server s výškami teď neodpovídá. "));
+      txt.appendChild(el("span", null, "Servery s výškami jsou teď přetížené. Na podjezdy dávej pozor podle značek. "));
       var again = el("button", "link", "Zkusit znovu"); again.addEventListener("click", checkHazards); txt.appendChild(again);
       box.appendChild(sum); return;
     }
@@ -1654,7 +1654,7 @@ function startApp() {
     if (!nav.active || !plan || !plan.tr || !$("tr-ask").hidden) return;
     nav.trAsked = nav.trAsked || {};
     var it = plan.tr.filter(function (t) {
-      return t.end > nav.along + 50 && !nav.trAsked[t.id] && (t.closed || t.cat === 1 || t.delay >= 180 || (t.cat === 7 && t.delay >= 120));
+      return t.end > nav.along + 50 && t.along - nav.along < 30000 && !nav.trAsked[t.id] && (t.closed || t.cat === 1 || t.delay >= 180 || (t.cat === 7 && t.delay >= 120));
     })[0];
     if (!it) return;
     nav.trAsked[it.id] = true; nav.trPending = it;
