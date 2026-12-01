@@ -9,7 +9,7 @@ Přehled pro uživatele je v `README.md`. Po každé úpravě do něj doplň fun
 - Commity česky.
 
 ## Struktura `index.html`
-- Heslo: `#gate`, SHA-256 hash v konstantě `HASH`; po zadání se uloží do `localStorage["navigace-klic"]` a spustí `startApp()`.
+- Heslo bylo 1. 12. 2026 na přání uživatele zrušeno (stránku sdílí s kamarády); `startApp()` se volá rovnou na konci skriptu.
 - `startApp()` obsahuje sekce označené komentáři `// ---------- … ----------`:
   ikony manévrů, třídy silnic, formáty, geometrie, den / noc, mapa, zastávky, ťuknutí do mapy, hledání adres, vozidla, možnosti trasy, hlas, výpočet trasy, výšky mostů a podjezdů, dopravní informace (TomTom Traffic), vykreslení, navigace.
 - Stav: `state = { stops, legs, plan, showAlts, exclude }`; `state.plan` má `pts` ([lat, lon]), `cum` (metry od startu), `mans` (manévry s `at`, `lanes`), `hz` (podjezdy/tonáž), `tr` (dopravní omezení), `trState`, `trAt`.
@@ -35,12 +35,11 @@ TomTom Routing (truck, traffic, cs-CZ, lanes) funguje s klíčem uživatele, ale
 - Musí zůstat: vynechání II./III. tříd a nezpevněných cest, rozměry vozidla.
 
 ## localStorage
-`navigace-klic` (heslo), `navigace-vozidla`, `navigace-trasa`, `navigace-hlas`, `navigace-vzhled`, `navigace-poloha`, `navigace-doprava` (TomTom klíč).
+`navigace-vozidla`, `navigace-trasa`, `navigace-hlas`, `navigace-vzhled`, `navigace-poloha`, `navigace-doprava` (TomTom klíč).
 
 ## Testování
 - Cloudové prostředí **„navigace“** má povolené všechny hosty výše (vč. `api.tomtom.com`, `unpkg.com`, `k38k.github.io`).
 - Playwright (předinstalovaný): otevři `file:///…/index.html`; na `file:` je k dispozici `window.__t = { state, map, startNav, stopNav, nav() }`.
-  Heslo přeskočíš v `addInitScript` nastavením `localStorage["navigace-klic"]` na hodnotu `HASH`.
   Polohu nastav přes `geolocation` + `permissions: ['geolocation']` v kontextu.
 - Dopravu jde testovat podvrženou odpovědí (`page.route('https://api.tomtom.com/**')`) s incidentem z bodů `state.plan.pts`.
 - Jízda nanečisto: `__t.startNav(true)`, posun přes `__t.nav().simAlong`.

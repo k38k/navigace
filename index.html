@@ -300,11 +300,6 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
   #speed { width: 58px; height: 58px; } #speed b { font-size: 21px; }
 }
 
-/* ---------- heslo ---------- */
-#gate { position: fixed; inset: 0; z-index: 100; background: var(--bg); display: grid; place-items: center; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-#gate form { background: var(--panel); border-radius: 20px; box-shadow: var(--shadow); padding: 24px; width: min(360px, 100%); display: flex; flex-direction: column; gap: 14px; }
-#gate p { margin: 0; color: var(--muted); }
-#gate input { border: 1px solid var(--line); background: var(--panel-2); border-radius: 12px; padding: 12px; }
 
 .spinner { display: inline-block; width: 16px; height: 16px; border: 2.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: sp .8s linear infinite; vertical-align: -3px; }
 @keyframes sp { to { transform: rotate(360deg); } }
@@ -334,16 +329,6 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
 </style>
 </head>
 <body>
-<div id="gate">
-  <form id="gate-form">
-    <div class="head"><span class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 4 21l8-4 8 4z"/></svg></span><h1>Navigace pro vozidla</h1></div>
-    <p>Zadej heslo.</p>
-    <input id="gate-pw" type="password" autocomplete="current-password" aria-label="Heslo">
-    <p id="gate-err" class="msg err" hidden>Špatné heslo, zkus to znovu.</p>
-    <button class="btn pri" type="submit">Otevřít</button>
-  </form>
-</div>
-
 <div id="map" role="application" aria-label="Mapa"></div>
 
 <div id="panel">
@@ -2110,27 +2095,7 @@ function startApp() {
   renderStops();
   useMyLocation(true); // start se vyplní sám podle polohy
 }
-(function () {
-  var HASH = "cc8a220845d48740b42f5aa01faeffeb4f1583535b640324b1ff68e761b4fe6d";
-  var gate = document.getElementById("gate");
-  function sha(t) {
-    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)).then(function (b) {
-      return Array.prototype.map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
-    });
-  }
-  function open() { gate.hidden = true; startApp(); }
-  var saved = null;
-  try { saved = localStorage.getItem("navigace-klic"); } catch (e) {}
-  if (saved === HASH) { open(); return; }
-  document.getElementById("gate-pw").focus();
-  document.getElementById("gate-form").addEventListener("submit", function (e) {
-    e.preventDefault();
-    sha(document.getElementById("gate-pw").value).then(function (h) {
-      if (h === HASH) { try { localStorage.setItem("navigace-klic", h); } catch (e) {} open(); }
-      else { document.getElementById("gate-err").hidden = false; }
-    });
-  });
-})();
+startApp();
 </script>
 </body>
 </html>

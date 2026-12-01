@@ -2,7 +2,9 @@
 
 **Odkaz:** https://k38k.github.io/navigace/
 
-Navigace běží v prohlížeči v telefonu i v počítači. Při prvním otevření chce heslo, potom si ho zařízení pamatuje.
+Navigace běží v prohlížeči v telefonu i v počítači. Nemá heslo, odkaz můžeš poslat komukoli.
+
+**Když ji pošleš kamarádovi:** všechno mu funguje hned. Jen dopravní informace (kolony, uzavírky) potřebují klíč TomTom a ten si musí založit vlastní (návod je níž). Tvůj klíč je uložený jen v tvém telefonu a k němu se nedostane. Jeho vozidla a nastavení se ukládají zase jen u něj.
 
 ---
 
@@ -79,3 +81,4 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 1. 12. 2026 | Automatická poloha, boční panel, výběr trasy ťuknutím, den/noc, velká tlačítka, jízdní pruhy, omezení hmotnosti, dopravní informace z TomTomu |
 | 1. 12. 2026 | Rychlejší vzdání kontroly podjezdů; provoz každých 5 minut, upozornění 15 km předem, opakování po 5 minutách |
 | 1. 12. 2026 | Přidávání bodů na konec, změna pořadí tažením, přichycení bodu na silnici, když trasa nevyjde |
+| 1. 12. 2026 | Zrušeno heslo, odkaz jde poslat komukoli |
