@@ -1593,7 +1593,7 @@ function startApp() {
     if (!list.length) {
       ic.style.borderColor = "var(--go)"; ic.textContent = "✓";
       txt.appendChild(el("b", null, "Na trase nejsou hlášené kolony ani uzavírky"));
-      txt.appendChild(el("span", null, "Při jízdě se to kontroluje každých 10 minut."));
+      txt.appendChild(el("span", null, "Při jízdě se to kontroluje každých 5 minut."));
       return;
     }
     var closed = list.filter(function (t) { return t.closed; }).length, delay = 0;
@@ -1653,17 +1653,19 @@ function startApp() {
     var plan = state.plan;
     if (!nav.active || !plan || !plan.tr || !$("tr-ask").hidden) return;
     nav.trAsked = nav.trAsked || {};
+    var now = Date.now();
     var it = plan.tr.filter(function (t) {
-      return t.end > nav.along + 50 && t.along - nav.along < 10000 && !nav.trAsked[t.id] && (t.closed || t.cat === 1 || t.delay >= 180 || (t.cat === 7 && t.delay >= 120));
+      return t.end > nav.along + 50 && t.along - nav.along < 15000 && (!nav.trAsked[t.id] || now - nav.trAsked[t.id] >= 300000) && (t.closed || t.cat === 1 || t.delay >= 180 || (t.cat === 7 && t.delay >= 120));
     })[0];
     if (!it) return;
-    nav.trAsked[it.id] = true; nav.trPending = it;
+    var again = !!nav.trAsked[it.id];
+    nav.trAsked[it.id] = now; nav.trPending = it;
     var dist = Math.max(0, it.along - nav.along);
     $("tr-ask-t").textContent = trName(it) + (dist > 50 ? " za " + fmtDist(dist) : " na trase");
     $("tr-ask-p").textContent = [it.road, trDelay(it), it.desc].filter(Boolean).join(" · ") + (it.road || it.delay || it.desc ? ". " : "") + "Přepočítat trasu?";
     $("tr-ask").className = it.closed ? "closed" : "";
     $("tr-ask").hidden = false;
-    say("Pozor, " + (dist > 50 ? "za " + sayDist(dist) + " " : "na trase ") + (TR_SAY[it.cat] || "dopravní omezení") + (it.delay >= 60 ? ", zdržení asi " + Math.round(it.delay / 60) + " minut" : "") + ". Chceš přepočítat trasu?", true);
+    say((again ? "Pozor, stále platí: " : "Pozor, ") + (dist > 50 ? "za " + sayDist(dist) + " " : "na trase ") + (TR_SAY[it.cat] || "dopravní omezení") + (it.delay >= 60 ? ", zdržení asi " + Math.round(it.delay / 60) + " minut" : "") + ". Chceš přepočítat trasu?", true);
   }
   $("tr-yes").addEventListener("click", function () {
     $("tr-ask").hidden = true;
@@ -1901,8 +1903,8 @@ function startApp() {
     var pos = onRoute ? s.q : p;
     nav.curPos = p;
     if (onRoute) nav.lastS = { i: s.i, q: pos };
-    // doprava: kontrola kusu trasy před námi každých 10 minut
-    if (ttCfg.key && !nav.rerouting && (!plan.trAt || Date.now() - plan.trAt > 600000)) checkTraffic(nav.along, 150000);
+    // doprava: kontrola kusu trasy před námi každých 5 minut
+    if (ttCfg.key && !nav.rerouting && (!plan.trAt || Date.now() - plan.trAt > 300000)) checkTraffic(nav.along, 150000);
     if (nav.trPending && nav.along > nav.trPending.end) { $("tr-ask").hidden = true; nav.trPending = null; }
     else if (plan.tr && plan.tr.length && !nav.rerouting) trafficAsk();
     var a = plan.pts[s.i], b = plan.pts[Math.min(s.i + 1, plan.pts.length - 1)];
