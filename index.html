@@ -65,20 +65,22 @@
 [hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; overflow: hidden; }
 body { background: var(--bg); color: var(--fg); font: 15px/1.45 var(--font-body); -webkit-tap-highlight-color: transparent; }
-#map { position: fixed; inset: 0; }
+#map { position: fixed; top: 0; bottom: 0; right: 0; left: 400px; }
+body.nav #map { left: 0; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 svg.i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- panel ---------- */
+/* Počítač: pevný postranní panel vlevo přes celou výšku, mapa vpravo. Mobil: panel dole (viz níže). */
 #panel {
-  position: fixed; z-index: 10; top: calc(16px + env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px));
-  width: 400px; max-height: calc(100% - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-  background: var(--panel); border-radius: var(--r); box-shadow: var(--shadow);
+  position: fixed; z-index: 10; top: 0; bottom: 0; left: 0;
+  width: 400px; border-right: 1px solid var(--line);
+  background: var(--panel);
   display: flex; flex-direction: column; overflow: hidden;
 }
-#panel .scroll { overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; overscroll-behavior: contain; }
+#panel .scroll { overflow-y: auto; flex: 1; min-height: 0; padding: calc(18px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 16px; overscroll-behavior: contain; }
 .collapsible { display: flex; flex-direction: column; gap: 16px; }
 .handle { display: none; }
 .head { display: flex; align-items: center; gap: 10px; }
@@ -263,10 +265,13 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
 
 /* ---------- mobil ---------- */
 @media (max-width: 760px) {
+  #map { left: 0; }
   #panel {
     top: auto; left: 0; right: 0; bottom: 0; width: auto; border-radius: 20px 20px 0 0;
+    border-right: 0; box-shadow: var(--shadow);
     max-height: 62%; padding-bottom: env(safe-area-inset-bottom, 0px);
   }
+  #panel .scroll { flex: initial; padding-bottom: 16px; }
   #panel .scroll { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-top: 4px; }
   .handle { display: block; border: 0; background: transparent; padding: 10px 0 6px; width: 100%; flex: none; }
   .handle::before { content: ""; display: block; width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto; }
@@ -1247,7 +1252,7 @@ function startApp() {
     var b = new maplibregl.LngLatBounds();
     plan.pts.forEach(function (p) { b.extend([p[1], p[0]]); });
     var mobile = window.innerWidth <= 760, ph = $("panel").offsetHeight;
-    map.fitBounds(b, { padding: mobile ? { top: 40, bottom: Math.min(ph, window.innerHeight * .62) + 20, left: 30, right: 30 } : { top: 50, bottom: 50, left: 440, right: 70 }, duration: 700, bearing: 0, pitch: 0 });
+    map.fitBounds(b, { padding: mobile ? { top: 40, bottom: Math.min(ph, window.innerHeight * .62) + 20, left: 30, right: 30 } : { top: 50, bottom: 50, left: 50, right: 70 }, duration: 700, bearing: 0, pitch: 0 });
   }
   function render(fit) {
     var plan = state.plan; drawRoute(); if (fit) fitRoute();
@@ -1331,7 +1336,7 @@ function startApp() {
     if (synth) { var u = new SpeechSynthesisUtterance(" "); u.volume = 0; synth.speak(u); } // odemkne řeč (iPhone)
     nav = { active: true, sim: sim, lastIdx: 0, off: 0, spoken: { "0n": true, "0f": true }, k: -1, speed: 0, follow: true, lastFix: null,
       rerouting: false, lastReroute: 0, simAlong: 0, simX: 3, arrived: false, along: 0, lastDraw: null };
-    document.body.classList.add("nav");
+    document.body.classList.add("nav"); map.resize();
     ["banner", "navbar", "speed"].forEach(function (id) { $(id).hidden = false; });
     $("recenter").hidden = true;
     $("sim-speed").hidden = !sim; $("sim-speed").textContent = "×" + nav.simX;
@@ -1366,7 +1371,7 @@ function startApp() {
     nav.active = false; if (synth) synth.cancel();
     try { if (wakeLock) wakeLock.release(); } catch (e) {}
     wakeLock = null;
-    document.body.classList.remove("nav");
+    document.body.classList.remove("nav"); map.resize();
     ["banner", "navbar", "speed", "recenter", "b-haz"].forEach(function (id) { $(id).hidden = true; });
     if (puck) puck.remove();
     syncMarkers();
