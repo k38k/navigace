@@ -10,6 +10,11 @@ Navigace běží v prohlížeči v telefonu i v počítači. Nemá heslo, odkaz 
 
 ## Co navigace umí
 
+### Nápověda přímo v aplikaci
+- Kulaté tlačítko **„?“** nahoře vedle vozidla otevře nápovědu přes celou obrazovku: jak začít, vozidlo, za jízdy, mosty a varování, kolony a objížďky, zvuk a Bluetooth, tipy. Zavře se tlačítkem „Zavřít“.
+- V nastavení **Vozidlo** je rozbalovací návod „Jak založit vlastní vozidlo“ (co změřit, kam co napsat, jak uložit).
+- Ve **„Vzhled a doprava“** je návod krok za krokem „Jak získat klíč zdarma“ s odkazem na stránky TomTomu.
+
 ### Plánování trasy
 - **Start se vyplní sám** podle polohy telefonu a napíše se i skutečné místo, třeba „Moje poloha · Pražská, Pelhřimov“, takže hned vidíš, odkud navigace počítá. Když je poloha jen přibližná (telefon nemá GPS), napíše „přibližně, ±2 km“ a poradí zapnout přesnou polohu. Ručně zadaný start se nepřepíše.
 - Cíl zadáš napsáním adresy. **„+ Přidat zastávku“** přidá další bod na konec (dosavadní cíl se stane zastávkou), celkem až 10 bodů (A–J).
@@ -127,6 +132,7 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 3. 12. 2026 | Po zkoušce v Brně: kruhový objezd jako zřetelný obrázek se šipkou do správného výjezdu; na dálnici pruhy i u míjených sjezdů („jeď dál rovně“) a hlášení rozšíření/zúžení; nabízená objížďka se ukáže na mapě (fialová čárkovaná); větší tlačítko „Nová trasa“ a větší písmo; popisky na mapě v noci bílé, ve dne černé; při plánování se ukáže celá trasa i s ostatními možnostmi |
 | 3. 12. 2026 | **Finální kontrola:** výjimka pro převedený provoz jen na dálnici; ověřeny rozměry na skutečných podjezdech (Brno, Opuštěná 3,1 m a Bubeníčkova 3,4 m), trasy bez jednosměrek v protisměru a bez pěších zón; všech 13 sad testů v pořádku |
 
+| 3. 12. 2026 | **Nápověda v aplikaci:** tlačítko „?“ s celým návodem, návod na založení vlastního vozidla a na získání klíče TomTom |
 ---
 
 ## Ověřeno při finální kontrole (3. 12. 2026)

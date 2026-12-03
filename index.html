@@ -92,8 +92,26 @@ svg.i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor;
 h1 { font: 800 19px/1.1 var(--font-display); margin: 0; letter-spacing: -.01em; }
 .chip {
   margin-left: auto; display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 999px;
-  padding: 6px 10px; background: var(--panel-2); font-size: 13px; font-weight: 600; max-width: 62%;
+  padding: 6px 10px; background: var(--panel-2); font-size: 13px; font-weight: 600; min-width: 0; overflow: hidden; flex: 0 1 auto;
 }
+.helpbtn { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--accent); background: var(--panel); color: var(--accent); font: 800 21px/1 var(--font-display); display: grid; place-items: center; }
+/* nápověda přes celou obrazovku */
+#help { position: fixed; inset: 0; z-index: 160; background: var(--bg); color: var(--fg); overflow-y: auto; overscroll-behavior: contain; }
+#help .hw { max-width: 640px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px calc(32px + env(safe-area-inset-bottom, 0px)); }
+#help .hbar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; background: var(--bg); padding: 8px 0 12px; }
+#help .hbar h2 { margin: 0; font: 800 24px/1.1 var(--font-display); flex: 1; }
+#help .hbar .btn { min-height: 48px; }
+#help details { background: var(--panel); border-radius: 14px; margin-bottom: 10px; box-shadow: var(--shadow); }
+#help summary { padding: 16px; font: 800 19px/1.25 var(--font-display); cursor: pointer; list-style: none; display: flex; gap: 10px; align-items: center; }
+#help summary::-webkit-details-marker { display: none; }
+#help summary::after { content: "›"; margin-left: auto; font-size: 26px; color: var(--muted); transition: transform .2s; }
+#help details[open] summary::after { transform: rotate(90deg); }
+#help .hc { padding: 0 16px 16px; font-size: 17px; line-height: 1.5; }
+#help .hc p { margin: 0 0 10px; }
+#help .hc ol, #help .hc ul { margin: 0 0 10px; padding-left: 1.3em; display: grid; gap: 6px; }
+#help .hc b { font-weight: 700; }
+#help .tag { display: inline-block; padding: 1px 8px; border-radius: 6px; font-weight: 700; font-size: 15px; }
+#help a, .bt-help a { color: var(--accent); font-weight: 700; }
 .chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chip svg { width: 16px; height: 16px; }
 
@@ -488,6 +506,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
       <span class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 4 21l8-4 8 4z"/></svg></span>
       <h1>Navigace</h1>
       <button class="chip" id="veh-chip" title="Vozidlo"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span id="veh-chip-t">Vozidlo</span></button>
+      <button class="helpbtn" id="help-btn" title="Nápověda" aria-label="Nápověda">?</button>
     </div>
 
     <div class="stops" id="stops"></div>
@@ -543,6 +562,20 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
             <button class="btn small pri" id="psave">Uložit vozidlo</button>
           </div>
           <div class="row"><p class="hint" id="psave-msg" style="flex:1">Uložené vozidlo si aplikace pamatuje i po zavření.</p><button class="btn small ghost" id="pdel" hidden>Smazat</button></div>
+          <details class="box bt-help" id="veh-help">
+            <summary>Jak založit vlastní vozidlo</summary>
+            <div class="inner">
+              <ol class="bt-steps">
+                <li>Nahoře v „Uložená vozidla“ vyber <b>Dodávka do 3,5 t</b> (nebo stávající vozidlo, které chceš upravit).</li>
+                <li>Vyplň <b>Výšku</b> – celou výšku auta včetně nástavby, střešního nosiče, majáku nebo klimatizace. Nejlépe změř metrem a přidej pár centimetrů.</li>
+                <li>Vyplň <b>Šířku</b> – šířku auta bez zrcátek (jak je v technickém průkazu).</li>
+                <li>Vyplň <b>Hmotnost</b> – kolik auto váží i s nákladem (nejvýš 5 t). Podle ní navigace hlídá mosty s omezením hmotnosti.</li>
+                <li>Do pole „Název“ napiš jméno, třeba <b>Moje Iveco</b>, a ťukni na <b>Uložit vozidlo</b>.</li>
+                <li>Hotovo. Vozidlo je v seznamu, navigace si ho pamatuje a podle něj počítá každou trasu i objížďku. Nahoře v panelu ho uvidíš na tlačítku s autíčkem.</li>
+              </ol>
+              <p class="hint">Víc vozidel? Postup zopakuj s jiným názvem a mezi vozidly pak přepínáš v seznamu. Nepotřebné vozidlo vyber a ťukni na „Smazat“. U osobního auta se rozměry nehlídají.</p>
+            </div>
+          </details>
         </div>
       </details>
 
@@ -596,7 +629,20 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
             <input class="inp grow" id="tt-key" type="text" autocomplete="off" spellcheck="false" placeholder="Klíč TomTom" aria-label="Klíč pro dopravní informace">
             <button class="btn small pri" id="tt-save">Uložit</button>
           </div>
-          <p class="hint" id="tt-note">Dopravní informace bere navigace z TomTomu. Potřebuje k tomu bezplatný klíč: zaregistruj se na developer.tomtom.com, v sekci Keys zkopíruj klíč a vlož ho sem. Klíč zůstane jen v tomhle zařízení.</p>
+          <p class="hint" id="tt-note">Dopravní informace bere navigace z TomTomu. Potřebuje k tomu bezplatný klíč. Klíč zůstane jen v tomhle zařízení.</p>
+          <details class="box bt-help" id="tt-help">
+            <summary>Jak získat klíč zdarma (asi 5 minut)</summary>
+            <div class="inner">
+              <ol class="bt-steps">
+                <li>Otevři <a href="https://developer.tomtom.com/" target="_blank" rel="noopener">developer.tomtom.com</a> a vpravo nahoře ťukni na <b>Register</b> (registrace).</li>
+                <li>Vyplň e-mail, jméno a heslo. Platební kartu zadávat nemusíš.</li>
+                <li>Do e-mailu ti přijde potvrzení – ťukni v něm na odkaz.</li>
+                <li>Přihlas se a otevři <b>Dashboard</b> → <b>Keys</b> (klíče). Klíč už tam je připravený (dlouhý řetězec písmen a číslic).</li>
+                <li>Klíč zkopíruj, vlož ho sem do pole „Klíč TomTom“ a ťukni na <b>Uložit</b>.</li>
+              </ol>
+              <p class="hint">Klíč je zdarma do asi 2 500 dotazů denně, na běžné ježdění to bohatě stačí. Každý řidič by měl mít svůj vlastní klíč – když ho používá víc lidí, limit se rychle vyčerpá. Bez klíče navigace funguje normálně, jen neukazuje kolony a uzavírky.</p>
+            </div>
+          </details>
         </div>
       </details>
 
@@ -631,6 +677,70 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
   <div class="ns km"><small>Do cíle</small><b id="ns-km">–</b></div>
   <div class="ns tm"><small>Zbývá</small><b id="ns-time">–</b></div>
   <div class="ns"><small>Příjezd</small><b id="ns-eta">–</b></div>
+</div>
+<div id="help" hidden role="dialog" aria-labelledby="help-t">
+ <div class="hw">
+  <div class="hbar"><h2 id="help-t">Nápověda</h2><button class="btn pri" id="help-close">Zavřít</button></div>
+  <details open><summary>🚀 Jak začít</summary><div class="hc">
+    <ol>
+      <li>Povol navigaci <b>polohu</b> – start („Moje poloha“) se vyplní sám.</li>
+      <li>Do pole <b>„Kam jedeš?“</b> napiš cíl a vyber ho ze seznamu (nebo ťukni do mapy).</li>
+      <li>Navigace hned spočítá trasu a ukáže i další možnosti. <b>Ťuknutím na šedou trasu</b> v mapě ji vybereš.</li>
+      <li>Ťukni na <b>Spustit navigaci</b>. „Jízda nanečisto“ jen ukáže, jak by jízda vypadala.</li>
+    </ol>
+    <p>Mezizastávku přidáš tlačítkem <b>Přidat zastávku</b>, pořadí bodů změníš tažením za tři čárky vpravo u bodu. <b>Nová trasa</b> vše smaže, <b>Prohodit</b> otočí směr.</p>
+  </div></details>
+  <details><summary>🚐 Vozidlo a rozměry</summary><div class="hc">
+    <p>Navigace vede trasu podle výšky, šířky a hmotnosti tvého vozidla – vynechá nízké mosty, úzká místa a mosty s nižší nosností.</p>
+    <ol>
+      <li>V panelu otevři <b>Vozidlo</b> (nebo ťukni nahoře na tlačítko s autíčkem).</li>
+      <li>Vyplň výšku (i s nástavbou a nosičem), šířku (bez zrcátek) a hmotnost s nákladem.</li>
+      <li>Napiš název a ťukni na <b>Uložit vozidlo</b>. Navigace si ho pamatuje.</li>
+    </ol>
+  </div></details>
+  <details><summary>🧭 Za jízdy</summary><div class="hc">
+    <ul>
+      <li><b>Nahoře</b> je další pokyn: vzdálenost, šipka nebo kruhový objezd s číslem výjezdu, směrová tabule a jízdní pruhy (zelené na dálnici, modré jinde). Bílé šipky = pruhy, kam se zařadit.</li>
+      <li><b>Vlevo</b> je rychlost, kolik zbývá do cíle a čas příjezdu.</li>
+      <li><b>Dole</b> tlačítka: <b>mapa</b> = celá zbývající trasa (zpět tlačítkem Vycentrovat), <b>⚠</b> = silnice je zavřená (hned najde objížďku), <b>reproduktor</b> = ztlumit hlas, <b>Ukončit</b>.</li>
+      <li>Když sjedeš z trasy, navigace ji sama přepočítá.</li>
+      <li>Ťukni na <b>„!“ v mapě</b> (kolona, oprava) nebo na značku mostu a ukáže se, co tam je a proč.</li>
+    </ul>
+  </div></details>
+  <details><summary>⛔ Mosty, podjezdy a varování</summary><div class="hc">
+    <ul>
+      <li>Asi 300 m před mostem nebo úzkým místem se ukáže <b>značka s výškou / šířkou</b> a jestli projedeš.</li>
+      <li>Kudy se vozidlo nevejde, tudy trasa <b>nevede</b> – navigace ji sama přepočítá jinudy.</li>
+      <li>Když k takovému místu přesto jedeš: 800 m předem červené <b>„NEPODJEDEŠ!“</b>, těsně před ním <b>„STŮJ!“</b> přes celou obrazovku.</li>
+      <li>Když jedeš do jednosměrky nebo po dálnici v protisměru, ukáže se velké varování <b>JEDEŠ V PROTISMĚRU</b>.</li>
+      <li>Výšky a šířky jsou z mapy OpenStreetMap. Kde chybí, ukáže se žlutý otazník – <b>vždy sleduj i dopravní značky</b>.</li>
+    </ul>
+  </div></details>
+  <details><summary>🚦 Kolony, uzavírky a objížďky</summary><div class="hc">
+    <p>Potřebují bezplatný <b>klíč TomTom</b> (postup je v panelu ve „Vzhled a doprava“).</p>
+    <ul>
+      <li>Barvy na trase: <span class="tag" style="background:#eab308;color:#111">žlutá</span> pomalý provoz, <span class="tag" style="background:#f97316;color:#fff">oranžová</span> kolona, <span class="tag" style="background:#dc2626;color:#fff">červená</span> stojí, <span class="tag" style="background:#7f1d1d;color:#fff">tmavě červená</span> uzavřeno.</li>
+      <li>Provoz se kontroluje každé 3 minuty. Asi 30 km před kolonou nebo uzavírkou navigace spočítá objížďku a ukáže ji na mapě (fialově) i s porovnáním času a kilometrů.</li>
+      <li>Vybereš <b>„Jet objížďkou“</b> nebo <b>„Zůstat na trase“</b>. Sama trasu kvůli provozu nikdy nezmění.</li>
+      <li>U uzavírky se znovu zeptá 10 km, 3 km a 1 km předem.</li>
+    </ul>
+  </div></details>
+  <details><summary>🔊 Zvuk, Bluetooth a obrazovka</summary><div class="hc">
+    <ul>
+      <li>Hlasitost a jas nastavíš v panelu v <b>„Zvuk a jas“</b>. Je tam i postup, jak pustit hlas do autorádia přes Bluetooth.</li>
+      <li>Za jízdy navigace drží obrazovku rozsvícenou. Dej telefon do <b>držáku</b> a na <b>nabíječku</b>.</li>
+      <li>Den a noc se přepínají samy podle slunce (lze změnit ve „Vzhled a doprava“).</li>
+    </ul>
+  </div></details>
+  <details><summary>💡 Tipy</summary><div class="hc">
+    <ul>
+      <li>Za jízdy na telefon neťukej – nech to spolujezdce, nebo zastav.</li>
+      <li>Mapa si stažené části pamatuje, takže se příště načte hned a vydrží i krátký výpadek signálu.</li>
+      <li>Navigaci můžeš přidat na plochu telefonu: v prohlížeči menu → „Přidat na plochu“.</li>
+      <li>Navigace je pomocník – poslední slovo mají vždy dopravní značky a tvoje oči.</li>
+    </ul>
+  </div></details>
+ </div>
 </div>
 <div id="hzstop" hidden role="alertdialog" aria-labelledby="hs-t" aria-live="assertive">
   <div class="zn" id="hs-zn"></div>
@@ -1381,6 +1491,8 @@ function startApp() {
     vehicles.current = "van"; save("navigace-vozidla", vehicles); renderProfiles();
     $("psave-msg").textContent = "Vozidlo smazáno."; autoRoute();
   });
+  $("help-btn").addEventListener("click", function () { $("help").hidden = false; $("help").scrollTop = 0; });
+  $("help-close").addEventListener("click", function () { $("help").hidden = true; });
   $("veh-chip").addEventListener("click", function () { $("panel").classList.remove("min"); $("veh-box").open = true; $("veh-box").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
   // ---------- možnosti trasy ----------
   var ROAD_KEYS = ["motorway", "primary", "secondary", "tertiary"];
