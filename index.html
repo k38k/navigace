@@ -151,7 +151,7 @@ ol.hz .tag { font: 800 12px var(--font-display); text-align: center; border-radi
 .tag.ok { background: var(--panel-2); color: var(--fg); }
 .tag.unk { background: #fde68a; color: #4a3500; }
 ol.hz .d { color: var(--muted); font-variant-numeric: tabular-nums; }
-#b-haz { position: fixed; z-index: 21; left: 50%; transform: translateX(-50%); top: calc(150px + env(safe-area-inset-top, 0px)); background: #f59e0b; color: #1b1200; font-weight: 700; padding: 8px 14px; border-radius: 999px; box-shadow: var(--shadow); font-size: 15px; white-space: nowrap; }
+#b-haz { position: fixed; z-index: 21; left: 50%; transform: translateX(-50%); top: calc(150px + env(safe-area-inset-top, 0px)); background: #f59e0b; color: #1b1200; font-weight: 700; padding: 8px 14px; border-radius: 999px; box-shadow: var(--shadow); font-size: 18px; white-space: nowrap; }
 #b-haz.low { background: #d32f2f; color: #fff; }
 .seg.three { grid-template-columns: 1fr 1fr 1fr; }
 .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--panel-2); border-radius: 12px; padding: 4px; gap: 4px; }
@@ -242,24 +242,24 @@ svg.rb .rb-dim { stroke: currentColor; opacity: .5; fill: none; stroke-width: 3.
 svg.rb .rb-go { fill: none; stroke: currentColor; stroke-width: 4.6; }
 svg.rb .rb-num { fill: #fff; stroke: none; }
 svg.rb text { font: 900 10px var(--font-display); fill: #1f4fa3; stroke: none; }
-#b-dist { font: 800 42px/1 var(--font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: 5px; }
-#b-dist .unit { font-size: 22px; font-weight: 700; opacity: .85; }
-#b-text { font-size: 18px; font-weight: 600; margin-top: 4px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+#b-dist { font: 800 50px/1 var(--font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: 5px; }
+#b-dist .unit { font-size: 25px; font-weight: 700; opacity: .85; }
+#b-text { font-size: 20px; font-weight: 700; margin-top: 4px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 #b-prog { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: rgba(255,255,255,.18); margin-top: -4px; overflow: hidden; }
 #b-prog i { display: block; height: 100%; width: 0; background: #fff; border-radius: 3px; transition: width .4s linear; }
 /* směrová tabule */
 #b-sign { grid-column: 1 / -1; }
-.sg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 10px; border-radius: 10px; border: 2px solid rgba(255,255,255,.9); color: #fff; font-weight: 700; font-size: 16px; line-height: 1.2; }
+.sg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 10px; border-radius: 10px; border: 2px solid rgba(255,255,255,.9); color: #fff; font-weight: 700; font-size: 18px; line-height: 1.2; }
 .sg.green { background: #0a7a3b; }
 .sg.blue { background: #1f4fa3; }
-.sg .ex { background: #fff; color: #0a7a3b; border-radius: 6px; padding: 2px 7px; font: 800 14px var(--font-display); }
+.sg .ex { background: #fff; color: #0a7a3b; border-radius: 6px; padding: 2px 8px; font: 800 17px var(--font-display); }
 .sg.blue .ex { color: #1f4fa3; }
 .sg .tw { flex: 1 1 auto; min-width: 0; }
-.rd { display: inline-block; padding: 1px 7px; border-radius: 5px; font: 800 14px/1.4 var(--font-display); color: #fff; border: 1.5px solid #fff; }
+.rd { display: inline-block; padding: 1px 8px; border-radius: 5px; font: 800 16px/1.4 var(--font-display); color: #fff; border: 1.5px solid #fff; }
 .rd.d { background: #d0202b; }
 .rd.e { background: #0a8a3a; }
 .rd.b { background: #2a5bb5; }
-#b-then { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 14px; background: rgba(0,0,0,.2); margin: 0 -16px -14px; padding: 8px 16px; }
+#b-then { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; background: rgba(0,0,0,.2); margin: 0 -16px -14px; padding: 8px 16px; }
 #b-then span { opacity: .8; font-weight: 600; }
 #b-then svg { width: 24px; height: 24px; }
 #navbar {
@@ -348,11 +348,11 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
 #b-lanes { grid-column: 1 / -1; background: #1f4fa3; margin: 0; padding: 6px 10px; border-radius: 10px; border: 2px solid #fff; }
 #b-lanes.green { background: #0a7a3b; }
 #b-lanes .lr { display: flex; justify-content: center; }
-#b-lanes .lc { text-align: center; font-weight: 700; font-size: 15px; color: #fff; margin-top: 2px; }
-#b-lanes span { width: 46px; height: 50px; display: grid; place-items: center; color: rgba(255,255,255,.42); border-left: 2px dashed rgba(255,255,255,.7); }
+#b-lanes .lc { text-align: center; font-weight: 700; font-size: 17px; color: #fff; margin-top: 2px; }
+#b-lanes span { width: 56px; height: 60px; display: grid; place-items: center; color: rgba(255,255,255,.42); border-left: 2px dashed rgba(255,255,255,.7); }
 #b-lanes span:first-child { border-left: 0; }
 #b-lanes span.on { color: #fff; }
-#b-lanes svg { width: 34px; height: 34px; stroke-width: 2.6; }
+#b-lanes svg { width: 44px; height: 44px; stroke-width: 2.6; }
 #b-then { border-radius: 0 0 18px 18px; }
 /* dotaz na přepočet kvůli dopravě */
 #tr-ask {
@@ -362,12 +362,52 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
   display: flex; flex-direction: column; gap: 12px;
 }
 #tr-ask.closed { border-left-color: var(--stop); }
-#tr-ask b { font: 800 19px/1.2 var(--font-display); }
-#tr-ask p { margin: 0; color: var(--muted); }
+#tr-ask b { font: 800 22px/1.2 var(--font-display); }
+#tr-ask p { margin: 0; color: var(--muted); font-size: 16px; }
 #tr-ask .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 #tr-ask .row2:has(#tr-yes[hidden]) { grid-template-columns: 1fr; }
 #tr-ask p.cmp { font: 800 20px/1.25 var(--font-display); color: var(--fg); background: var(--panel-2); border-radius: 12px; padding: 10px 12px; }
 #tr-ask .btn { min-height: 60px; font-size: 18px; }
+/* porovnání: původní trasa (modře) proti objížďce (fialově), jako na mapě */
+#tr-ask-c { display: flex; flex-direction: column; gap: 8px; }
+#tr-ask .cmp2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#tr-ask .cmp2 > div { background: var(--panel-2); border-radius: 12px; padding: 8px 10px; border-top: 6px solid #2563eb; }
+#tr-ask .cmp2 > div.dt { border-top-color: #9333ea; }
+#tr-ask .cmp2 small { display: block; color: var(--muted); font-size: 14px; font-weight: 700; }
+#tr-ask .cmp2 b { display: block; font: 800 26px/1.15 var(--font-display); color: var(--fg); }
+#tr-ask .cmp2 span { display: block; font-size: 15px; font-weight: 600; color: var(--fg); }
+#tr-ask .verdict { margin: 0; font: 800 19px/1.25 var(--font-display); padding: 9px 12px; border-radius: 12px; text-align: center; }
+#tr-ask .verdict.good { background: #15803d; color: #fff; }
+#tr-ask .verdict.bad { background: #b91c1c; color: #fff; }
+#tr-ask .verdict.same { background: var(--panel-2); color: var(--fg); }
+/* velká značka před mostem / podjezdem / zúžením */
+#hz-big { position: fixed; z-index: 22; left: max(12px, env(safe-area-inset-left, 0px)); max-width: calc(100% - 24px); display: flex; align-items: center; gap: 12px;
+  background: var(--panel); color: var(--fg); border-radius: 20px; padding: 10px 18px 10px 10px; box-shadow: var(--shadow); border: 4px solid #16a34a; }
+#hz-big.low { border-color: #d32f2f; animation: hzb .8s infinite alternate; }
+#hz-big.tight, #hz-big.unk { border-color: #f59e0b; }
+@keyframes hzb { to { box-shadow: 0 0 0 10px rgba(211,47,47,.55); } }
+#hz-zn { display: flex; gap: 6px; flex: none; }
+#hz-zn svg, #info .zn svg { width: 104px; height: 104px; display: block; }
+#hz-zn.two svg, #info .zn.two svg { width: 84px; height: 84px; }
+#hz-tx { min-width: 0; flex: 1 1 auto; }
+#hz-tx b { display: block; font: 800 25px/1.1 var(--font-display); }
+#hz-tx span { display: block; font-size: 18px; font-weight: 700; margin-top: 4px; }
+#hz-big.low #hz-tx span { color: #d32f2f; }
+/* velká karta po ťuknutí na omezení v mapě (čitelná za jízdy) */
+#info { position: fixed; z-index: 31; left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px)); max-width: 560px; margin: 0 auto; background: var(--panel); color: var(--fg);
+  border-radius: 20px; box-shadow: var(--shadow); padding: 18px; border-left: 10px solid #f59e0b; display: flex; flex-direction: column; gap: 12px; max-height: 70vh; overflow: auto; }
+#info .ih { display: flex; gap: 14px; align-items: center; }
+#info .tc { width: 70px; height: 70px; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 900 40px var(--font-display); border: 4px solid #fff; flex: none; box-shadow: var(--shadow); }
+#info .zn { display: flex; gap: 6px; flex: none; }
+#info b.t { font: 800 27px/1.15 var(--font-display); display: block; }
+#info .dd { font: 800 23px/1.2 var(--font-display); color: var(--accent); margin-top: 2px; }
+#info p { margin: 0; font-size: 20px; line-height: 1.35; font-weight: 600; }
+#info p.v { font-weight: 800; }
+#info p.v.low { color: #d32f2f; }
+#info .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#info .row2:has(#info-det[hidden]) { grid-template-columns: 1fr; }
+#info .btn { min-height: 62px; font-size: 20px; }
 .tr-list { list-style: none; margin: 0; padding: 0; }
 .tr-list li { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; padding: 8px 2px; border-top: 1px solid var(--line); font-size: 15px; cursor: pointer; }
 .tr-list .dot { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 800 13px var(--font-display); background: #f59e0b; }
@@ -564,6 +604,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
   <div id="b-then" hidden></div>
 </div>
 <div id="b-haz" hidden></div>
+<div id="hz-big" hidden aria-live="polite"><div id="hz-zn"></div><div id="hz-tx"></div></div>
 <div id="navside" hidden>
   <div id="speed"><div><b id="spd">0</b><small>km/h</small></div></div>
   <div class="ns km"><small>Do cíle</small><b id="ns-km">–</b></div>
@@ -582,8 +623,10 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
 <div id="tr-ask" hidden role="alertdialog" aria-labelledby="tr-ask-t">
   <div><b id="tr-ask-t"></b><p id="tr-ask-p"></p></div>
   <p id="tr-ask-d" class="cmp"></p>
+  <div id="tr-ask-c" hidden></div>
   <div class="row2"><button class="btn sec" id="tr-no">Zůstat na trase</button><button class="btn pri" id="tr-yes">Jet objížďkou</button></div>
 </div>
+<div id="info" hidden role="dialog" aria-labelledby="info-t"><div id="info-c"></div><div class="row2"><button class="btn sec" id="info-ok">Zavřít</button><button class="btn pri" id="info-det" hidden>Hledat objížďku</button></div></div>
 <button id="recenter" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 3 4 21l8-4 8 4z"/></svg>Vycentrovat</button>
 <div id="navbar" hidden>
   <div class="sp"><div id="n-time">–</div><div id="n-sub"></div></div>
@@ -839,8 +882,9 @@ function startApp() {
     map.addLayer({ id: "route-casing", type: "line", source: "route", layout: round, paint: { "line-color": casing, "line-width": w(6.5, 17) } }, before);
     map.addLayer({ id: "route-line", type: "line", source: "route", layout: round, paint: { "line-color": ["get", "color"], "line-width": w(3.5, 11) } }, before);
     // náhled objížďky (fialová přerušovaná)
-    map.addLayer({ id: "prev-casing", type: "line", source: "prev", layout: round, paint: { "line-color": "#ffffff", "line-width": w(7, 18) } }, before);
-    map.addLayer({ id: "prev-line", type: "line", source: "prev", layout: round, paint: { "line-color": "#9333ea", "line-width": w(4.5, 12), "line-dasharray": [1.4, 1] } }, before);
+    var prevLine = ["==", ["geometry-type"], "LineString"];
+    map.addLayer({ id: "prev-casing", type: "line", source: "prev", filter: prevLine, layout: round, paint: { "line-color": "#ffffff", "line-width": w(7, 18) } }, before);
+    map.addLayer({ id: "prev-line", type: "line", source: "prev", filter: prevLine, layout: round, paint: { "line-color": "#9333ea", "line-width": w(4.5, 12), "line-dasharray": [1.4, 1] } }, before);
     // dopravní omezení na trase
     var isLine = ["==", ["geometry-type"], "LineString"], isPt = ["==", ["geometry-type"], "Point"];
     var trColor = ["coalesce", ["get", "col"], "#f59e0b"];
@@ -849,19 +893,23 @@ function startApp() {
     map.addLayer({ id: "tr-line", type: "line", source: "tr", filter: isLine, layout: round, paint: { "line-color": trColor, "line-width": w(5, 13) } }, before);
     // uzavírka: přerušovaná bílá čára přes tmavě červenou
     map.addLayer({ id: "tr-closed", type: "line", source: "tr", filter: ["all", isLine, ["==", ["get", "cls"], "closed"]], layout: { "line-join": "round", "line-cap": "butt" }, paint: { "line-color": "#ffffff", "line-width": w(1.5, 4), "line-dasharray": [2, 2] } }, before);
-    map.addLayer({ id: "tr-pt", type: "circle", source: "tr", filter: isPt, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 9, 14, 15], "circle-color": trColor, "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 } });
+    map.addLayer({ id: "tr-pt", type: "circle", source: "tr", filter: isPt, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 11, 14, 19], "circle-color": trColor, "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 } });
     map.addLayer({ id: "tr-text", type: "symbol", source: "tr", filter: isPt,
-      layout: { "text-field": ["get", "t"], "text-font": ["Noto Sans Bold"], "text-size": 16, "text-offset": [0, 1.5], "text-anchor": "top", "text-allow-overlap": false, "text-padding": 4 }, // překrývající se popisky se ukážou až po přiblížení
+      layout: { "text-field": ["get", "t"], "text-font": ["Noto Sans Bold"], "text-size": 18, "text-offset": [0, 1.6], "text-anchor": "top", "text-allow-overlap": false, "text-padding": 4 }, // překrývající se popisky se ukážou až po přiblížení
       paint: { "text-color": labelFg, "text-halo-color": labelHalo, "text-halo-width": 3 } }); // v noci bílé, ve dne černé
     map.addLayer({ id: "tr-mark", type: "symbol", source: "tr", filter: isPt,
-      layout: { "text-field": "!", "text-font": ["Noto Sans Bold"], "text-size": 15, "text-allow-overlap": true }, paint: { "text-color": "#ffffff" } });
+      layout: { "text-field": "!", "text-font": ["Noto Sans Bold"], "text-size": 19, "text-allow-overlap": true }, paint: { "text-color": "#ffffff" } });
+    // popisky „Objížďka 59 min“ / „Trasa 1 h 5 min“ u náhledu objížďky
+    map.addLayer({ id: "prev-label", type: "symbol", source: "prev", filter: ["==", ["geometry-type"], "Point"],
+      layout: { "text-field": ["get", "t"], "text-font": ["Noto Sans Bold"], "text-size": 19, "text-allow-overlap": true, "text-ignore-placement": true, "text-offset": ["get", "o"] },
+      paint: { "text-color": "#ffffff", "text-halo-color": ["get", "c"], "text-halo-width": 4.5 } });
     // značky výšek a hmotností: všechny v okolí (mh) a ty na trase (hz)
     var signColor = ["match", ["get", "cls"], "low", "#d32f2f", "tight", "#f59e0b", "unk", "#f5c518", "#ffffff"];
     ["mh", "hz"].forEach(function (src) {
       map.addLayer({ id: src + "-sign", type: "circle", source: src, minzoom: src === "mh" ? 12 : 8,
-        paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 9, 16, 18], "circle-color": signColor, "circle-stroke-color": ["match", ["get", "cls"], "unk", "#7a5b00", "#d32f2f"], "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 8, 2, 16, 3.5] } });
+        paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 11, 16, 22], "circle-color": signColor, "circle-stroke-color": ["match", ["get", "cls"], "unk", "#7a5b00", "#d32f2f"], "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 8, 2, 16, 3.5] } });
       map.addLayer({ id: src + "-text", type: "symbol", source: src, minzoom: src === "mh" ? 13 : 11,
-        layout: { "text-field": ["get", "t"], "text-font": ["Noto Sans Bold"], "text-size": ["interpolate", ["linear"], ["zoom"], 11, 12, 16, 16], "text-allow-overlap": true },
+        layout: { "text-field": ["get", "t"], "text-font": ["Noto Sans Bold"], "text-size": ["interpolate", ["linear"], ["zoom"], 11, 13, 16, 18], "text-allow-overlap": true },
         paint: { "text-color": ["match", ["get", "cls"], "low", "#ffffff", "#111111"] } });
     });
     // 3D budovy v telefonu vypnout: šetří grafickou paměť, aby mapa nemizela
@@ -1084,7 +1132,9 @@ function startApp() {
     toast("Vybraná trasa: " + fmtKm(t.summary.length) + " · " + fmtTime(t.summary.time));
   }
   map.on("click", function (e) {
-    if (nav.active || !mapIsReady) return;
+    if (!mapIsReady) return;
+    if (tapInfo(e.point)) return;
+    if (nav.active) return;
     var hit = routeAt(e.point);
     if (hit) {
       // ťuknutí na trasu ji jen vybere, start ani cíl se nemění
@@ -1681,6 +1731,7 @@ function startApp() {
   }
   function vehHeight() { var c = costing(); return c.car ? null : c.dims.h || null; }
   function vehWeight() { var c = costing(); return c.car ? null : c.dims.t || null; }
+  function vehWidth() { var c = costing(); return c.car ? null : c.dims.w || null; }
   // "7.5", "7,5 t", "12 st"; libry a jiné jednotky ignorujeme
   function parseW(v) {
     if (!v) return null;
@@ -1694,12 +1745,22 @@ function startApp() {
     if (s.indexOf(",") >= 0) return s + " tuny";
     return s + (+s === 1 ? " tunu" : +s < 5 ? " tuny" : " tun");
   }
-  function hzClass(it, vh) {
-    if (it.kind === "weight") return "low"; // ukládají se jen omezení, která vozidlo překračuje
+  function hClass(it, vh) {
     if (it.h == null) return it.none ? "ok" : "unk";
     if (vh && it.h < vh + 0.05) return "low";
     if (vh && it.h < vh + 0.4) return "tight";
     return "ok";
+  }
+  function wClass(wd) {
+    var vw = vehWidth();
+    if (wd == null || !vw) return "ok";
+    return wd < vw + 0.05 ? "low" : wd < vw + 0.3 ? "tight" : "ok";
+  }
+  var CLS_RANK = { ok: 0, unk: 1, tight: 2, low: 3 };
+  function hzClass(it, vh) {
+    if (it.kind === "weight") return "low"; // ukládají se jen omezení, která vozidlo překračuje
+    var a = hClass(it, vh), b = wClass(it.wd);
+    return CLS_RANK[b] > CLS_RANK[a] ? b : a;
   }
   function sayHeight(h) {
     var s = String(Math.round(h * 100) / 100).replace(".", ",");
@@ -1747,7 +1808,7 @@ function startApp() {
       return pr.then(function () {
         if (my !== hzSeq) return;
         var line = ch.map(function (p) { return p[0].toFixed(5) + "," + p[1].toFixed(5); }).join(",");
-        var q = '[out:json][timeout:60];(nwr["maxheight"](around:25,' + line + ');nwr["maxheight:physical"](around:25,' + line + ');way["bridge"]["bridge"!="no"](around:20,' + line + ');way["tunnel"]["tunnel"!="no"](around:10,' + line + ');' + (vehWeight() ? 'way["maxweight"](around:15,' + line + ');' : '') + ');out tags geom;';
+        var q = '[out:json][timeout:60];(nwr["maxheight"](around:25,' + line + ');nwr["maxheight:physical"](around:25,' + line + ');nwr["maxwidth"](around:20,' + line + ');nwr["maxwidth:physical"](around:20,' + line + ');way["bridge"]["bridge"!="no"](around:20,' + line + ');way["tunnel"]["tunnel"!="no"](around:10,' + line + ');' + (vehWeight() ? 'way["maxweight"](around:15,' + line + ');' : '') + ');out tags geom;';
         return overpass(q, 35000).then(function (j) {
           (j.elements || []).forEach(function (e) { var key = e.type + e.id; if (!seen[key]) { seen[key] = 1; elements.push(e); } });
         });
@@ -1764,9 +1825,58 @@ function startApp() {
     });
   }
   // upozornění dopředu: nejbližší důležité omezení do 2 km (nízký podjezd, tonáž)
+  // dopravní značka jako v provozu: výška (trojúhelníky nahoře a dole), šířka (po stranách), hmotnost
+  function limitSign(kind, val) {
+    var txt = kind === "t" ? n(val) + " t" : n(val) + " m";
+    var sz = kind === "w" ? (txt.length > 4 ? 19 : 23) : (txt.length > 4 ? 23 : 27);
+    var s = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="#fff" stroke="#d0202b" stroke-width="10"/>';
+    if (kind === "h") s += '<path d="M39 15h22L50 26zM39 85h22L50 74z" fill="#111"/>';
+    if (kind === "w") s += '<path d="M15 39v22L26 50zM85 39v22L74 50z" fill="#111"/>';
+    return s + '<text x="50" y="' + (50 + sz * 0.36) + '" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="' + sz + '" fill="#111">' + txt + '</text></svg>';
+  }
+  function hzSigns(it) {
+    var h = "";
+    if (it.kind === "weight") return limitSign("t", it.w);
+    if (it.h != null) h += limitSign("h", it.h);
+    if (it.wd != null) h += limitSign("w", it.wd);
+    if (!h) h = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="#f5c518" stroke="#111" stroke-width="5"/><text x="50" y="66" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="46" fill="#111">?</text></svg>';
+    return h;
+  }
+  function hzTitle(it) {
+    return it.kind === "weight" ? (it.over.indexOf("most") >= 0 ? "Most" : "Omezení hmotnosti") : it.kind === "bridge" ? "Most" : it.kind === "tunnel" ? "Tunel" : it.kind === "barrier" ? "Závora / brána" : it.kind === "width" ? "Zúžení" : "Omezení výšky";
+  }
+  // projede moje vozidlo?
+  function hzVerdict(it) {
+    var vh = vehHeight(), vw = vehWidth(), vt = vehWeight();
+    if (it.kind === "weight") return { cls: "low", t: "NEPROJEDEŠ! Vozidlo má " + n(vt) + " t" };
+    var hc = hClass(it, vh), wc = wClass(it.wd);
+    if (hc === "low") return { cls: "low", t: "NEPROJEDEŠ! Vozidlo má výšku " + n(vh) + " m" };
+    if (wc === "low") return { cls: "low", t: "NEPROJEDEŠ! Vozidlo má šířku " + n(vw) + " m" };
+    if (hc === "tight") return { cls: "tight", t: "Projedeš těsně, rezerva " + Math.round((it.h - vh) * 100) + " cm" };
+    if (wc === "tight") return { cls: "tight", t: "Projedeš těsně na šířku, rezerva " + Math.round((it.wd - vw) * 100) + " cm" };
+    if (hc === "unk") return { cls: "unk", t: "Výška není známá – sleduj značku" };
+    return { cls: "ok", t: "Projedeš" + (it.h != null && vh ? " (vozidlo " + n(vh) + " m)" : it.wd != null && vw ? " (vozidlo " + n(vw) + " m)" : "") };
+  }
   function hazardGuidance(along, v) {
-    var plan = state.plan, items = plan.hz, chip = $("b-haz");
-    if (!items || !items.length) { chip.hidden = true; return; }
+    var plan = state.plan, items = plan.hz, chip = $("b-haz"), big = $("hz-big");
+    if (!items || !items.length) { chip.hidden = true; big.hidden = true; return; }
+    // velká značka: nejbližší most / podjezd / zúžení s údajem, 300 m předem (v rychlosti dřív)
+    var bigD = Math.max(300, (v || 0) * 15), bi = null, bd;
+    for (var q = 0; q < items.length; q++) {
+      var dq = items[q].along - along;
+      if (dq < -15) continue; if (dq > bigD) break;
+      var x = items[q];
+      if (x.kind === "weight" || x.h != null || x.wd != null || (hClass(x, vehHeight()) === "unk" && $("hz-unknown").checked)) { bi = x; bd = Math.max(0, dq); break; }
+    }
+    if (bi) {
+      var vd = hzVerdict(bi);
+      if (big.dataset.k !== String(bi.along)) { big.dataset.k = String(bi.along); $("hz-zn").innerHTML = hzSigns(bi); $("hz-zn").className = bi.h != null && bi.wd != null ? "two" : ""; }
+      $("hz-tx").textContent = "";
+      $("hz-tx").appendChild(el("b", null, hzTitle(bi) + (bd > 15 ? " za " + fmtDist(bd) : " – teď")));
+      $("hz-tx").appendChild(el("span", null, vd.t));
+      big.className = vd.cls; big.hidden = false;
+      big.style.top = ($("banner").getBoundingClientRect().bottom + 10) + "px";
+    } else big.hidden = true;
     var vh = vehHeight(), idx = -1, it, cls, dist;
     for (var i = 0; i < items.length; i++) {
       if (items[i].along <= along - 5) continue;
@@ -1775,13 +1885,14 @@ function startApp() {
       if (c === "low" || c === "tight" || (c === "unk" && $("hz-unknown").checked)) { idx = i; it = items[i]; cls = c; dist = Math.max(0, d); break; }
     }
     if (idx < 0) { chip.hidden = true; return; }
-    var weight = it.kind === "weight";
-    chip.hidden = false; chip.className = cls === "low" ? "low" : "";
-    chip.textContent = (weight ? "Omezení " + n(it.w) + " t" : "Podjezd " + (it.h != null ? n(it.h) + " m" : "bez údaje")) + " · za " + fmtDist(dist);
+    var weight = it.kind === "weight", wide = !weight && wClass(it.wd) === cls && hClass(it, vh) !== cls;
+    chip.hidden = !big.hidden; chip.className = cls === "low" ? "low" : "";
+    chip.textContent = (weight ? "Omezení " + n(it.w) + " t" : wide ? "Šířka " + n(it.wd) + " m" : "Podjezd " + (it.h != null ? n(it.h) + " m" : "bez údaje")) + " · za " + fmtDist(dist);
     chip.style.top = ($("banner").getBoundingClientRect().bottom + 8) + "px";
     var warnD = v > 22 ? 1500 : 800;
     function txt() {
       if (weight) return "Pozor! Za " + sayDist(dist) + " omezení hmotnosti na " + sayTons(it.w) + ". Vozidlo je těžší!";
+      if (wide) return cls === "low" ? "Pozor! Za " + sayDist(dist) + " zúžení na šířku " + sayHeight(it.wd) + ". Vozidlo je širší!" : "Pozor, za " + sayDist(dist) + " zúžení na šířku " + sayHeight(it.wd) + ".";
       return cls === "low" ? "Pozor! Za " + sayDist(dist) + " podjezd s výškou " + sayHeight(it.h) + ". Vozidlo je vyšší!"
         : cls === "tight" ? "Pozor, za " + sayDist(dist) + " podjezd s výškou " + sayHeight(it.h) + "."
         : "Pozor, za " + sayDist(dist) + " podjezd bez údaje o výšce. Sleduj značku.";
@@ -1809,15 +1920,18 @@ function startApp() {
   }
   function analyse(plan, els) {
     var pts = plan.pts, cum = plan.cum, k = Math.cos(rad(pts[0][0])), R = pts.map(function (p) { return toXY(p, k); });
-    var items = [], limits = [];
-    // výšková omezení ležící na naší trase (rovnoběžně s ní), ne na silnici, která ji kříží
+    var items = [], limits = [], widths = [];
+    // výšková (a šířková) omezení ležící na naší trase (rovnoběžně s ní), ne na silnici, která ji kříží
     els.forEach(function (e) {
       var tg = e.tags || {}, ph = parseH(tg["maxheight:physical"]) || parseH(tg.maxheight);
-      if (!ph) return;
+      var pw = parseH(tg["maxwidth:physical"]) || parseH(tg.maxwidth), wd = pw && pw.h != null && pw.h < 3.6 ? pw.h : null;
+      if (!ph && wd == null) return;
       var g = geomOf(e); if (!g.length) return;
       var a = alongRoute(plan, g);
       var onRoute = g.length === 1 ? a.near === 1 : a.near >= Math.max(2, Math.ceil(g.length * 0.5));
-      if (onRoute) limits.push({ along: a.along, pos: a.pos, h: ph.h != null ? ph.h : null, none: !!ph.none, used: false, tunnel: !!tg.tunnel, barrier: tg.barrier });
+      if (!onRoute) return;
+      if (ph) limits.push({ along: a.along, pos: a.pos, h: ph.h != null ? ph.h : null, none: !!ph.none, used: false, tunnel: !!tg.tunnel, barrier: tg.barrier, wd: wd });
+      else widths.push({ along: a.along, pos: a.pos, wd: wd, name: tg.name || "" });
     });
     // mosty, které trasu kříží = podjezdy
     els.forEach(function (e) {
@@ -1839,7 +1953,7 @@ function startApp() {
           limits.forEach(function (l) { if (Math.abs(l.along - along) < 60 && (!lim || l.h != null)) lim = l; });
           if (lim) lim.used = true;
           items.push({ along: along, pos: pos, kind: "bridge", over: overLabel(tg), name: tg.name || "",
-            h: lim && lim.h != null ? lim.h : null, none: !!(lim && lim.none) });
+            h: lim && lim.h != null ? lim.h : null, none: !!(lim && lim.none), wd: lim ? lim.wd : null });
           i = G.length; break;
         }
       }
@@ -1858,7 +1972,15 @@ function startApp() {
     limits.forEach(function (l) {
       if (l.used || l.none) return;
       if (items.some(function (x) { return Math.abs(x.along - l.along) < 60; })) return;
-      items.push({ along: l.along, pos: l.pos, kind: l.tunnel ? "tunnel" : l.barrier ? "barrier" : "limit", over: l.tunnel ? "tunel" : l.barrier ? "závora / brána" : "omezení výšky", h: l.h, none: false });
+      items.push({ along: l.along, pos: l.pos, kind: l.tunnel ? "tunnel" : l.barrier ? "barrier" : "limit", over: l.tunnel ? "tunel" : l.barrier ? "závora / brána" : "omezení výšky", h: l.h, none: false, wd: l.wd });
+    });
+    // omezení šířky: k mostu / podjezdu na stejném místě, jinak samostatně (dlouhá ulice jen jednou)
+    widths.sort(function (a, b) { return a.along - b.along; }).forEach(function (w) {
+      var at = null;
+      items.forEach(function (x) { if (x.kind !== "weight" && Math.abs(x.along - w.along) < 60) at = x; });
+      if (at) { if (at.wd == null || w.wd < at.wd) at.wd = w.wd; return; }
+      if (items.some(function (x) { return x.kind === "width" && Math.abs(x.along - w.along) < 300; })) return;
+      items.push({ along: w.along, pos: w.pos, kind: "width", over: "omezení šířky", name: w.name, h: null, none: true, wd: w.wd });
     });
     items.sort(function (a, b) { return a.along - b.along; });
     return items;
@@ -1877,8 +1999,8 @@ function startApp() {
     return best;
   }
   function hzFeatures(items, vh) {
-    return { type: "FeatureCollection", features: (items || []).map(function (it) {
-      return { type: "Feature", properties: { cls: hzClass(it, vh), t: it.kind === "weight" ? n(it.w) + "t" : it.h != null ? n(it.h) : "?" }, geometry: { type: "Point", coordinates: ll(it.pos) } };
+    return { type: "FeatureCollection", features: (items || []).map(function (it, idx) {
+      return { type: "Feature", properties: { cls: hzClass(it, vh), t: it.kind === "weight" ? n(it.w) + "t" : it.h != null ? n(it.h) : it.wd != null ? "↔" + n(it.wd) : "?", i: idx }, geometry: { type: "Point", coordinates: ll(it.pos) } };
     }) };
   }
   function drawHazards() {
@@ -1903,7 +2025,8 @@ function startApp() {
       box.appendChild(sum); return;
     }
     var all = plan.hz || [], wts = all.filter(function (x) { return x.kind === "weight"; });
-    var items = all.filter(function (x) { return x.kind !== "weight"; });
+    var items = all.filter(function (x) { return x.kind !== "weight" && x.kind !== "width"; });
+    var wds = all.filter(function (x) { return x.wd != null; }), wlow = wds.filter(function (x) { return wClass(x.wd) === "low"; });
     var known = items.filter(function (x) { return x.h != null; }), unk = items.filter(function (x) { return x.h == null && !x.none; });
     var low = items.filter(function (x) { return hzClass(x, vh) === "low"; }), tight = items.filter(function (x) { return hzClass(x, vh) === "tight"; });
     var minH = known.length ? Math.min.apply(null, known.map(function (x) { return x.h; })) : null;
@@ -1917,8 +2040,9 @@ function startApp() {
     if (low.length) parts.push(low.length + "× NIŽŠÍ než tvoje vozidlo!");
     else if (tight.length) parts.push(tight.length + "× těsně (méně než 40 cm rezervy)");
     if (wts.length) parts.push(wts.length + "× omezení hmotnosti pod " + n(vehWeight()) + " t – POZOR!");
+    if (wds.length) parts.push(wds.length + "× omezení šířky (nejužší " + n(Math.min.apply(null, wds.map(function (x) { return x.wd; }))) + " m)" + (wlow.length ? " – " + wlow.length + "× UŽŠÍ než vozidlo!" : ""));
     txt.appendChild(el("span", null, parts.join(" · ")));
-    if (low.length || wts.length) ic.style.background = "#d32f2f";
+    if (low.length || wts.length || wlow.length) ic.style.background = "#d32f2f";
     box.appendChild(sum);
     items = all;
     if (!items.length) return;
@@ -1927,7 +2051,7 @@ function startApp() {
     var inner = el("div", "inner"), ol = el("ol", "hz");
     items.forEach(function (it) {
       var li = el("li"), cls = hzClass(it, vh);
-      li.appendChild(el("span", "tag " + cls, it.kind === "weight" ? n(it.w) + " t" : it.h != null ? n(it.h) + " m" : "?"));
+      li.appendChild(el("span", "tag " + cls, it.kind === "weight" ? n(it.w) + " t" : it.h != null ? n(it.h) + " m" : it.wd != null ? "↔" + n(it.wd) : "?"));
       li.appendChild(el("span", null, (it.kind === "weight" ? it.over.charAt(0).toUpperCase() + it.over.slice(1) : it.kind === "bridge" ? "Pod mostem (" + it.over + ")" : it.over.charAt(0).toUpperCase() + it.over.slice(1)) + (it.name ? " – " + it.name : "")));
       li.appendChild(el("span", "d", fmtKm(it.along / 1000)));
       li.addEventListener("click", function () { map.flyTo({ center: ll(it.pos), zoom: 17 }); });
@@ -2105,11 +2229,11 @@ function startApp() {
     var plan = state.plan;
     mapReady.then(function () {
       var f = [];
-      (plan && plan.tr || []).forEach(function (t) {
+      (plan && plan.tr || []).forEach(function (t, ti) {
         var col = trColor(t), cls = t.closed ? "closed" : t.sev;
-        if (t.pts.length > 1) f.push({ type: "Feature", properties: { cls: cls, col: col }, geometry: { type: "LineString", coordinates: t.pts.map(ll) } });
+        if (t.pts.length > 1) f.push({ type: "Feature", properties: { cls: cls, col: col, i: ti }, geometry: { type: "LineString", coordinates: t.pts.map(ll) } });
         var label = trName(t) + (t.delay >= 60 ? " +" + Math.round(t.delay / 60) + " min" : "") + (t.blocked ? "\n" + laneText(t) : "");
-        f.push({ type: "Feature", properties: { cls: cls, col: col, t: label }, geometry: { type: "Point", coordinates: ll(t.pts[0]) } });
+        f.push({ type: "Feature", properties: { cls: cls, col: col, t: label, i: ti }, geometry: { type: "Point", coordinates: ll(t.pts[0]) } });
       });
       setSrc("tr", { type: "FeatureCollection", features: f });
     });
@@ -2240,17 +2364,98 @@ function startApp() {
     }
   }
   function clearPreview() { setSrc("prev", EMPTY); }
-  function askDialog(title, info, cmp, yes, no, closed) {
+  // ťuknutí na kolonu / opravu / most v mapě → velká čitelná karta
+  var infoT = null;
+  function tapInfo(pt) {
+    var r = coarse ? 26 : 14, ids = ["tr-mark", "tr-pt", "hz-text", "hz-sign", "tr-text", "tr-line"].filter(function (id) { return map.getLayer(id); });
+    if (!ids.length) return false;
+    var fs = map.queryRenderedFeatures([[pt.x - r, pt.y - r], [pt.x + r, pt.y + r]], { layers: ids });
+    var plan = state.plan; if (!plan || !fs.length) return false;
+    for (var i = 0; i < fs.length; i++) {
+      var f = fs[i], ix = f.properties && f.properties.i;
+      if (ix == null) continue;
+      if (f.source === "tr" && plan.tr && plan.tr[ix]) { showTrInfo(plan.tr[ix]); return true; }
+      if (f.source === "hz" && plan.hz && plan.hz[ix]) { showHzInfo(plan.hz[ix]); return true; }
+    }
+    return false;
+  }
+  function infoDist(along, end) {
+    if (!nav.active) return "na " + fmtKm(along / 1000) + " od startu";
+    var d = along - nav.along;
+    return d > 30 ? "za " + fmtDist(d) : end != null && end > nav.along ? "právě jím jedeš" : "už je za tebou";
+  }
+  function openInfo(color) {
+    $("info").style.borderLeftColor = color; $("info").hidden = false;
+    clearTimeout(infoT);
+    if (nav.active) infoT = setTimeout(function () { $("info").hidden = true; }, 20000);
+  }
+  function showTrInfo(t) {
+    var c = $("info-c"); c.textContent = "";
+    var h = el("div", "ih"), ic = el("span", "tc", "!"), tx = el("div");
+    ic.style.background = trColor(t);
+    tx.appendChild(el("b", "t", trName(t))); tx.lastChild.id = "info-t";
+    tx.appendChild(el("div", "dd", infoDist(t.along, t.end)));
+    h.appendChild(ic); h.appendChild(tx); c.appendChild(h);
+    [t.road ? "Silnice " + t.road : "", trDelay(t), laneText(t), t.desc, t.end - t.along > 100 ? "Délka asi " + fmtDist(t.end - t.along) : "",
+      t.from || t.to ? [t.from && "Od: " + t.from, t.to && "Do: " + t.to].filter(Boolean).join(" · ") : ""].filter(Boolean).forEach(function (x) { c.appendChild(el("p", null, x)); });
+    var canDet = !detour && (!nav.active || t.end > nav.along + 50);
+    $("info-det").hidden = !canDet;
+    $("info-det").onclick = function () { $("info").hidden = true; offerDetour([t]); };
+    openInfo(trColor(t));
+  }
+  function showHzInfo(it) {
+    var c = $("info-c"); c.textContent = "";
+    var h = el("div", "ih"), zn = el("div", "zn"), tx = el("div"), vd = hzVerdict(it);
+    zn.innerHTML = hzSigns(it); if (it.h != null && it.wd != null) zn.className = "zn two";
+    tx.appendChild(el("b", "t", hzTitle(it))); tx.lastChild.id = "info-t";
+    tx.appendChild(el("div", "dd", infoDist(it.along)));
+    h.appendChild(zn); h.appendChild(tx); c.appendChild(h);
+    var parts = [];
+    if (it.h != null) parts.push("Výška " + n(it.h) + " m");
+    if (it.wd != null) parts.push("Šířka " + n(it.wd) + " m");
+    if (it.kind === "weight") parts.push("Hmotnost do " + n(it.w) + " t");
+    if (parts.length) c.appendChild(el("p", null, parts.join(" · ")));
+    if (it.name || it.over) c.appendChild(el("p", null, (it.over ? it.over.charAt(0).toUpperCase() + it.over.slice(1) : "") + (it.name ? " – " + it.name : "")));
+    c.appendChild(el("p", "v " + vd.cls, vd.t));
+    $("info-det").hidden = true;
+    openInfo(vd.cls === "low" ? "#d32f2f" : vd.cls === "ok" ? "#16a34a" : "#f59e0b");
+  }
+  $("info-ok").addEventListener("click", function () { $("info").hidden = true; clearTimeout(infoT); });
+  function askDialog(title, info, cmp, yes, no, closed, node) {
     $("tr-ask-t").textContent = title;
     $("tr-ask-p").textContent = info;
     $("tr-ask-d").textContent = cmp || ""; $("tr-ask-d").hidden = !cmp;
+    $("tr-ask-c").textContent = ""; $("tr-ask-c").hidden = !node; if (node) $("tr-ask-c").appendChild(node);
     $("tr-yes").textContent = yes || ""; $("tr-yes").hidden = !yes;
     $("tr-no").textContent = no;
     $("tr-ask").className = closed ? "closed" : "";
     $("tr-ask").hidden = false;
   }
   // spočítá objížďku kolem omezení a ukáže, o kolik je kratší / delší a rychlejší / pomalejší
-  function offerDetour(items) {
+  // dvě kartičky jako na mapě: modře po trase, fialově objížďkou + jasný verdikt
+  function detourCmp(remDist, remTime, delay, r, closed) {
+    var wrap = el("div"), g = el("div", "cmp2"), o = el("div", "or"), d = el("div", "dt");
+    var origT = remTime + delay, dt = r.plan.time - origT, dm = r.plan.length * 1000 - remDist, shut = closed && !delay;
+    o.appendChild(el("small", null, "Po trase" + (delay >= 60 ? " (s kolonou)" : "")));
+    o.appendChild(el("b", null, shut ? "zavřeno" : fmtTime(origT)));
+    o.appendChild(el("span", null, fmtKm(remDist / 1000) + (shut ? "" : " · příjezd " + clock(origT))));
+    d.appendChild(el("small", null, "Objížďkou"));
+    d.appendChild(el("b", null, fmtTime(r.plan.time)));
+    d.appendChild(el("span", null, fmtKm(r.plan.length) + " · příjezd " + clock(r.plan.time)));
+    g.appendChild(o); g.appendChild(d); wrap.appendChild(g);
+    var km = Math.abs(dm) < 300 ? "stejně dlouhá" : "o " + fmtKm(Math.abs(dm) / 1000) + (dm > 0 ? " delší" : " kratší");
+    var min = Math.round(Math.abs(dt) / 60);
+    var vt = shut ? "Původní trasa je uzavřená – objížďka " + km : min < 2 ? "Zhruba stejně rychle · " + km : "Objížďka je o " + min + " min " + (dt < 0 ? "RYCHLEJŠÍ" : "POMALEJŠÍ") + " · " + km;
+    wrap.appendChild(el("p", "verdict " + (shut || (min >= 2 && dt < 0) ? "good" : min < 2 ? "same" : "bad"), vt));
+    return wrap;
+  }
+  // bod trasy A, který je nejdál od trasy B (tam dát popisek, ať se nepřekrývají)
+  function farPoint(a, bPlan) {
+    var best = a[Math.floor(a.length / 2)], bd = -1, step = Math.max(1, Math.floor(a.length / 60));
+    for (var i = 0; i < a.length; i += step) { var d = nearestOn(bPlan, a[i]).d; if (d !== Infinity && d > bd) { bd = d; best = a[i]; } }
+    return best;
+  }
+  function offerDetour(items, refresh) {
     var plan = state.plan; if (!plan) return;
     var it = items[0], driving = nav.active, excl = trimExcl(state.exclude.concat(exclPolys(items)));
     var delay = 0; items.forEach(function (t) { delay += t.delay || 0; });
@@ -2263,27 +2468,33 @@ function startApp() {
       opts.restIdx = (state.legStops || []).slice(legIdx + 1).filter(function (i) { return i >= 0 && state.stops[i]; });
       remDist = plan.cum[plan.cum.length - 1] - nav.along; remTime = timeLeft(plan, nav.along);
     } else { remDist = plan.length * 1000; remTime = plan.time; }
-    var title = items.length > 1 ? items.length + "× omezení na trase" : trName(it) + (driving ? (it.along - nav.along > 50 ? " za " + fmtDist(it.along - nav.along) : " na trase") : "");
+    // název s aktuální vzdáleností (za jízdy se průběžně zmenšuje)
+    function ttl() { return items.length > 1 ? items.length + "× omezení na trase" : trName(it) + (nav.active ? (it.along - nav.along > 50 ? " za " + fmtDist(it.along - nav.along) : " na trase") : ""); }
     var info = items.length > 1 ? (delay >= 60 ? "Zdržení celkem asi +" + Math.round(delay / 60) + " min" : "") : trInfo(it);
     var closed = items.some(function (t) { return t.closed; });
-    detour = { pending: true, items: items, plan: plan };
-    askDialog(title, info, "Hledám objížďku…", null, "Zavřít", closed);
+    var token = {}, keep = refresh && detour && detour.r;
+    if (keep) { detour.token = token; detour.busy = true; }
+    else { detour = { pending: true, items: items, plan: plan, ttl: ttl, token: token }; askDialog(ttl(), info, "Hledám objížďku…", null, "Zavřít", closed); }
     findRoute(opts).then(function (r) {
-      if (!detour || detour.plan !== plan || state.plan !== plan) return;
+      if (!detour || detour.token !== token || state.plan !== plan) return;
+      if (!r && keep) { detour.busy = false; detour.at = nav.along; return; } // obnova se nepovedla → nechat původní nabídku
       if (!r || items.every(function (t) { return stillOn(r.plan, t); })) {
-        detour = null;
-        askDialog(title, info, "Objížďka nevede: jiná cesta mimo omezení není. Zůstaň na trase.", null, "Rozumím", closed);
-        if (driving) say("Objížďka nevede. Pokračuj po trase.", true);
+        detour = null; clearPreview();
+        askDialog(ttl(), info, "Objížďka nevede: jiná cesta mimo omezení není. Zůstaň na trase.", null, "Rozumím", closed);
+        if (driving && !refresh) say("Objížďka nevede. Pokračuj po trase.", true);
         return;
       }
       var dm = r.plan.length * 1000 - remDist, dt = r.plan.time - (remTime + delay);
-      // objížďku ukázat na mapě (fialově) spolu se zbytkem původní trasy
-      setSrc("prev", lineFC(r.plan.pts.map(ll)));
-      showWhole(r.plan.pts.concat(driving ? plan.pts.slice(Math.max(0, nav.lastIdx)) : plan.pts), 0);
-      var cmp = "Objížďka: " + fmtDiffKm(dm) + " · " + fmtDiffMin(dt) + (closed && !delay ? " (původní trasa je uzavřená)" : "");
-      detour = { r: r, excl: excl, items: items, plan: plan };
-      askDialog(title, info, cmp, "Jet objížďkou", "Zůstat na trase", closed);
-      if (driving) say(sayDiff(dm, dt) + " Chceš jet objížďkou?", true);
+      // na mapě původní trasa (modře) i objížďka (fialově), obě s časem
+      var orig = driving ? plan.pts.slice(Math.max(0, nav.lastIdx)) : plan.pts;
+      var shut = closed && !delay, fc = lineFC(r.plan.pts.map(ll));
+      fc.features.push({ type: "Feature", properties: { t: "Objížďka " + fmtTime(r.plan.time), c: "#9333ea", o: [0, -1.4] }, geometry: { type: "Point", coordinates: ll(farPoint(r.plan.pts, plan)) } });
+      if (orig.length > 1) fc.features.push({ type: "Feature", properties: { t: shut ? "Trasa: zavřeno" : "Trasa " + fmtTime(remTime + delay), c: "#2563eb", o: [0, 1.4] }, geometry: { type: "Point", coordinates: ll(farPoint(orig, r.plan)) } });
+      setSrc("prev", fc);
+      detour = { r: r, excl: excl, items: items, plan: plan, ttl: ttl, token: token, at: driving ? nav.along : null };
+      askDialog(ttl(), info, null, "Jet objížďkou", "Zůstat na trase", closed, detourCmp(remDist, remTime, delay, r, closed));
+      if (!refresh) showWhole(r.plan.pts.concat(orig), 0);
+      if (driving && !refresh) say(sayDiff(dm, dt) + " Chceš jet objížďkou?", true);
     });
   }
   function acceptDetour() {
@@ -2298,14 +2509,20 @@ function startApp() {
   function trafficAsk() {
     var plan = state.plan;
     if (!nav.active || !plan || !plan.tr || !$("tr-ask").hidden) return;
-    nav.trAsked = nav.trAsked || {};
+    nav.trAsked = nav.trAsked || {}; nav.trAskList = nav.trAskList || [];
     var now = Date.now();
+    function askedAt(t) {
+      var w = nav.trAsked[t.id] || 0;
+      nav.trAskList.forEach(function (a) { if (Math.abs(a.along - t.along) < 2000 && a.t > w) w = a.t; });
+      return w;
+    }
     var it = plan.tr.filter(function (t) {
-      return t.end > nav.along + 50 && t.along - nav.along < 30000 && (!nav.trAsked[t.id] || now - nav.trAsked[t.id] >= 300000) && (t.closed || t.cat === 1 || t.sev === "heavy" || t.delay >= 180 || (t.cat === 7 && t.delay >= 120));
+      var w = askedAt(t);
+      return t.end > nav.along + 50 && t.along - nav.along < 30000 && (!w || now - w >= 300000) && (t.closed || t.cat === 1 || t.sev === "heavy" || t.delay >= 180 || (t.cat === 7 && t.delay >= 120));
     })[0];
     if (!it) return;
-    var again = !!nav.trAsked[it.id];
-    nav.trAsked[it.id] = now; nav.trPending = it;
+    var again = !!askedAt(it);
+    nav.trAsked[it.id] = now; nav.trAskList.push({ along: it.along, t: now }); nav.trPending = it;
     var dist = Math.max(0, it.along - nav.along);
     say((again ? "Pozor, stále platí: " : "Pozor, ") + (dist > 50 ? "za " + sayDist(dist) + " " : "na trase ") + (it.sev === "heavy" ? "stojící kolona" : it.sev === "light" ? "pomalý provoz" : TR_SAY[it.cat] || "dopravní omezení") + (it.blocked ? ", " + laneText(it) : "") + (it.delay >= 60 ? ", zdržení asi " + Math.round(it.delay / 60) + " minut" : "") + ". Hledám objížďku.", true);
     offerDetour([it]);
@@ -2492,7 +2709,7 @@ function startApp() {
     try { if (wakeLock) wakeLock.release(); } catch (e) {}
     wakeLock = null;
     document.body.classList.remove("nav"); map.resize();
-    ["banner", "navbar", "navside", "recenter", "b-haz", "b-lanes", "tr-ask", "wrongway", "blk", "blk-undo"].forEach(function (id) { $(id).hidden = true; });
+    ["banner", "navbar", "navside", "recenter", "b-haz", "hz-big", "info", "b-lanes", "tr-ask", "wrongway", "blk", "blk-undo"].forEach(function (id) { $(id).hidden = true; });
     if (puck) puck.remove();
     syncMarkers();
     map.easeTo({ pitch: 0, bearing: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 400 });
@@ -2563,8 +2780,17 @@ function startApp() {
     if (onRoute) nav.lastS = { i: s.i, q: pos };
     // doprava: kontrola kusu trasy před námi každé 3 minuty
     if (ttCfg.key && !nav.rerouting && (!plan.trAt || Date.now() - plan.trAt > 180000)) checkTraffic(nav.along, 150000);
-    if (nav.trPending && nav.along > nav.trPending.end) { $("tr-ask").hidden = true; nav.trPending = null; }
+    if (nav.trPending && nav.along > nav.trPending.end) {
+      // omezení už je za námi → dotaz zavřít
+      $("tr-ask").hidden = true; nav.trPending = null;
+      if (detour) { detour = null; clearPreview(); nav.follow = true; $("recenter").hidden = true; }
+    }
     else if (plan.tr && plan.tr.length && !nav.rerouting) trafficAsk();
+    if (detour && detour.ttl && !$("tr-ask").hidden) {
+      $("tr-ask-t").textContent = detour.ttl();
+      // nezodpovězená nabídka: po každých 4 km spočítat znovu od místa, kde právě jsem
+      if (detour.r && detour.at != null && !detour.busy && nav.along - detour.at > 4000 && !nav.rerouting) offerDetour(detour.items, true);
+    }
     var a = plan.pts[s.i], b = plan.pts[Math.min(s.i + 1, plan.pts.length - 1)];
     var hd = onRoute ? bearing(a, b) : (gpsHeading != null && !isNaN(gpsHeading) && nav.speed > 2 ? gpsHeading : (nav.prevPos ? bearing(nav.prevPos, p) : 0));
     nav.prevPos = p;

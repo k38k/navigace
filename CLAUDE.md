@@ -39,6 +39,9 @@ TomTom Routing (traffic, cs-CZ, lanes) funguje s klíčem uživatele, ale neumí
 - Náhled objížďky: zdroj `prev` (vrstvy `prev-casing`/`prev-line`, fialová čárkovaná), `showWhole(ptsList, backMs)`, `clearPreview()`; po přijetí se nová trasa ukáže 6 s, pak zpět do jízdy.
 - Plánování: `fitRoute` zahrne i alternativy, na mobilu přidá `#panel.short` (44 %) a **před `fitBounds` vynuluje `map.setPadding`** (jinak se starý okraj z `panelPad` přičte a trasa se „nevejde“ → mapa zůstane přiblížená).
 - Popisky: `labelFg` (noc bílá, den černá, halo opačně); popisky podkladové mapy ×1,25 přes `scaleSize`.
+- Podjezdy: Overpass bere i `maxwidth`/`maxwidth:physical` (< 3,6 m) → `it.wd` (k mostu do 60 m, jinak `kind: "width"`); třída `hzClass` = horší z `hClass` (výška) a `wClass` (šířka, `vehWidth`). `#hz-big` (velká značka `limitSign`/`hzSigns`, verdikt `hzVerdict`) se ukáže `max(300 m, v·15 s)` před místem.
+- Ťuknutí do mapy: `tapInfo` (vrstvy `tr-*`, `hz-*`, vlastnost `i` = index v `plan.tr`/`plan.hz`) → `#info` (`showTrInfo`/`showHzInfo`), funguje i za jízdy, za jízdy se zavře po 20 s.
+- Dotaz na objížďku: `detour.ttl()` přepisuje vzdálenost v `#tr-ask-t` při každé poloze; nezodpovězená nabídka se po 4 km přepočítá (`offerDetour(items, true)`, `detour.token`); `trafficAsk` pozná už hlášené omezení i podle místa (`nav.trAskList`, ±2 km), protože TomTom mění `id`. Porovnání `detourCmp` (#tr-ask-c), popisky na mapě ve zdroji `prev` (body s `t`, `c`, `o`, vrstva `prev-label`).
 - Za jízdy tlačítko `#overview` ukáže celou zbývající trasu (`follow=false`, `setPadding` na 0), `#recenter` vrací do jízdy.
 - Ťuknutí na trasu ji jen vybere (tolerance 32 px dotyk / 18 px myš), start a cíl se nemění. Ťuknutí do mapy zadá jen chybějící bod.
 - Start se vyplní z GPS (`useMyLocation(true)`), ručně zadaný start se nepřepisuje (`stops[0].auto`).
