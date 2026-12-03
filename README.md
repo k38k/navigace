@@ -1,4 +1,4 @@
-# Navigace pro dodávky a nákladní auta
+# Navigace pro dodávky a osobní auta
 
 **Odkaz:** https://k38k.github.io/navigace/
 
@@ -15,11 +15,11 @@ Navigace běží v prohlížeči v telefonu i v počítači. Nemá heslo, odkaz 
 - Cíl zadáš napsáním adresy. **„+ Přidat zastávku“** přidá další bod na konec (dosavadní cíl se stane zastávkou), celkem až 10 bodů (A–J).
 - **„Nová trasa“** smaže všechny body i trasu, start se znovu vyplní podle polohy. Smazáním textu v políčku se bod z trasy odebere.
 - **Pořadí bodů změníš tažením** za tři čárky vpravo u bodu, prstem i myší. Trasa se hned přepočítá. Každý bod kromě startu jde odebrat křížkem.
-- Když trasa do bodu nevyjde (třeba střed města se zákazem pro náklaďáky), navigace bod sama přichytí na nejbližší silnici aspoň III. třídy.
+- Když trasa do bodu nevyjde (třeba pěší zóna uprostřed města), navigace bod sama přichytí na nejbližší silnici aspoň III. třídy.
 - **Typ trasy:** Hlavní silnice / Nejrychlejší / Nejkratší.
 - **Silnice a poplatky:** vypnutí II. a III. tříd, vyhnutí se placeným úsekům a tunelům, trajektům a nezpevněným cestám.
-- **Vozidlo:** výška, šířka, délka a hmotnost. Trasa se vyhne místům, kam vozidlo nesmí. Vlastní vozidla se dají uložit.
-- **Dodávka do 3,5 t** jede jako osobní auto, jen hlídá výšku a šířku. Zákazy vjezdu pro nákladní auta (platí nad 3,5 t) se jí netýkají. **Nákladní auto a kamion** se zákazům vyhýbají, i když to znamená delší cestu. Proto je důležité mít vybrané správné vozidlo.
+- **Vozidlo:** na výběr je **Osobní auto**, **Dodávka do 3,5 t** a vlastní vozidla. U vlastního vozidla zadáš výšku, šířku a hmotnost (nejvýš 5 t) a uložíš si ho pod svým názvem.
+- Navigace jede vždy jako osobní auto: **zákazy vjezdu nákladních aut se dodávky netýkají** (třeba most v ulici Václava Petrů v Pelhřimově nebo sjezd 8 u Nehvizd). Hlídá jen **výšku a šířku** (podjezdy, úzká místa) a upozorní na mosty s nižší povolenou hmotností. U vozidla nad 3,5 t navigace zákazy pro nákladní auta nehlídá, tam je potřeba sledovat značky.
 - **Víc tras najednou:** ťukni na trasu v mapě (stačí i kousek vedle čáry) a zůstane jen ta. Start ani cíl se ťuknutím nezmění. Tlačítko „Ukázat všechny trasy na mapě“ vrátí ostatní trasy.
 - Ťuknutí do prázdné mapy zadá jen chybějící bod, už zadaný start a cíl nepřepíše.
 - **Podjezdy a mosty:** seznam podjezdů na trase s výškou a omezení hmotnosti, která vozidlo překračuje.
@@ -67,7 +67,7 @@ Klíč se ukládá jen v zařízení. Na novém telefonu nebo počítači ho mus
 - **Server s trasami** je zdarma a občas je přetížený. Navigace to při výpadku sama zkusí ještě dvakrát, a když to nejde, ukáže „Zkusit znovu“.
 - **Výšky podjezdů** se berou z volných serverů OpenStreetMap, které bývají přetížené. Když neodpovídají, navigace to po nejvýš asi 2 minutách vzdá a nabídne „Zkusit znovu“. Výšky zapsané v mapě ale zohledňuje už samotný výpočet trasy.
 - **Jízdní pruhy** se ukážou jen u křižovatek, kde jsou zapsané v mapě.
-- **Trasu počítá volná mapa (OpenStreetMap)**, ne TomTom. TomTom by uměl počítat trasu pro náklaďáky rovnou s provozem, ale neumí vynechat silnice II. a III. třídy. Proto zatím jen hlásí provoz. Kdyby to bylo potřeba, dá se přidat přepínač.
+- **Trasu počítá volná mapa (OpenStreetMap)**, ne TomTom. TomTom by uměl počítat trasu rovnou s provozem, ale neumí vynechat silnice II. a III. třídy. Proto zatím jen hlásí provoz. Kdyby to bylo potřeba, dá se přidat přepínač.
 - Hlasové pokyny jsou jen tak dobré, jak dobrý český hlas má zařízení.
 
 ---
@@ -99,3 +99,4 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 3. 12. 2026 | Nastavení „Zvuk a jas“: hlasitost hlasu, ztmavení obrazovky, návod na Bluetooth do autorádia |
 | 3. 12. 2026 | Barvy kolon podle síly (lehká / kolona / stojí / uzavřeno), uzavřené pruhy „X ze Y“, důvod omezení |
 | 3. 12. 2026 | Oprava rozpoznání zavřených pruhů ze skutečných dat TomTomu (česká písmena), omezení pojmenovaná podle skutečného důvodu (olej, překážka, sníh); ověřeno na kolonách u Brna |
+| 3. 12. 2026 | Odstraněny náklaďáky a kamiony: zůstává osobní auto, dodávka a vlastní vozidla do 5 t (výška, šířka, hmotnost); výchozí vozidlo dodávka |

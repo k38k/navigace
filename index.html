@@ -163,7 +163,7 @@ details.box[open] > summary::after { transform: rotate(-135deg); margin-bottom: 
 details.box .inner { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 10px; }
 .lbl { font-size: 12px; color: var(--muted); font-weight: 500; }
 select.inp, input.inp { width: 100%; border: 1px solid var(--line); background: var(--panel); border-radius: 10px; padding: 9px 10px; }
-.dims { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dims { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 .dims > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .unit { position: relative; }
 .unit input { padding-right: 30px; font-variant-numeric: tabular-nums; }
@@ -398,11 +398,11 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
         <div class="inner">
           <div><label class="lbl" for="profile">Uložená vozidla</label><select class="inp" id="profile"></select></div>
           <div class="dims" id="dims">
-            <div><label class="lbl" for="h">Výška</label><div class="unit"><input class="inp" id="h" type="number" inputmode="decimal" step="0.1" min="1" max="5"><span>m</span></div></div>
-            <div><label class="lbl" for="w">Šířka</label><div class="unit"><input class="inp" id="w" type="number" inputmode="decimal" step="0.05" min="1" max="3.5"><span>m</span></div></div>
-            <div><label class="lbl" for="l">Délka</label><div class="unit"><input class="inp" id="l" type="number" inputmode="decimal" step="0.5" min="2" max="30"><span>m</span></div></div>
-            <div><label class="lbl" for="t">Hmotnost</label><div class="unit"><input class="inp" id="t" type="number" inputmode="decimal" step="0.5" min="0.5" max="60"><span>t</span></div></div>
+            <div><label class="lbl" for="h">Výška</label><div class="unit"><input class="inp" id="h" type="number" inputmode="decimal" step="0.1" min="1" max="4"><span>m</span></div></div>
+            <div><label class="lbl" for="w">Šířka</label><div class="unit"><input class="inp" id="w" type="number" inputmode="decimal" step="0.05" min="1" max="2.6"><span>m</span></div></div>
+            <div><label class="lbl" for="t">Hmotnost</label><div class="unit"><input class="inp" id="t" type="number" inputmode="decimal" step="0.1" min="0.5" max="5"><span>t</span></div></div>
           </div>
+          <p class="hint" id="weight-note">Do 3,5 t jede navigace jako osobní auto, zákazy pro nákladní auta se tě netýkají. Hlídá výšku a šířku (podjezdy, úzká místa) a upozorní na mosty s nižší povolenou hmotností.</p>
           <div class="row">
             <input class="inp grow" id="pname" type="text" placeholder="Název, třeba Moje Iveco" aria-label="Název vozidla">
             <button class="btn small pri" id="psave">Uložit vozidlo</button>
@@ -1067,12 +1067,16 @@ function startApp() {
   // ---------- vozidla ----------
   var BUILTIN = [
     { id: "car", name: "Osobní auto", car: true },
-    { id: "van", name: "Dodávka do 3,5 t", h: 2.8, w: 2.1, l: 6.5, t: 3.5 },
-    { id: "truck12", name: "Nákladní auto 12 t", h: 3.6, w: 2.55, l: 10, t: 12 },
-    { id: "semi", name: "Kamion 40 t", h: 4.0, w: 2.55, l: 16.5, t: 40 }
+    { id: "van", name: "Dodávka do 3,5 t", h: 2.8, w: 2.1, t: 3.5 }
   ];
-  var vehicles = load("navigace-vozidla") || { mine: [], current: "truck12" };
-  var dimIds = ["h", "w", "l", "t"];
+  var vehicles = load("navigace-vozidla") || { mine: [], current: "van" };
+  // dřív uložená těžká vozidla: hmotnost nejvýš 5 t
+  if (vehicles.mine.some(function (v) { return v.t > 5 || v.l != null; }) || !/^(car|van|v\d+)$/.test(vehicles.current)) {
+    vehicles.mine.forEach(function (v) { if (v.t > 5) v.t = 5; delete v.l; });
+    if (!/^(car|van|v\d+)$/.test(vehicles.current)) vehicles.current = "van";
+    save("navigace-vozidla", vehicles);
+  }
+  var dimIds = ["h", "w", "t"];
   function allProfiles() { return vehicles.mine.concat(BUILTIN); }
   function findProfile(id) { return allProfiles().filter(function (p) { return p.id === id; })[0]; }
   function renderProfiles() {
@@ -1085,7 +1089,7 @@ function startApp() {
     var g2 = el("optgroup"); g2.label = "Předvolby";
     BUILTIN.forEach(function (p) { var o = el("option", null, p.name); o.value = p.id; g2.appendChild(o); });
     sel.appendChild(g2);
-    if (!findProfile(vehicles.current)) vehicles.current = "truck12";
+    if (!findProfile(vehicles.current)) vehicles.current = "van";
     sel.value = vehicles.current;
     applyProfile();
   }
@@ -1105,7 +1109,10 @@ function startApp() {
     $("veh-chip-t").textContent = p.car ? p.name : p.name + " · " + n(num("h") || "?") + " m · " + n(num("t") || "?") + " t";
   }
   $("profile").addEventListener("change", function () { vehicles.current = this.value; save("navigace-vozidla", vehicles); applyProfile(); autoRoute(); });
-  dimIds.forEach(function (id) { $(id).addEventListener("change", function () { updateVehSummary(); autoRoute(); }); });
+  dimIds.forEach(function (id) { $(id).addEventListener("change", function () {
+    if (id === "t" && num("t") > 5) { $("t").value = 5; toast("Hmotnost jde zadat nejvýš 5 t."); }
+    updateVehSummary(); autoRoute();
+  }); });
   $("psave").addEventListener("click", function () {
     var name = $("pname").value.trim();
     if (!name) { $("psave-msg").textContent = "Napiš název vozidla."; $("pname").focus(); return; }
@@ -1119,7 +1126,7 @@ function startApp() {
   });
   $("pdel").addEventListener("click", function () {
     vehicles.mine = vehicles.mine.filter(function (x) { return x.id !== vehicles.current; });
-    vehicles.current = "truck12"; save("navigace-vozidla", vehicles); renderProfiles();
+    vehicles.current = "van"; save("navigace-vozidla", vehicles); renderProfiles();
     $("psave-msg").textContent = "Vozidlo smazáno."; autoRoute();
   });
   $("veh-chip").addEventListener("click", function () { $("panel").classList.remove("min"); $("veh-box").open = true; $("veh-box").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
@@ -1150,13 +1157,10 @@ function startApp() {
     };
     if (routeOpts.mode === "short") o.shortest = true;
     if (p.car) return { name: "auto", opts: o, car: true };
-    var d = { h: num("h"), w: num("w"), l: num("l"), t: num("t") };
-    if (d.t && d.t <= 3.5) {
-      o.height = d.h; o.width = d.w;
-      return { name: "auto", opts: o, van: true, dims: d };
-    }
-    o.height = d.h; o.width = d.w; o.length = d.l; o.weight = d.t;
-    return { name: "truck", opts: o, dims: d };
+    var d = { h: num("h"), w: num("w"), t: num("t") };
+    if (d.h) o.height = d.h;
+    if (d.w) o.width = d.w;
+    return { name: "auto", opts: o, dims: d };
   }
 
   // ---------- hlas ----------
@@ -1394,7 +1398,7 @@ function startApp() {
       if (opts.silent) { if (!opts.quietFail) toast("Přepočet trasy se nepovedl, zkusím to znovu."); return false; }
       clearRoute();
       var t;
-      if (e.code === 442 || e.code === 171) t = "Trasa nenalezena. Některý bod nejspíš leží tam, kam vozidlo s těmito rozměry nesmí (třeba centrum se zákazem nákladních aut). Posuň bod na hlavní silnici, nebo změň rozměry.";
+      if (e.code === 442 || e.code === 171) t = "Trasa nenalezena. Některý bod nejspíš leží tam, kam se autem nedá dojet (pěší zóna) nebo kam vozidlo kvůli výšce či šířce neprojede. Posuň bod na silnici, nebo zkontroluj rozměry.";
       else if (e.code === 154 || e.code === 155) t = "Trasa je na veřejný výpočetní server příliš dlouhá.";
       else t = "Výpočet trasy se nepovedl (" + (e.message || "chyba sítě") + "). Server s trasami je nejspíš chvíli přetížený nebo vypadl signál.";
       $("out").textContent = ""; $("out").appendChild(el("p", "msg err", t));
@@ -2110,9 +2114,8 @@ function startApp() {
     var c = costing();
     if (!c.car) {
       var hb = el("div"); hb.id = "hz-box"; hb.style.cssText = "display:flex;flex-direction:column;gap:8px"; out.appendChild(hb);
-      out.appendChild(el("p", "msg warn", c.van
-        ? "Trasa se vyhýbá místům, kde je v mapě zapsané omezení pod " + n(c.dims.h) + " m výšky nebo " + n(c.dims.w) + " m šířky. Dodávka do 3,5 t jede jako osobní auto: zákazy vjezdu pro nákladní auta nad 3,5 t se jí netýkají. U podjezdů bez údaje rozhoduje značka."
-        : "Trasa se vyhýbá místům, kde je v mapě zapsané omezení pod " + n(c.dims.h) + " m výšky, " + n(c.dims.w) + " m šířky, " + n(c.dims.l) + " m délky nebo " + n(c.dims.t) + " t a zákazům vjezdu nákladních aut. U podjezdů bez údaje to navigace vědět nemůže, tam rozhoduje značka."));
+      out.appendChild(el("p", "msg warn", "Trasa se vyhýbá místům, kde je v mapě zapsané omezení pod " + n(c.dims.h || "?") + " m výšky nebo " + n(c.dims.w || "?") + " m šířky." +
+        (c.dims.t > 3.5 ? " Vozidlo má přes 3,5 t: zákazy vjezdu nákladních aut navigace nehlídá, sleduj značky." : "") + " U podjezdů bez údaje rozhoduje značka."));
     }
 
     var tb = el("div"); tb.id = "tr-box"; tb.style.cssText = "display:flex;flex-direction:column;gap:8px"; out.appendChild(tb);

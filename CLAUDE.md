@@ -18,7 +18,7 @@ Přehled pro uživatele je v `README.md`. Po každé úpravě do něj doplň fun
 ## Externí služby
 | Služba | K čemu |
 |---|---|
-| `valhalla1.openstreetmap.de` | výpočet trasy (`/route`, `costing` truck/auto, `alternates: 3`, `exclude_polygons`), třídy silnic (`/trace_attributes`), jízdní pruhy (stejný dotaz s `format: "osrm"`, `intersections[0].lanes`) |
+| `valhalla1.openstreetmap.de` | výpočet trasy (`/route`, `costing` vždy `auto` (s `height`/`width` u dodávky), `alternates: 3`, `exclude_polygons`), třídy silnic (`/trace_attributes`), jízdní pruhy (stejný dotaz s `format: "osrm"`, `intersections[0].lanes`) |
 | `photon.komoot.io` | hledání adres a reverzní geokódování |
 | `tiles.openfreemap.org` | mapové styly `liberty` (den) a `dark` (noc) |
 | `unpkg.com` | MapLibre GL 4.7.1 |
@@ -27,7 +27,7 @@ Přehled pro uživatele je v `README.md`. Po každé úpravě do něj doplň fun
 
 Síla omezení: `sevOf` (light/medium/heavy podle `magnitudeOfDelay` 1/2/3, closed, lane, accident, works), barvy v `SEV`; zavřené pruhy z popisů událostí (`blockedLanes`), počet pruhů silnice z `edge.lane_count` (jen dálnice/rychlostní, `lanesAt`).
 
-TomTom Routing (truck, traffic, cs-CZ, lanes) funguje s klíčem uživatele, ale neumí vynechat II./III. třídy → zatím nepoužito (rozhodnuto s uživatelem 1. 12. 2026). Uživatel nechce nic platit; bezplatný limit ~2 500 dotazů/den.
+TomTom Routing (traffic, cs-CZ, lanes) funguje s klíčem uživatele, ale neumí vynechat II./III. třídy → zatím nepoužito (rozhodnuto s uživatelem 1. 12. 2026). Uživatel nechce nic platit; bezplatný limit ~2 500 dotazů/den.
 
 ## Nastavená pravidla (uživatel je chtěl takhle)
 - Doprava při jízdě: kontrola každé **3 min** (`180000` v `onFix`), **30 km** před omezením se objížďka spočítá nanečisto (`offerDetour` → `findRoute({ dry: true, exclude })`) a dialog ukáže rozdíl km a času proti zbytku trasy + zdržení (`timeLeft`); přijetí `acceptDetour` → `takeNewPlan`. opakování po **5 min** s aktuální vzdáleností (`nav.trAsked[id] = čas`). Navigace nikdy nepřepočítá trasu kvůli provozu sama.
@@ -35,7 +35,7 @@ TomTom Routing (truck, traffic, cs-CZ, lanes) funguje s klíčem uživatele, ale
 - Ťuknutí na trasu ji jen vybere (tolerance 32 px dotyk / 18 px myš), start a cíl se nemění. Ťuknutí do mapy zadá jen chybějící bod.
 - Start se vyplní z GPS (`useMyLocation(true)`), ručně zadaný start se nepřepisuje (`stops[0].auto`).
 - Den/noc automaticky podle východu a západu slunce (`sunTimes`), přepínač Auto/Den/Noc.
-- Vozidlo ≤ 3,5 t (dodávka) se počítá jako `auto` s `height`/`width` (`costing().van`), těžší jako `truck`. Rozměry pro podjezdy brát z `costing().dims`.
+- Náklaďáky a kamiony uživatel nechce (3. 12. 2026): předvolby jen `car` a `van`, vlastní vozidla mají `h`, `w`, `t` (hmotnost max 5 t, délka zrušena). Trasa vždy `auto`; rozměry pro podjezdy a tonáž z `costing().dims`. Zákazy pro nákladní auta se nehlídají, uživatel jako dodávka smí projet.
 - Musí zůstat: vynechání II./III. tříd a nezpevněných cest, rozměry vozidla.
 
 ## localStorage
