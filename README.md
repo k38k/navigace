@@ -98,3 +98,4 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 3. 12. 2026 | Dodávka do 3,5 t už nejezdí oklikou kvůli zákazům pro nákladní auta; provoz každé 3 minuty, upozornění 30 km předem; kolony výrazně na mapě |
 | 3. 12. 2026 | Nastavení „Zvuk a jas“: hlasitost hlasu, ztmavení obrazovky, návod na Bluetooth do autorádia |
 | 3. 12. 2026 | Barvy kolon podle síly (lehká / kolona / stojí / uzavřeno), uzavřené pruhy „X ze Y“, důvod omezení |
+| 3. 12. 2026 | Oprava rozpoznání zavřených pruhů ze skutečných dat TomTomu (česká písmena), omezení pojmenovaná podle skutečného důvodu (olej, překážka, sníh); ověřeno na kolonách u Brna |

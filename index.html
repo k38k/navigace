@@ -1734,7 +1734,7 @@ function startApp() {
   }
   function trName(t) {
     if (t.sev && t.cat === 6) return SEV[t.sev].n;
-    if (t.cat === 3 && /Překážka/.test(t.desc)) return "Překážka na silnici";
+    if ((t.cat === 3 || t.cat === 5 || t.cat === 0) && t.desc) return t.desc.split(", ")[0]; // skutečný důvod (olej, překážka, sníh…)
     return TR_CAT[t.cat] || TR_CAT[0];
   }
   function trColor(t) { return SEV[t.sev || "other"].c; }
@@ -1766,6 +1766,7 @@ function startApp() {
     var tot = t.lanes > t.blocked ? " ze " + t.lanes : "";
     return (t.blocked === 1 ? "uzavřen 1" : "uzavřeny " + t.blocked) + tot + (tot ? " pruhů" : t.blocked === 1 ? " pruh" : t.blocked < 5 ? " pruhy" : " pruhů");
   }
+  function cz(x) { return x ? String(x).normalize("NFC").replace(/u\u0307/g, "ů").replace(/U\u0307/g, "Ů") : ""; }
   function trDelay(t) { return t.delay >= 60 ? "zdržení asi +" + Math.round(t.delay / 60) + " min" : ""; }
   function trInfo(t) { return [t.road, trDelay(t), laneText(t), t.desc].filter(Boolean).join(" · "); }
   // leží hlášené omezení na naší trase a ve stejném směru?
@@ -1782,11 +1783,12 @@ function startApp() {
       if (hits[hits.length - 1] < hits[0] - 20) return null; // opačný směr jízdy
     } else if (!hits.length) return null;
     var pr = inc.properties || {}, cat = pr.iconCategory, mag = pr.magnitudeOfDelay || 0, delay = pr.delay || 0;
-    var evs = pr.events || [];
+    // TomTom posílá česká písmena rozložená (r + háček zvlášť, "u̇" místo "ů") → sjednotit
+    var evs = (pr.events || []).map(function (e) { return { description: cz(e.description), code: e.code }; });
     var desc = evs.map(function (e) { return e.description; }).filter(Boolean)
       .filter(function (d, i, a) { return a.indexOf(d) === i && !(cat === 6 && /^(Pomalý provoz|Silný provoz|Dopravní kolony|Nehybný provoz)$/.test(d)); }).join(", ");
     var t = { id: pr.id, along: Math.min.apply(null, hits), end: Math.max.apply(null, hits), cat: cat, mag: mag, closed: cat === 8, delay: delay,
-      sev: sevOf(cat, mag, delay), desc: desc, road: (pr.roadNumbers || []).join(", "), from: pr.from || "", to: pr.to || "", pts: pts };
+      sev: sevOf(cat, mag, delay), desc: desc, road: (pr.roadNumbers || []).join(", "), from: cz(pr.from), to: cz(pr.to), pts: pts };
     t.blocked = blockedLanes(evs);
     if (t.blocked) {
       t.lanes = lanesAt(plan, pts[0]);
