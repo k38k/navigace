@@ -2475,7 +2475,7 @@ function startApp() {
     if (!r.alarm) { nav.wwHits = 0; if (!$("wrongway").hidden && ++nav.wwOk >= 2) hideWrongWay(); return; }
     nav.wwOk = 0; nav.wwHits = (nav.wwHits || 0) + 1;
     if (nav.wwHits < 2 && r.bad < 120) return; // u krátkého úseku počkat na potvrzení
-    if (contraflowNear()) {
+    if ((r.cls === "motorway" || r.cls === "trunk") && contraflowNear()) { // převedený provoz jen na dálnici; ve městě výstraha platí vždy
       if (!nav.wwCfSaid) { nav.wwCfSaid = true; toast("Jedeš v protisměrném pásu – podle hlášení je tu převedený provoz kvůli opravám.", 7000); }
       return;
     }
