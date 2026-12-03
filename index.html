@@ -643,7 +643,16 @@ function startApp() {
     map.addLayer({ id: "route-casing", type: "line", source: "route", layout: round, paint: { "line-color": casing, "line-width": w(6.5, 17) } }, before);
     map.addLayer({ id: "route-line", type: "line", source: "route", layout: round, paint: { "line-color": ["get", "color"], "line-width": w(3.5, 11) } }, before);
     // dopravní omezení na trase
-    map.addLayer({ id: "tr-line", type: "line", source: "tr", layout: { "line-join": "round", "line-cap": "butt" }, paint: { "line-color": ["match", ["get", "cls"], "closed", "#d32f2f", "#f59e0b"], "line-width": w(4, 9), "line-dasharray": [1.2, 0.8] } }, before);
+    var isLine = ["==", ["geometry-type"], "LineString"], isPt = ["==", ["geometry-type"], "Point"];
+    var trColor = ["match", ["get", "cls"], "closed", "#d32f2f", "#f59e0b"];
+    map.addLayer({ id: "tr-casing", type: "line", source: "tr", filter: isLine, layout: round, paint: { "line-color": "#3b0a00", "line-opacity": .55, "line-width": w(8, 20) } }, before);
+    map.addLayer({ id: "tr-line", type: "line", source: "tr", filter: isLine, layout: round, paint: { "line-color": trColor, "line-width": w(5, 13) } }, before);
+    map.addLayer({ id: "tr-pt", type: "circle", source: "tr", filter: isPt, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 9, 14, 15], "circle-color": trColor, "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 } });
+    map.addLayer({ id: "tr-text", type: "symbol", source: "tr", filter: isPt,
+      layout: { "text-field": ["get", "t"], "text-font": ["Noto Sans Bold"], "text-size": 13, "text-offset": [0, 1.6], "text-anchor": "top", "text-allow-overlap": true },
+      paint: { "text-color": "#ffffff", "text-halo-color": trColor, "text-halo-width": 4 } });
+    map.addLayer({ id: "tr-mark", type: "symbol", source: "tr", filter: isPt,
+      layout: { "text-field": "!", "text-font": ["Noto Sans Bold"], "text-size": 15, "text-allow-overlap": true }, paint: { "text-color": "#ffffff" } });
     // značky výšek a hmotností: všechny v okolí (mh) a ty na trase (hz)
     var signColor = ["match", ["get", "cls"], "low", "#d32f2f", "tight", "#f59e0b", "unk", "#f5c518", "#ffffff"];
     ["mh", "hz"].forEach(function (src) {
@@ -1093,8 +1102,13 @@ function startApp() {
     };
     if (routeOpts.mode === "short") o.shortest = true;
     if (p.car) return { name: "auto", opts: o, car: true };
-    o.height = num("h"); o.width = num("w"); o.length = num("l"); o.weight = num("t");
-    return { name: "truck", opts: o };
+    var d = { h: num("h"), w: num("w"), l: num("l"), t: num("t") };
+    if (d.t && d.t <= 3.5) {
+      o.height = d.h; o.width = d.w;
+      return { name: "auto", opts: o, van: true, dims: d };
+    }
+    o.height = d.h; o.width = d.w; o.length = d.l; o.weight = d.t;
+    return { name: "truck", opts: o, dims: d };
   }
 
   // ---------- hlas ----------
@@ -1348,8 +1362,8 @@ function startApp() {
     var x = parseFloat(v.replace(",", "."));
     return isFinite(x) && x > 0.5 && x < 10 ? { h: x } : null;
   }
-  function vehHeight() { var c = costing(); return c.car ? null : c.opts.height || null; }
-  function vehWeight() { var c = costing(); return c.car ? null : c.opts.weight || null; }
+  function vehHeight() { var c = costing(); return c.car ? null : c.dims.h || null; }
+  function vehWeight() { var c = costing(); return c.car ? null : c.dims.t || null; }
   // "7.5", "7,5 t", "12 st"; libry a jiné jednotky ignorujeme
   function parseW(v) {
     if (!v) return null;
@@ -1713,10 +1727,14 @@ function startApp() {
   function drawTraffic() {
     var plan = state.plan;
     mapReady.then(function () {
-      setSrc("tr", { type: "FeatureCollection", features: (plan && plan.tr || []).map(function (t) {
-        var c = t.pts.length > 1 ? t.pts : [t.pts[0], t.pts[0]];
-        return { type: "Feature", properties: { cls: t.closed ? "closed" : "slow" }, geometry: { type: "LineString", coordinates: c.map(ll) } };
-      }) });
+      var f = [];
+      (plan && plan.tr || []).forEach(function (t) {
+        var cls = t.closed ? "closed" : "slow";
+        if (t.pts.length > 1) f.push({ type: "Feature", properties: { cls: cls }, geometry: { type: "LineString", coordinates: t.pts.map(ll) } });
+        var label = trName(t) + (t.delay >= 60 ? " +" + Math.round(t.delay / 60) + " min" : "");
+        f.push({ type: "Feature", properties: { cls: cls, t: label }, geometry: { type: "Point", coordinates: ll(t.pts[0]) } });
+      });
+      setSrc("tr", { type: "FeatureCollection", features: f });
     });
   }
   function openLook() { $("panel").classList.remove("min"); $("look-box").open = true; $("look-box").scrollIntoView({ behavior: "smooth", block: "nearest" }); $("tt-key").focus(); }
@@ -1749,7 +1767,7 @@ function startApp() {
     if (!list.length) {
       ic.style.borderColor = "var(--go)"; ic.textContent = "✓";
       txt.appendChild(el("b", null, "Na trase nejsou hlášené kolony ani uzavírky"));
-      txt.appendChild(el("span", null, "Při jízdě se to kontroluje každých 5 minut."));
+      txt.appendChild(el("span", null, "Při jízdě se to kontroluje každé 3 minuty."));
       return;
     }
     var closed = list.filter(function (t) { return t.closed; }).length, delay = 0;
@@ -1870,14 +1888,14 @@ function startApp() {
     if (nav.active) { takeNewPlan(nav.curPos, oldHz, oldTr); toast("Jedeš objížďkou."); }
     else { state.showAlts = true; render(true); toast("Trasa vede objížďkou."); }
   }
-  // při jízdě: omezení do 15 km před námi → spočítat objížďku a zeptat se (sama se nikdy nepřepočítá)
+  // při jízdě: omezení do 30 km před námi → spočítat objížďku a zeptat se (sama se nikdy nepřepočítá)
   function trafficAsk() {
     var plan = state.plan;
     if (!nav.active || !plan || !plan.tr || !$("tr-ask").hidden) return;
     nav.trAsked = nav.trAsked || {};
     var now = Date.now();
     var it = plan.tr.filter(function (t) {
-      return t.end > nav.along + 50 && t.along - nav.along < 15000 && (!nav.trAsked[t.id] || now - nav.trAsked[t.id] >= 300000) && (t.closed || t.cat === 1 || t.delay >= 180 || (t.cat === 7 && t.delay >= 120));
+      return t.end > nav.along + 50 && t.along - nav.along < 30000 && (!nav.trAsked[t.id] || now - nav.trAsked[t.id] >= 300000) && (t.closed || t.cat === 1 || t.delay >= 180 || (t.cat === 7 && t.delay >= 120));
     })[0];
     if (!it) return;
     var again = !!nav.trAsked[it.id];
@@ -1958,9 +1976,11 @@ function startApp() {
     goRow.appendChild(go); goRow.appendChild(sim); out.appendChild(goRow);
 
     var c = costing();
-    if (c.name === "truck") {
+    if (!c.car) {
       var hb = el("div"); hb.id = "hz-box"; hb.style.cssText = "display:flex;flex-direction:column;gap:8px"; out.appendChild(hb);
-      out.appendChild(el("p", "msg warn", "Trasa se vyhýbá místům, kde je v mapě zapsané omezení pod " + n(c.opts.height) + " m výšky, " + n(c.opts.width) + " m šířky, " + n(c.opts.length) + " m délky nebo " + n(c.opts.weight) + " t. U podjezdů bez údaje to navigace vědět nemůže, tam rozhoduje značka."));
+      out.appendChild(el("p", "msg warn", c.van
+        ? "Trasa se vyhýbá místům, kde je v mapě zapsané omezení pod " + n(c.dims.h) + " m výšky nebo " + n(c.dims.w) + " m šířky. Dodávka do 3,5 t jede jako osobní auto: zákazy vjezdu pro nákladní auta nad 3,5 t se jí netýkají. U podjezdů bez údaje rozhoduje značka."
+        : "Trasa se vyhýbá místům, kde je v mapě zapsané omezení pod " + n(c.dims.h) + " m výšky, " + n(c.dims.w) + " m šířky, " + n(c.dims.l) + " m délky nebo " + n(c.dims.t) + " t a zákazům vjezdu nákladních aut. U podjezdů bez údaje to navigace vědět nemůže, tam rozhoduje značka."));
     }
 
     var tb = el("div"); tb.id = "tr-box"; tb.style.cssText = "display:flex;flex-direction:column;gap:8px"; out.appendChild(tb);
@@ -2131,8 +2151,8 @@ function startApp() {
     var pos = onRoute ? s.q : p;
     nav.curPos = p;
     if (onRoute) nav.lastS = { i: s.i, q: pos };
-    // doprava: kontrola kusu trasy před námi každých 5 minut
-    if (ttCfg.key && !nav.rerouting && (!plan.trAt || Date.now() - plan.trAt > 300000)) checkTraffic(nav.along, 150000);
+    // doprava: kontrola kusu trasy před námi každé 3 minuty
+    if (ttCfg.key && !nav.rerouting && (!plan.trAt || Date.now() - plan.trAt > 180000)) checkTraffic(nav.along, 150000);
     if (nav.trPending && nav.along > nav.trPending.end) { $("tr-ask").hidden = true; nav.trPending = null; }
     else if (plan.tr && plan.tr.length && !nav.rerouting) trafficAsk();
     var a = plan.pts[s.i], b = plan.pts[Math.min(s.i + 1, plan.pts.length - 1)];

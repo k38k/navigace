@@ -19,6 +19,7 @@ Navigace běží v prohlížeči v telefonu i v počítači. Nemá heslo, odkaz 
 - **Typ trasy:** Hlavní silnice / Nejrychlejší / Nejkratší.
 - **Silnice a poplatky:** vypnutí II. a III. tříd, vyhnutí se placeným úsekům a tunelům, trajektům a nezpevněným cestám.
 - **Vozidlo:** výška, šířka, délka a hmotnost. Trasa se vyhne místům, kam vozidlo nesmí. Vlastní vozidla se dají uložit.
+- **Dodávka do 3,5 t** jede jako osobní auto, jen hlídá výšku a šířku. Zákazy vjezdu pro nákladní auta (platí nad 3,5 t) se jí netýkají. **Nákladní auto a kamion** se zákazům vyhýbají, i když to znamená delší cestu. Proto je důležité mít vybrané správné vozidlo.
 - **Víc tras najednou:** ťukni na trasu v mapě (stačí i kousek vedle čáry) a zůstane jen ta. Start ani cíl se ťuknutím nezmění. Tlačítko „Ukázat všechny trasy na mapě“ vrátí ostatní trasy.
 - Ťuknutí do prázdné mapy zadá jen chybějící bod, už zadaný start a cíl nepřepíše.
 - **Podjezdy a mosty:** seznam podjezdů na trase s výškou a omezení hmotnosti, která vozidlo překračuje.
@@ -30,7 +31,7 @@ Navigace běží v prohlížeči v telefonu i v počítači. Nemá heslo, odkaz 
 - **Hlasové pokyny** v češtině, dají se ztlumit.
 - **Upozornění dopředu** na nízký podjezd a omezení hmotnosti (až 1,5 km předem, u nebezpečných míst ještě jednou těsně před nimi).
 - **Tlačítko „Trasa“** (ikonka mapy dole) ukáže celou zbývající trasu. Tlačítkem „Vycentrovat“ se vrátíš do jízdy.
-- **Provoz se kontroluje každých 5 minut.** Na kolonu, uzavírku nebo nehodu navigace upozorní **15 km předem** nejdřív spočítá objížďku a ukáže, **o kolik km je kratší nebo delší a o kolik minut rychlejší nebo pomalejší** (třeba „Objížďka: +4,2 km · o 9 min rychleji“). Řidič vybere „Jet objížďkou“, nebo „Zůstat na trase“. Sama trasu nikdy nezmění. Stejné porovnání ukáže i tlačítko „Hledat objížďku“ při plánování. Když řidič odpoví „Ne“, upozornění se **za 5 minut zopakuje** s aktuální vzdáleností, dokud je omezení před ním.
+- **Provoz se kontroluje každé 3 minuty.** Kolony a uzavírky jsou na mapě vidět přímo na trase (oranžově / červeně, se značkou „!“ a zdržením). Na kolonu, uzavírku nebo nehodu navigace upozorní **30 km předem** nejdřív spočítá objížďku a ukáže, **o kolik km je kratší nebo delší a o kolik minut rychlejší nebo pomalejší** (třeba „Objížďka: +4,2 km · o 9 min rychleji“). Řidič vybere „Jet objížďkou“, nebo „Zůstat na trase“. Sama trasu nikdy nezmění. Stejné porovnání ukáže i tlačítko „Hledat objížďku“ při plánování. Když řidič odpoví „Ne“, upozornění se **za 5 minut zopakuje** s aktuální vzdáleností, dokud je omezení před ním.
 - Když řidič sjede z trasy, navigace ji sama přepočítá.
 - „Jízda nanečisto“ projede trasu bez GPS, aby šly slyšet pokyny.
 
@@ -89,3 +90,4 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 1. 12. 2026 | Tlačítko „Nová trasa“, smazání bodu vymazáním políčka, opakování výpočtu při výpadku serveru, tlačítko „Zkusit znovu“ |
 | 3. 12. 2026 | Oprava mizející mapy: trasa už nezmizí při přepnutí den/noc, samo-obnovení mapy po ztrátě grafické paměti, tlačítko „Obnovit mapu“, šetrnější vykreslování v telefonu |
 | 3. 12. 2026 | Objížďka s porovnáním km a času, tlačítko „Trasa“ pro přehled za jízdy, pročištění kódu |
+| 3. 12. 2026 | Dodávka do 3,5 t už nejezdí oklikou kvůli zákazům pro nákladní auta; provoz každé 3 minuty, upozornění 30 km předem; kolony výrazně na mapě |
