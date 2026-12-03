@@ -56,6 +56,7 @@ Klíč se ukládá jen v zařízení. Na novém telefonu nebo počítači ho mus
 
 ## Známá omezení
 
+- **Když mapa zmizí** (telefon jí sebere grafickou paměť, třeba po přepnutí do jiné aplikace), navigace ji sama znovu načte. Když se to nepovede, ukáže velké tlačítko **„Obnovit mapu“**, které vrátí trasu i běžící navigaci. V telefonu jsou kvůli úspoře paměti vypnuté 3D budovy.
 - **Server s trasami** je zdarma a občas je přetížený. Navigace to při výpadku sama zkusí ještě dvakrát, a když to nejde, ukáže „Zkusit znovu“.
 - **Výšky podjezdů** se berou z volných serverů OpenStreetMap, které bývají přetížené. Když neodpovídají, navigace to po nejvýš asi 2 minutách vzdá a nabídne „Zkusit znovu“. Výšky zapsané v mapě ale zohledňuje už samotný výpočet trasy.
 - **Jízdní pruhy** se ukážou jen u křižovatek, kde jsou zapsané v mapě.
@@ -85,3 +86,4 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 1. 12. 2026 | Přidávání bodů na konec, změna pořadí tažením, přichycení bodu na silnici, když trasa nevyjde |
 | 1. 12. 2026 | Zrušeno heslo, odkaz jde poslat komukoli |
 | 1. 12. 2026 | Tlačítko „Nová trasa“, smazání bodu vymazáním políčka, opakování výpočtu při výpadku serveru, tlačítko „Zkusit znovu“ |
+| 3. 12. 2026 | Oprava mizející mapy: trasa už nezmizí při přepnutí den/noc, samo-obnovení mapy po ztrátě grafické paměti, tlačítko „Obnovit mapu“, šetrnější vykreslování v telefonu |

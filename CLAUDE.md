@@ -13,7 +13,7 @@ Přehled pro uživatele je v `README.md`. Po každé úpravě do něj doplň fun
 - `startApp()` obsahuje sekce označené komentáři `// ---------- … ----------`:
   ikony manévrů, třídy silnic, formáty, geometrie, den / noc, mapa, zastávky, ťuknutí do mapy, hledání adres, vozidla, možnosti trasy, hlas, výpočet trasy, výšky mostů a podjezdů, dopravní informace (TomTom Traffic), vykreslení, navigace.
 - Stav: `state = { stops, legs, plan, showAlts, exclude }`; `state.plan` má `pts` ([lat, lon]), `cum` (metry od startu), `mans` (manévry s `at`, `lanes`), `hz` (podjezdy/tonáž), `tr` (dopravní omezení), `trState`, `trAt`.
-- Mapové vrstvy se zakládají v `setupLayers()` při každém `style.load` (přepnutí den/noc mění styl). Data zdrojů nastavuj vždy přes `setSrc(id, data)`, ne `map.getSource().setData()`, jinak se po přepnutí stylu ztratí.
+- Mapové vrstvy se zakládají v `setupLayers()` při každém `style.load` (přepnutí den/noc mění styl). `setStyle` volej vždy s `{ diff: false }`, jinak `style.load` nepřijde a trasa zmizí. Po `webglcontextrestored` se styl načítá znovu; když se kontext nevrátí do 3 s, ukáže se `#map-fix` (reload se stavem v `sessionStorage["navigace-obnova"]`). Data zdrojů nastavuj vždy přes `setSrc(id, data)`, ne `map.getSource().setData()`, jinak se po přepnutí stylu ztratí.
 
 ## Externí služby
 | Služba | K čemu |

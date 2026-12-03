@@ -250,6 +250,11 @@ ol.steps .d { color: var(--muted); font-size: 12px; font-variant-numeric: tabula
   position: fixed; z-index: 20; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(100px + env(safe-area-inset-bottom, 0px));
   border: 0; border-radius: 30px; padding: 16px 20px; min-height: 60px; background: var(--panel); box-shadow: var(--shadow); font-weight: 700; font-size: 16px; display: flex; gap: 8px; align-items: center;
 }
+#map-fix {
+  position: fixed; z-index: 45; left: 50%; top: 40%; transform: translate(-50%, -50%);
+  border: 0; border-radius: 18px; padding: 18px 24px; min-height: 60px; background: var(--accent); color: var(--accent-fg);
+  font: 800 18px var(--font-display); box-shadow: var(--shadow); max-width: calc(100% - 32px);
+}
 #toast {
   position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); bottom: calc(100px + env(safe-area-inset-bottom, 0px));
   background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 14px; box-shadow: var(--shadow); max-width: calc(100% - 32px);
@@ -455,6 +460,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
   <button class="round stopbtn" id="stop-nav">Ukončit</button>
 </div>
 <div id="toast" hidden role="status"></div>
+<button id="map-fix" hidden>Obnovit mapu</button>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
@@ -602,6 +608,7 @@ function startApp() {
   var map = new maplibregl.Map({
     container: "map",
     style: styleUrl(isDark),
+    pixelRatio: Math.min(window.devicePixelRatio || 1, 2), // vyšší rozlišení v telefonu jen zbytečně bere grafickou paměť
     center: lastPos ? [lastPos[1], lastPos[0]] : [15.45, 49.8], zoom: lastPos ? 11 : 6.4, minZoom: 4,
     maxBounds: [[-12, 34], [35, 62]],
     attributionControl: { compact: true }
@@ -644,6 +651,10 @@ function startApp() {
         layout: { "text-field": ["get", "t"], "text-font": ["Noto Sans Bold"], "text-size": ["interpolate", ["linear"], ["zoom"], 11, 9, 16, 12], "text-allow-overlap": true },
         paint: { "text-color": ["match", ["get", "cls"], "low", "#ffffff", "#111111"] } });
     });
+    // 3D budovy v telefonu vypnout: šetří grafickou paměť, aby mapa nemizela
+    if (window.matchMedia && matchMedia("(pointer: coarse)").matches) {
+      map.getStyle().layers.forEach(function (l) { if (l.type === "fill-extrusion") map.setLayoutProperty(l.id, "visibility", "none"); });
+    }
     mapIsReady = true; mapReadyRes();
   }
   map.on("style.load", setupLayers);
@@ -655,7 +666,7 @@ function startApp() {
     if (d === isDark && !force) return;
     isDark = d;
     document.documentElement.setAttribute("data-theme", d ? "dark" : "light");
-    map.setStyle(styleUrl(d));
+    map.setStyle(styleUrl(d), { diff: false }); // celé znovu, ať se naše vrstvy (trasa, podjezdy) znovu přidají
     if (puck) puck.getElement().querySelector("circle").setAttribute("fill", cssVar("--accent"));
     if (state.plan) {
       if (nav.active) { nav.lastDraw = null; if (nav.lastS) drawProgress(nav.lastS.i, nav.lastS.q); }
@@ -664,6 +675,33 @@ function startApp() {
     if (!nav.active) syncMarkers();
   }
   setInterval(function () { applyTheme(); }, 60000);
+
+  // ---------- když mapa zmizí (prohlížeč jí sebral grafickou paměť) ----------
+  var glLostAt = 0;
+  map.on("webglcontextlost", function () { glLostAt = Date.now(); checkMapLost(); });
+  map.on("webglcontextrestored", function () {
+    glLostAt = 0; $("map-fix").hidden = true;
+    // po návratu paměti se mapa sama nevykreslí; načíst styl znovu (trasa a body se doplní v setupLayers)
+    map.setStyle(styleUrl(isDark), { diff: false });
+    if (nav.active) nav.lastDraw = null;
+    setTimeout(function () { map.resize(); map.triggerRepaint(); }, 300);
+  });
+  function checkMapLost() {
+    setTimeout(function () {
+      if (glLostAt && document.visibilityState === "visible" && Date.now() - glLostAt >= 3000) $("map-fix").hidden = false;
+      else if (glLostAt) checkMapLost();
+    }, 3000);
+  }
+  // pojistka: znovu načíst stránku a vrátit trasu (při jízdě i navigaci)
+  $("map-fix").addEventListener("click", function () {
+    try {
+      sessionStorage.setItem("navigace-obnova", JSON.stringify({ stops: state.stops, sel: state.legs.length === 1 ? state.legs[0].sel : 0, nav: !!(nav.active && !nav.sim) }));
+    } catch (e) {}
+    location.reload();
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") setTimeout(function () { map.resize(); map.triggerRepaint(); }, 200);
+  });
 
   // ---------- zastávky ----------
   var state = { stops: [null, null], legs: [], plan: null, showAlts: true, exclude: [] };
@@ -2138,7 +2176,19 @@ function startApp() {
   renderProfiles();
   applyRouteOpts();
   renderStops();
-  useMyLocation(true); // start se vyplní sám podle polohy
+  var obnova = null;
+  try { obnova = JSON.parse(sessionStorage.getItem("navigace-obnova") || "null"); sessionStorage.removeItem("navigace-obnova"); } catch (e) {}
+  if (obnova && obnova.stops && obnova.stops.filter(Boolean).length >= 2) {
+    state.stops = obnova.stops; renderStops();
+    mapReady.then(function () { return findRoute(); }).then(function (ok) {
+      if (!ok) return;
+      if (state.legs.length === 1 && state.legs[0].trips[obnova.sel]) { state.legs[0].sel = obnova.sel; buildPlan(); render(false); }
+      if (obnova.nav) startNav(false);
+      toast("Mapa obnovena.");
+    });
+  } else {
+    useMyLocation(true); // start se vyplní sám podle polohy
+  }
 }
 startApp();
 </script>
