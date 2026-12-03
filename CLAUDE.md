@@ -25,6 +25,8 @@ Přehled pro uživatele je v `README.md`. Po každé úpravě do něj doplň fun
 | Overpass (`overpass-api.de`, `maps.mail.ru`, `overpass.private.coffee`, `overpass.kumi.systems`) | výšky podjezdů, mosty, `maxweight`; bývají přetížené |
 | `api.tomtom.com` | Traffic Incident Details v5 (`/traffic/services/5/incidentDetails`, bbox po ~35 km úsecích, `categoryFilter=1,6,7,8,9,14`). Klíč zadává uživatel v aplikaci (`localStorage["navigace-doprava"]`), **nikdy ho nedávej do kódu ani do repozitáře**. |
 
+Síla omezení: `sevOf` (light/medium/heavy podle `magnitudeOfDelay` 1/2/3, closed, lane, accident, works), barvy v `SEV`; zavřené pruhy z popisů událostí (`blockedLanes`), počet pruhů silnice z `edge.lane_count` (jen dálnice/rychlostní, `lanesAt`).
+
 TomTom Routing (truck, traffic, cs-CZ, lanes) funguje s klíčem uživatele, ale neumí vynechat II./III. třídy → zatím nepoužito (rozhodnuto s uživatelem 1. 12. 2026). Uživatel nechce nic platit; bezplatný limit ~2 500 dotazů/den.
 
 ## Nastavená pravidla (uživatel je chtěl takhle)

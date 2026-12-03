@@ -31,7 +31,7 @@ Navigace běží v prohlížeči v telefonu i v počítači. Nemá heslo, odkaz 
 - **Hlasové pokyny** v češtině, dají se ztlumit.
 - **Upozornění dopředu** na nízký podjezd a omezení hmotnosti (až 1,5 km předem, u nebezpečných míst ještě jednou těsně před nimi).
 - **Tlačítko „Trasa“** (ikonka mapy dole) ukáže celou zbývající trasu. Tlačítkem „Vycentrovat“ se vrátíš do jízdy.
-- **Provoz se kontroluje každé 3 minuty.** Kolony a uzavírky jsou na mapě vidět přímo na trase (oranžově / červeně, se značkou „!“ a zdržením). Na kolonu, uzavírku nebo nehodu navigace upozorní **30 km předem** nejdřív spočítá objížďku a ukáže, **o kolik km je kratší nebo delší a o kolik minut rychlejší nebo pomalejší** (třeba „Objížďka: +4,2 km · o 9 min rychleji“). Řidič vybere „Jet objížďkou“, nebo „Zůstat na trase“. Sama trasu nikdy nezmění. Stejné porovnání ukáže i tlačítko „Hledat objížďku“ při plánování. Když řidič odpoví „Ne“, upozornění se **za 5 minut zopakuje** s aktuální vzdáleností, dokud je omezení před ním.
+- **Provoz se kontroluje každé 3 minuty.** Kolony a uzavírky jsou na mapě vidět přímo na trase se značkou „!“ a zdržením. **Barvy podle síly:** žlutá = lehká kolona (pomalý provoz), oranžová = kolona, červená = stojí, tmavě červená s bílou čárkovanou = uzavřeno. U uzavřených pruhů navigace napíše třeba „uzavřeny 2 ze 3 pruhů“ a připíše důvod (nehoda, odklízení, překážka, práce na silnici). Na kolonu, uzavírku nebo nehodu navigace upozorní **30 km předem** nejdřív spočítá objížďku a ukáže, **o kolik km je kratší nebo delší a o kolik minut rychlejší nebo pomalejší** (třeba „Objížďka: +4,2 km · o 9 min rychleji“). Řidič vybere „Jet objížďkou“, nebo „Zůstat na trase“. Sama trasu nikdy nezmění. Stejné porovnání ukáže i tlačítko „Hledat objížďku“ při plánování. Když řidič odpoví „Ne“, upozornění se **za 5 minut zopakuje** s aktuální vzdáleností, dokud je omezení před ním.
 - Když řidič sjede z trasy, navigace ji sama přepočítá.
 - „Jízda nanečisto“ projede trasu bez GPS, aby šly slyšet pokyny.
 
@@ -97,3 +97,4 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 3. 12. 2026 | Objížďka s porovnáním km a času, tlačítko „Trasa“ pro přehled za jízdy, pročištění kódu |
 | 3. 12. 2026 | Dodávka do 3,5 t už nejezdí oklikou kvůli zákazům pro nákladní auta; provoz každé 3 minuty, upozornění 30 km předem; kolony výrazně na mapě |
 | 3. 12. 2026 | Nastavení „Zvuk a jas“: hlasitost hlasu, ztmavení obrazovky, návod na Bluetooth do autorádia |
+| 3. 12. 2026 | Barvy kolon podle síly (lehká / kolona / stojí / uzavřeno), uzavřené pruhy „X ze Y“, důvod omezení |

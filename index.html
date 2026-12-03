@@ -302,7 +302,9 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
 .tr-list { list-style: none; margin: 0; padding: 0; }
 .tr-list li { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; padding: 8px 2px; border-top: 1px solid var(--line); font-size: 13px; cursor: pointer; }
 .tr-list .dot { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 800 13px var(--font-display); background: #f59e0b; }
-.tr-list .dot.closed { background: var(--stop); }
+.tr-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
+.tr-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.tr-legend i { width: 18px; height: 6px; border-radius: 3px; display: inline-block; }
 .tr-list .d { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .all-routes { align-self: flex-start; }
 @media (max-height: 560px) {
@@ -688,9 +690,11 @@ function startApp() {
     map.addLayer({ id: "route-line", type: "line", source: "route", layout: round, paint: { "line-color": ["get", "color"], "line-width": w(3.5, 11) } }, before);
     // dopravní omezení na trase
     var isLine = ["==", ["geometry-type"], "LineString"], isPt = ["==", ["geometry-type"], "Point"];
-    var trColor = ["match", ["get", "cls"], "closed", "#d32f2f", "#f59e0b"];
+    var trColor = ["coalesce", ["get", "col"], "#f59e0b"];
     map.addLayer({ id: "tr-casing", type: "line", source: "tr", filter: isLine, layout: round, paint: { "line-color": "#3b0a00", "line-opacity": .55, "line-width": w(8, 20) } }, before);
     map.addLayer({ id: "tr-line", type: "line", source: "tr", filter: isLine, layout: round, paint: { "line-color": trColor, "line-width": w(5, 13) } }, before);
+    // uzavírka: přerušovaná bílá čára přes tmavě červenou
+    map.addLayer({ id: "tr-closed", type: "line", source: "tr", filter: ["all", isLine, ["==", ["get", "cls"], "closed"]], layout: { "line-join": "round", "line-cap": "butt" }, paint: { "line-color": "#ffffff", "line-width": w(1.5, 4), "line-dasharray": [2, 2] } }, before);
     map.addLayer({ id: "tr-pt", type: "circle", source: "tr", filter: isPt, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 9, 14, 15], "circle-color": trColor, "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 } });
     map.addLayer({ id: "tr-text", type: "symbol", source: "tr", filter: isPt,
       layout: { "text-field": ["get", "t"], "text-font": ["Noto Sans Bold"], "text-size": 13, "text-offset": [0, 1.6], "text-anchor": "top", "text-allow-overlap": true },
@@ -1258,13 +1262,13 @@ function startApp() {
   function classify(trip, c) {
     return post("/trace_attributes", {
       encoded_polyline: trip.legs[0].shape, shape_match: "edge_walk", costing: c.name, costing_options: co(c),
-      filters: { attributes: ["edge.road_class", "edge.length", "edge.begin_shape_index", "edge.end_shape_index", "shape"], action: "include" }
+      filters: { attributes: ["edge.road_class", "edge.length", "edge.lane_count", "edge.begin_shape_index", "edge.end_shape_index", "shape"], action: "include" }
     }).then(function (j) {
       var km = {}; GROUPS.forEach(function (g) { km[g.key] = 0; });
       var pts = decode(j.shape), segs = [];
       (j.edges || []).forEach(function (e) {
         var g = groupOf(e.road_class); km[g] += e.length || 0;
-        segs.push({ g: g, pts: pts.slice(e.begin_shape_index, e.end_shape_index + 1) });
+        segs.push({ g: g, pts: pts.slice(e.begin_shape_index, e.end_shape_index + 1), lanes: e.lane_count || 0, main: e.road_class === "motorway" || e.road_class === "trunk" });
       });
       trip.km = km; trip.segs = segs;
     }).catch(function () { trip.km = null; trip.segs = null; });
@@ -1711,11 +1715,59 @@ function startApp() {
 
   // ---------- dopravní informace (TomTom Traffic) ----------
   var ttCfg = load("navigace-doprava") || { key: "" };
-  var TR_CAT = { 0: "Dopravní omezení", 1: "Nehoda", 2: "Mlha", 3: "Nebezpečné podmínky", 4: "Silný déšť", 5: "Náledí", 6: "Kolona", 7: "Uzavřený jízdní pruh", 8: "Uzavírka", 9: "Práce na silnici", 10: "Silný vítr", 11: "Záplavy", 14: "Porouchané vozidlo" };
+  var TR_CAT = { 0: "Dopravní omezení", 1: "Nehoda", 2: "Mlha", 3: "Nebezpečné podmínky", 4: "Silný déšť", 5: "Sníh nebo náledí", 6: "Kolona", 7: "Uzavřený jízdní pruh", 8: "Uzavírka", 9: "Práce na silnici", 10: "Silný vítr", 11: "Záplavy", 14: "Porouchané vozidlo" };
   var TR_SAY = { 1: "nehoda", 6: "kolona", 7: "uzavřený jízdní pruh", 8: "uzavírka silnice", 9: "práce na silnici", 14: "porouchané vozidlo" };
   var trSeq = 0;
-  function trName(t) { return TR_CAT[t.cat] || TR_CAT[0]; }
+  // síla omezení → barva: lehká / střední / stojí / uzavřeno
+  var SEV = {
+    light: { c: "#eab308", n: "Lehká kolona" }, medium: { c: "#f97316", n: "Kolona" }, heavy: { c: "#dc2626", n: "Stojící kolona" },
+    closed: { c: "#7f1d1d", n: "Uzavírka" }, lane: { c: "#f97316", n: "Uzavřený pruh" }, accident: { c: "#dc2626", n: "Nehoda" },
+    works: { c: "#f59e0b", n: "Práce na silnici" }, other: { c: "#f59e0b", n: "Dopravní omezení" }
+  };
+  function sevOf(cat, mag, delay) {
+    if (cat === 8) return "closed";
+    if (cat === 6) return mag >= 3 || delay >= 600 ? "heavy" : mag === 2 || delay >= 180 ? "medium" : "light";
+    if (cat === 1) return "accident";
+    if (cat === 7) return "lane";
+    if (cat === 9) return "works";
+    return "other";
+  }
+  function trName(t) {
+    if (t.sev && t.cat === 6) return SEV[t.sev].n;
+    if (t.cat === 3 && /Překážka/.test(t.desc)) return "Překážka na silnici";
+    return TR_CAT[t.cat] || TR_CAT[0];
+  }
+  function trColor(t) { return SEV[t.sev || "other"].c; }
+  // kolik pruhů je zavřených podle popisu TomTomu ("Jeden pruh uzavřen", "Zablokovaný levý pruh" …)
+  function blockedLanes(events) {
+    var n = 0, sides = {};
+    events.forEach(function (e) {
+      var d = (e.description || "").toLowerCase();
+      var m = d.match(/(dva|tři|čtyři|\d) (?:jízdní )?pruhy (?:uzavřen|zablokován)/);
+      if (m) { n = Math.max(n, { "dva": 2, "tři": 3, "čtyři": 4 }[m[1]] || +m[1]); return; }
+      var side = d.match(/(lev|prav|prostřední|střední)\S* (?:jízdní )?pruh (?:uzavřen|zablokován)|zablokovaný (lev|prav|prostřední|střední)\S* pruh/);
+      if (side) { sides[side[1] || side[2]] = 1; return; }
+      if (/jeden (?:jízdní )?pruh uzavřen|pruh uzavřen/.test(d)) n = Math.max(n, 1);
+    });
+    return Math.max(n, Object.keys(sides).length);
+  }
+  // počet pruhů silnice v místě omezení (z mapy; jen u dálnic a rychlostních silnic, kde je směr oddělený)
+  function lanesAt(plan, p) {
+    if (!plan.segs) return 0;
+    var best = 0, bd = 60;
+    plan.segs.forEach(function (sg) {
+      if (!sg.main || !sg.lanes) return;
+      for (var i = 0; i < sg.pts.length; i++) { var d = hav(sg.pts[i], p); if (d < bd) { bd = d; best = sg.lanes; } }
+    });
+    return best;
+  }
+  function laneText(t) {
+    if (!t.blocked) return "";
+    var tot = t.lanes > t.blocked ? " ze " + t.lanes : "";
+    return (t.blocked === 1 ? "uzavřen 1" : "uzavřeny " + t.blocked) + tot + (tot ? " pruhů" : t.blocked === 1 ? " pruh" : t.blocked < 5 ? " pruhy" : " pruhů");
+  }
   function trDelay(t) { return t.delay >= 60 ? "zdržení asi +" + Math.round(t.delay / 60) + " min" : ""; }
+  function trInfo(t) { return [t.road, trDelay(t), laneText(t), t.desc].filter(Boolean).join(" · "); }
   // leží hlášené omezení na naší trase a ve stejném směru?
   function matchIncident(plan, inc) {
     var g = inc.geometry; if (!g || !g.coordinates) return null;
@@ -1729,11 +1781,19 @@ function startApp() {
       if (hits.length < Math.max(2, Math.ceil(tot * 0.6))) return null;
       if (hits[hits.length - 1] < hits[0] - 20) return null; // opačný směr jízdy
     } else if (!hits.length) return null;
-    var pr = inc.properties || {}, cat = pr.iconCategory;
-    if (cat === 6 && (pr.magnitudeOfDelay || 0) < 2 && (pr.delay || 0) < 120) return null; // jen mírné zpomalení
-    var ev = pr.events && pr.events[0];
-    return { id: pr.id, along: Math.min.apply(null, hits), end: Math.max.apply(null, hits), cat: cat, closed: cat === 8, delay: pr.delay || 0,
-      desc: ev && ev.description || "", road: (pr.roadNumbers || []).join(", "), from: pr.from || "", to: pr.to || "", pts: pts };
+    var pr = inc.properties || {}, cat = pr.iconCategory, mag = pr.magnitudeOfDelay || 0, delay = pr.delay || 0;
+    var evs = pr.events || [];
+    var desc = evs.map(function (e) { return e.description; }).filter(Boolean)
+      .filter(function (d, i, a) { return a.indexOf(d) === i && !(cat === 6 && /^(Pomalý provoz|Silný provoz|Dopravní kolony|Nehybný provoz)$/.test(d)); }).join(", ");
+    var t = { id: pr.id, along: Math.min.apply(null, hits), end: Math.max.apply(null, hits), cat: cat, mag: mag, closed: cat === 8, delay: delay,
+      sev: sevOf(cat, mag, delay), desc: desc, road: (pr.roadNumbers || []).join(", "), from: pr.from || "", to: pr.to || "", pts: pts };
+    t.blocked = blockedLanes(evs);
+    if (t.blocked) {
+      t.lanes = lanesAt(plan, pts[0]);
+      // popisy pruhů už shrnuje "uzavřen 1 ze 3 pruhů"
+      t.desc = t.desc.split(", ").filter(function (d) { return !/pruh (uzavřen|zablokován)|zablokovaný .*pruh|pruhy uzavřen/i.test(d); }).join(", ");
+    }
+    return t;
   }
   // dotaz po úsecích trasy (max. asi 35 km), TomTom bere oblast do 10 000 km²
   function checkTraffic(fromAlong, span) {
@@ -1755,14 +1815,14 @@ function startApp() {
     }
     if (cur) boxes.push(cur);
     boxes = boxes.slice(0, 15);
-    var fields = "{incidents{type,geometry{type,coordinates},properties{id,iconCategory,magnitudeOfDelay,events{description,code},from,to,length,delay,roadNumbers}}}";
+    var fields = "{incidents{type,geometry{type,coordinates},properties{id,iconCategory,magnitudeOfDelay,events{description,code,iconCategory},from,to,length,delay,roadNumbers}}}";
     var seen = {}, list = [];
     var run = boxes.reduce(function (pr, b) {
       return pr.then(function () {
         if (my !== trSeq) return;
         var pad = 0.01, bb = [b.w - pad, b.s - pad, b.e + pad, b.n + pad].map(function (x) { return x.toFixed(5); }).join(",");
         var url = "https://api.tomtom.com/traffic/services/5/incidentDetails?key=" + encodeURIComponent(ttCfg.key) + "&bbox=" + bb +
-          "&fields=" + encodeURIComponent(fields) + "&language=cs-CZ&timeValidityFilter=present&categoryFilter=1,6,7,8,9,14";
+          "&fields=" + encodeURIComponent(fields) + "&language=cs-CZ&timeValidityFilter=present&categoryFilter=1,3,5,6,7,8,9,14";
         return fetch(url).then(function (r) {
           if (r.status === 401 || r.status === 403) { var e = new Error("key"); e.key = true; throw e; }
           if (!r.ok) throw new Error(r.status);
@@ -1794,10 +1854,10 @@ function startApp() {
     mapReady.then(function () {
       var f = [];
       (plan && plan.tr || []).forEach(function (t) {
-        var cls = t.closed ? "closed" : "slow";
-        if (t.pts.length > 1) f.push({ type: "Feature", properties: { cls: cls }, geometry: { type: "LineString", coordinates: t.pts.map(ll) } });
-        var label = trName(t) + (t.delay >= 60 ? " +" + Math.round(t.delay / 60) + " min" : "");
-        f.push({ type: "Feature", properties: { cls: cls, t: label }, geometry: { type: "Point", coordinates: ll(t.pts[0]) } });
+        var col = trColor(t), cls = t.closed ? "closed" : t.sev;
+        if (t.pts.length > 1) f.push({ type: "Feature", properties: { cls: cls, col: col }, geometry: { type: "LineString", coordinates: t.pts.map(ll) } });
+        var label = trName(t) + (t.delay >= 60 ? " +" + Math.round(t.delay / 60) + " min" : "") + (t.blocked ? "\n" + laneText(t) : "");
+        f.push({ type: "Feature", properties: { cls: cls, col: col, t: label }, geometry: { type: "Point", coordinates: ll(t.pts[0]) } });
       });
       setSrc("tr", { type: "FeatureCollection", features: f });
     });
@@ -1842,15 +1902,20 @@ function startApp() {
     txt.appendChild(el("span", null, delay >= 60 ? "Zdržení celkem asi +" + Math.round(delay / 60) + " min." : "Bez většího zdržení."));
     var ol = el("ol", "tr-list");
     list.forEach(function (t) {
-      var li = el("li"), dot = el("span", "dot" + (t.closed ? " closed" : ""), t.closed ? "×" : "!");
+      var li = el("li"), dot = el("span", "dot", t.closed ? "×" : "!"); dot.style.background = trColor(t);
       var main = el("span"); main.appendChild(el("b", null, trName(t) + (t.road ? " · " + t.road : "")));
-      var info = [trDelay(t), t.desc].filter(Boolean).join(" · ");
+      var info = [trDelay(t), laneText(t), t.desc].filter(Boolean).join(" · ");
       if (info) { main.appendChild(el("br")); main.appendChild(el("span", "hint", info)); }
       li.appendChild(dot); li.appendChild(main); li.appendChild(el("span", "d", fmtKm(t.along / 1000)));
       li.addEventListener("click", function () { map.flyTo({ center: ll(t.pts[0]), zoom: 14 }); });
       ol.appendChild(li);
     });
     box.appendChild(ol);
+    var lg = el("div", "tr-legend");
+    [["light", "lehká kolona"], ["medium", "kolona"], ["heavy", "stojí"], ["closed", "uzavřeno"]].forEach(function (x) {
+      var sp = el("span"), sw = el("i"); sw.style.background = SEV[x[0]].c; sp.appendChild(sw); sp.appendChild(document.createTextNode(x[1])); lg.appendChild(sp);
+    });
+    box.appendChild(lg);
     if (closed || delay >= 300) {
       var av = el("button", "btn small pri", "Hledat objížďku");
       av.addEventListener("click", function () { offerDetour(list); });
@@ -1926,7 +1991,7 @@ function startApp() {
       remDist = plan.cum[plan.cum.length - 1] - nav.along; remTime = timeLeft(plan, nav.along);
     } else { remDist = plan.length * 1000; remTime = plan.time; }
     var title = items.length > 1 ? items.length + "× omezení na trase" : trName(it) + (driving ? (it.along - nav.along > 50 ? " za " + fmtDist(it.along - nav.along) : " na trase") : "");
-    var info = items.length > 1 ? (delay >= 60 ? "Zdržení celkem asi +" + Math.round(delay / 60) + " min" : "") : [it.road, trDelay(it), it.desc].filter(Boolean).join(" · ");
+    var info = items.length > 1 ? (delay >= 60 ? "Zdržení celkem asi +" + Math.round(delay / 60) + " min" : "") : trInfo(it);
     var closed = items.some(function (t) { return t.closed; });
     detour = { pending: true, items: items, plan: plan };
     askDialog(title, info, "Hledám objížďku…", null, "Zavřít", closed);
@@ -1960,13 +2025,13 @@ function startApp() {
     nav.trAsked = nav.trAsked || {};
     var now = Date.now();
     var it = plan.tr.filter(function (t) {
-      return t.end > nav.along + 50 && t.along - nav.along < 30000 && (!nav.trAsked[t.id] || now - nav.trAsked[t.id] >= 300000) && (t.closed || t.cat === 1 || t.delay >= 180 || (t.cat === 7 && t.delay >= 120));
+      return t.end > nav.along + 50 && t.along - nav.along < 30000 && (!nav.trAsked[t.id] || now - nav.trAsked[t.id] >= 300000) && (t.closed || t.cat === 1 || t.sev === "heavy" || t.delay >= 180 || (t.cat === 7 && t.delay >= 120));
     })[0];
     if (!it) return;
     var again = !!nav.trAsked[it.id];
     nav.trAsked[it.id] = now; nav.trPending = it;
     var dist = Math.max(0, it.along - nav.along);
-    say((again ? "Pozor, stále platí: " : "Pozor, ") + (dist > 50 ? "za " + sayDist(dist) + " " : "na trase ") + (TR_SAY[it.cat] || "dopravní omezení") + (it.delay >= 60 ? ", zdržení asi " + Math.round(it.delay / 60) + " minut" : "") + ". Hledám objížďku.", true);
+    say((again ? "Pozor, stále platí: " : "Pozor, ") + (dist > 50 ? "za " + sayDist(dist) + " " : "na trase ") + (it.sev === "heavy" ? "stojící kolona" : it.sev === "light" ? "pomalý provoz" : TR_SAY[it.cat] || "dopravní omezení") + (it.blocked ? ", " + laneText(it) : "") + (it.delay >= 60 ? ", zdržení asi " + Math.round(it.delay / 60) + " minut" : "") + ". Hledám objížďku.", true);
     offerDetour([it]);
   }
   $("tr-yes").addEventListener("click", acceptDetour);
