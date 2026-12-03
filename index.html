@@ -255,6 +255,19 @@ ol.steps .d { color: var(--muted); font-size: 12px; font-variant-numeric: tabula
 details.bt-help { background: var(--panel); }
 /* ztmavení obrazovky (jas) – nad vším, ale propouští dotyky */
 #dim { position: fixed; inset: 0; z-index: 200; background: #000; opacity: 0; pointer-events: none; }
+/* výstraha jízdy v protisměru – přes celou obrazovku, bliká */
+#wrongway {
+  position: fixed; inset: 0; z-index: 150; background: rgba(150, 0, 18, .92); color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center;
+  padding: max(24px, env(safe-area-inset-top, 0px)) 20px max(24px, env(safe-area-inset-bottom, 0px));
+  animation: wwblink 1s steps(2, start) infinite;
+}
+#wrongway .stop { width: min(62vw, 46vh); height: auto; filter: drop-shadow(0 6px 18px rgba(0,0,0,.45)); }
+#wrongway b { font: 900 clamp(28px, 8vw, 54px)/1.05 var(--font-display); letter-spacing: .01em; text-transform: uppercase; }
+#wrongway p { margin: 0; font-size: clamp(17px, 4.5vw, 24px); font-weight: 600; max-width: 30ch; }
+#wrongway .btn { background: #fff; color: #9b0014; font-size: 20px; min-height: 60px; padding: 0 32px; margin-top: 6px; }
+@keyframes wwblink { 50% { background: rgba(200, 16, 46, .95); } }
+@media (prefers-reduced-motion: reduce) { #wrongway { animation: none; } }
 #map-fix {
   position: fixed; z-index: 45; left: 50%; top: 40%; transform: translate(-50%, -50%);
   border: 0; border-radius: 18px; padding: 18px 24px; min-height: 60px; background: var(--accent); color: var(--accent-fg);
@@ -492,6 +505,15 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
   <div class="ns km"><small>Do cíle</small><b id="ns-km">–</b></div>
   <div class="ns tm"><small>Zbývá</small><b id="ns-time">–</b></div>
   <div class="ns"><small>Příjezd</small><b id="ns-eta">–</b></div>
+</div>
+<div id="wrongway" hidden role="alertdialog" aria-labelledby="ww-t" aria-live="assertive">
+  <svg class="stop" viewBox="0 0 100 100" aria-hidden="true">
+    <polygon points="30,3 70,3 97,30 97,70 70,97 30,97 3,70 3,30" fill="#c8102e" stroke="#fff" stroke-width="5"/>
+    <text x="50" y="61" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="30" fill="#fff">STOP</text>
+  </svg>
+  <b id="ww-t">JEDEŠ V PROTISMĚRU!</b>
+  <p id="ww-p">Bezpečně zastav a otoč se, jakmile to půjde.</p>
+  <button class="btn" id="ww-ok">Rozumím</button>
 </div>
 <div id="tr-ask" hidden role="alertdialog" aria-labelledby="tr-ask-t">
   <div><b id="tr-ask-t"></b><p id="tr-ask-p"></p></div>
@@ -2218,7 +2240,7 @@ function startApp() {
     try { if (wakeLock) wakeLock.release(); } catch (e) {}
     wakeLock = null;
     document.body.classList.remove("nav"); map.resize();
-    ["banner", "navbar", "navside", "recenter", "b-haz", "b-lanes", "tr-ask"].forEach(function (id) { $(id).hidden = true; });
+    ["banner", "navbar", "navside", "recenter", "b-haz", "b-lanes", "tr-ask", "wrongway"].forEach(function (id) { $(id).hidden = true; });
     if (puck) puck.remove();
     syncMarkers();
     map.easeTo({ pitch: 0, bearing: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 400 });
@@ -2301,6 +2323,7 @@ function startApp() {
     }
     if (onRoute && (nav.lastDraw == null || Math.abs(nav.lastDraw - s.i) >= 2)) { nav.lastDraw = s.i; drawProgress(s.i, pos); }
     guidance(onRoute ? nav.along : null);
+    wwTrail(p, acc, v);
   }
   function drawProgress(i, pos) {
     var plan = state.plan;
@@ -2379,6 +2402,75 @@ function startApp() {
     });
     box.hidden = false;
   }
+  // ---------- hlídání jízdy v protisměru (dálnice, jednosměrky) ----------
+  // Posledních ~200 m jízdy se přiloží na mapu bez ohledu na jednosměrky. Když dráha vede proti povolenému
+  // směru a zároveň na žádnou povolenou cestu tak dobře nesedí, je to jízda v protisměru.
+  var WW_EVERY = 5000;
+  function wwTrail(p, acc, v) {
+    var tr = nav.trail || (nav.trail = []), last = tr[tr.length - 1];
+    if (!last || hav(last, p) >= 8) { tr.push(p); if (tr.length > 25) tr.shift(); }
+    if (nav.sim || v < 2.5 || acc > 30 || nav.wwBusy || Date.now() - (nav.wwAt || 0) < WW_EVERY) return;
+    var len = 0; for (var i = 1; i < tr.length; i++) len += hav(tr[i - 1], tr[i]);
+    if (len < 120) return;
+    nav.wwAt = Date.now(); nav.wwBusy = true;
+    wrongWayCheck(tr.slice(-20)).then(function (r) { nav.wwBusy = false; wwResult(r); }, function () { nav.wwBusy = false; });
+  }
+  function matchTrace(tr, ignore) {
+    return post("/trace_attributes", {
+      shape: tr.map(function (q) { return { lat: q[0], lon: q[1] }; }), costing: "auto", shape_match: "map_snap",
+      costing_options: { auto: { ignore_oneways: ignore } },
+      filters: { attributes: ["edge.traversability", "edge.forward", "edge.length", "edge.road_class", "edge.names", "matched.distance_from_trace_point"], action: "include" }
+    }, 0).then(function (j) {
+      var ds = (j.matched_points || []).map(function (m) { return m.distance_from_trace_point || 0; });
+      var bad = 0, cls = null;
+      (j.edges || []).forEach(function (e) {
+        var wrong = (e.forward && e.traversability === "backward") || (!e.forward && e.traversability === "forward");
+        if (wrong) { bad += (e.length || 0) * 1000; cls = e.road_class; }
+      });
+      return { bad: bad, cls: cls, avg: ds.length ? ds.reduce(function (a, b) { return a + b; }, 0) / ds.length : 99 };
+    });
+  }
+  function wrongWayCheck(tr) {
+    return matchTrace(tr, true).then(function (a) {
+      if (a.bad < 60) return { alarm: false };
+      // existuje povolená cesta, na kterou dráha sedí skoro stejně dobře? (nepřesné GPS, souběžná silnice) → žádný poplach
+      return matchTrace(tr, false).then(function (b) { return { alarm: b.avg - a.avg >= 4, cls: a.cls, bad: a.bad }; }, function () { return { alarm: false }; });
+    }).catch(function () { return { alarm: false }; });
+  }
+  // převedený provoz při opravách: v protisměrném pásu se jet smí
+  function contraflowNear() {
+    var plan = state.plan; if (!plan || !plan.tr) return false;
+    return plan.tr.some(function (t) {
+      return Math.abs(t.along - nav.along) < 3000 && (/protisměrn|převeden|přeložen/i.test(t.desc) || (t.cat === 9 || t.cat === 7));
+    });
+  }
+  function wwResult(r) {
+    if (!nav.active) return;
+    if (!r.alarm) { nav.wwHits = 0; if (!$("wrongway").hidden && ++nav.wwOk >= 2) hideWrongWay(); return; }
+    nav.wwOk = 0; nav.wwHits = (nav.wwHits || 0) + 1;
+    if (nav.wwHits < 2 && r.bad < 120) return; // u krátkého úseku počkat na potvrzení
+    if (contraflowNear()) {
+      if (!nav.wwCfSaid) { nav.wwCfSaid = true; toast("Jedeš v protisměrném pásu – podle hlášení je tu převedený provoz kvůli opravám.", 7000); }
+      return;
+    }
+    showWrongWay(r.cls);
+  }
+  function showWrongWay(cls) {
+    var motorway = cls === "motorway" || cls === "trunk";
+    $("ww-t").textContent = motorway ? "Jedeš v protisměru na dálnici!" : "Jedeš do jednosměrky v protisměru!";
+    $("ww-p").textContent = motorway ? "Okamžitě zpomal, drž se vpravo a zastav na krajnici. Zapni výstražná světla." : "Sem je vjezd zakázaný. Bezpečně zastav a otoč se.";
+    var now = Date.now();
+    if (nav.wwMuteUntil && now < nav.wwMuteUntil) return;
+    $("wrongway").hidden = false;
+    if (!nav.wwSaidAt || now - nav.wwSaidAt > 10000) {
+      nav.wwSaidAt = now;
+      say(motorway ? "Pozor! Jedete v protisměru na dálnici! Okamžitě zpomalte a zastavte vpravo!" : "Pozor! Jedete do jednosměrky v protisměru! Zastavte a otočte se!");
+    }
+    try { if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]); } catch (e) {}
+  }
+  function hideWrongWay() { $("wrongway").hidden = true; nav.wwOk = 0; nav.wwHits = 0; }
+  $("ww-ok").addEventListener("click", function () { $("wrongway").hidden = true; nav.wwMuteUntil = Date.now() + 30000; });
+
   function reroute(p, msg, done) {
     nav.rerouting = true; nav.lastReroute = Date.now();
     say(msg || "Přepočítávám trasu.");
@@ -2410,7 +2502,7 @@ function startApp() {
   $("handle").addEventListener("click", function () { $("panel").classList.toggle("min"); });
 
   // ---------- start ----------
-  if (location.protocol === "file:") window.__t = { state: state, map: map, startNav: startNav, stopNav: stopNav, nav: function () { return nav; } }; // jen pro testy z disku
+  if (location.protocol === "file:") window.__t = { state: state, map: map, startNav: startNav, stopNav: stopNav, nav: function () { return nav; }, wrongWayCheck: wrongWayCheck, wwResult: wwResult }; // jen pro testy z disku
   renderProfiles();
   applyRouteOpts();
   renderStops();
