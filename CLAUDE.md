@@ -37,7 +37,7 @@ TomTom Routing (truck, traffic, cs-CZ, lanes) funguje s klíčem uživatele, ale
 - Musí zůstat: vynechání II./III. tříd a nezpevněných cest, rozměry vozidla.
 
 ## localStorage
-`navigace-vozidla`, `navigace-trasa`, `navigace-hlas`, `navigace-vzhled`, `navigace-poloha`, `navigace-doprava` (TomTom klíč).
+`navigace-vozidla`, `navigace-jas` (ztmavení přes `#dim`), `navigace-trasa`, `navigace-hlas`, `navigace-vzhled`, `navigace-poloha`, `navigace-doprava` (TomTom klíč).
 
 ## Testování
 - Cloudové prostředí **„navigace“** má povolené všechny hosty výše (vč. `api.tomtom.com`, `unpkg.com`, `k38k.github.io`).

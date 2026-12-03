@@ -247,6 +247,14 @@ ol.steps .d { color: var(--muted); font-size: 12px; font-variant-numeric: tabula
   position: fixed; z-index: 20; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(100px + env(safe-area-inset-bottom, 0px));
   border: 0; border-radius: 30px; padding: 16px 20px; min-height: 60px; background: var(--panel); box-shadow: var(--shadow); font-weight: 700; font-size: 16px; display: flex; gap: 8px; align-items: center;
 }
+.slider-row { display: grid; grid-template-columns: 52px 1fr 52px 52px; gap: 8px; align-items: center; }
+.slider-row .step { min-height: 52px; padding: 0; font-size: 26px; line-height: 1; background: var(--panel); border: 1.5px solid var(--line); }
+.slider-row .val { text-align: right; font: 800 16px var(--font-display); font-variant-numeric: tabular-nums; }
+.slider-row input[type=range] { width: 100%; height: 36px; accent-color: var(--accent); }
+.bt-steps { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; font-size: 14px; }
+details.bt-help { background: var(--panel); }
+/* ztmavení obrazovky (jas) – nad vším, ale propouští dotyky */
+#dim { position: fixed; inset: 0; z-index: 200; background: #000; opacity: 0; pointer-events: none; }
 #map-fix {
   position: fixed; z-index: 45; left: 50%; top: 40%; transform: translate(-50%, -50%);
   border: 0; border-radius: 18px; padding: 18px 24px; min-height: 60px; background: var(--accent); color: var(--accent-fg);
@@ -401,6 +409,41 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
         </div>
       </details>
 
+      <details class="box" id="sound-box">
+        <summary>Zvuk a jas <span class="sum-r" id="sound-sum"></span></summary>
+        <div class="inner">
+          <div class="lbl">Hlasitost navigace</div>
+          <div class="slider-row">
+            <button class="btn sec step" id="vol-down" aria-label="Ztišit">−</button>
+            <input type="range" id="vol" min="10" max="100" step="10" aria-label="Hlasitost navigace">
+            <button class="btn sec step" id="vol-up" aria-label="Zesílit">+</button>
+            <b class="val" id="vol-v"></b>
+          </div>
+          <p class="hint">100 % = tolik, kolik je nastavené v telefonu nebo na rádiu. Víc nahlas přidáš tlačítky hlasitosti na telefonu nebo na autorádiu.</p>
+          <div class="lbl">Jas obrazovky</div>
+          <div class="slider-row">
+            <button class="btn sec step" id="dim-down" aria-label="Ztmavit">−</button>
+            <input type="range" id="bright" min="30" max="100" step="10" aria-label="Jas obrazovky">
+            <button class="btn sec step" id="dim-up" aria-label="Zesvětlit">+</button>
+            <b class="val" id="bright-v"></b>
+          </div>
+          <p class="hint">Navigace umí obrazovku ztmavit (hodí se v noci). Světlejší než 100 % ji udělá jen nastavení jasu v telefonu.</p>
+          <button class="btn small sec" id="sound-test">Vyzkoušet hlas</button>
+          <details class="box bt-help">
+            <summary>Jak pustit hlas do autorádia přes Bluetooth</summary>
+            <div class="inner">
+              <ol class="bt-steps">
+                <li>Spáruj telefon s autorádiem přes Bluetooth (jednou, jako pro telefonování).</li>
+                <li>Na autorádiu přepni zdroj na <b>Bluetooth / BT Audio</b>, jako když pouštíš hudbu z telefonu.</li>
+                <li>V telefonu v nastavení Bluetooth u svého auta zapni <b>Zvuk médií</b> (Media audio).</li>
+                <li>Ťukni na „Vyzkoušet hlas“. Hlas by měl jít z repráků v autě.</li>
+              </ol>
+              <p class="hint">Když hlas hraje z telefonu, autorádio nejspíš bere z telefonu jen hovory. Pomůže přepnout zdroj na rádiu na Bluetooth audio. Hlasitost pak nastavíš knoflíkem na rádiu.</p>
+            </div>
+          </details>
+        </div>
+      </details>
+
       <details class="box" id="look-box">
         <summary>Vzhled a doprava <span class="sum-r" id="look-sum"></span></summary>
         <div class="inner">
@@ -462,6 +505,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
   <button class="round stopbtn" id="stop-nav">Ukončit</button>
 </div>
 <div id="toast" hidden role="status"></div>
+<div id="dim" aria-hidden="true"></div>
 <button id="map-fix" hidden>Obnovit mapu</button>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -1144,7 +1188,7 @@ function startApp() {
     if (!queue) synth.cancel();
     var u = new SpeechSynthesisUtterance(text);
     u.lang = "cs-CZ"; var v = currentVoice(); if (v) u.voice = v;
-    u.rate = voiceCfg.rate; u.pitch = 1.05; u.volume = 1;
+    u.rate = voiceCfg.rate; u.pitch = 1.05; u.volume = voiceCfg.volume == null ? 1 : voiceCfg.volume;
     synth.speak(u);
   }
   $("hz-unknown").checked = voiceCfg.hzUnknown !== false;
@@ -1153,6 +1197,27 @@ function startApp() {
   else { $("voice-note").textContent = "Tenhle prohlížeč neumí mluvit. Zkus Chrome, Edge nebo Safari."; }
   $("voice").addEventListener("change", function () { voiceCfg.name = this.value; save("navigace-hlas", voiceCfg); loadVoices(); });
   $("rate").addEventListener("change", function () { voiceCfg.rate = parseFloat(this.value); save("navigace-hlas", voiceCfg); });
+  // ---------- zvuk a jas ----------
+  var lookCfg = load("navigace-jas") || { bright: 1 };
+  function renderSound() {
+    var v = Math.round((voiceCfg.volume == null ? 1 : voiceCfg.volume) * 100), b = Math.round((lookCfg.bright || 1) * 100);
+    $("vol").value = v; $("vol-v").textContent = v + " %";
+    $("bright").value = b; $("bright-v").textContent = b + " %";
+    $("dim").style.opacity = String(Math.max(0, Math.min(0.7, 1 - (lookCfg.bright || 1))));
+    $("sound-sum").textContent = "hlas " + v + " % · jas " + b + " %";
+  }
+  function setVol(v) { voiceCfg.volume = Math.max(0.1, Math.min(1, Math.round(v * 10) / 10)); save("navigace-hlas", voiceCfg); renderSound(); }
+  function setBright(b) { lookCfg.bright = Math.max(0.3, Math.min(1, Math.round(b * 10) / 10)); save("navigace-jas", lookCfg); renderSound(); }
+  function testVoice() { var m = voiceCfg.muted; voiceCfg.muted = false; say("Za 300 metrů odbočte vpravo na Hlavní. Potom vjeďte na kruhový objezd a sjeďte na 2. výjezdu."); voiceCfg.muted = m; }
+  $("vol").addEventListener("input", function () { setVol(this.value / 100); });
+  $("vol").addEventListener("change", testVoice);
+  $("vol-down").addEventListener("click", function () { setVol((voiceCfg.volume == null ? 1 : voiceCfg.volume) - 0.1); testVoice(); });
+  $("vol-up").addEventListener("click", function () { setVol((voiceCfg.volume == null ? 1 : voiceCfg.volume) + 0.1); testVoice(); });
+  $("bright").addEventListener("input", function () { setBright(this.value / 100); });
+  $("dim-down").addEventListener("click", function () { setBright((lookCfg.bright || 1) - 0.1); });
+  $("dim-up").addEventListener("click", function () { setBright((lookCfg.bright || 1) + 0.1); });
+  $("sound-test").addEventListener("click", testVoice);
+  renderSound();
   $("voice-test").addEventListener("click", function () { var m = voiceCfg.muted; voiceCfg.muted = false; say("Za 300 metrů odbočte vpravo na Hlavní. Potom vjeďte na kruhový objezd a sjeďte na 2. výjezdu."); voiceCfg.muted = m; });
   function renderMute() {
     $("mute").innerHTML = voiceCfg.muted

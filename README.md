@@ -35,6 +35,11 @@ Navigace běží v prohlížeči v telefonu i v počítači. Nemá heslo, odkaz 
 - Když řidič sjede z trasy, navigace ji sama přepočítá.
 - „Jízda nanečisto“ projede trasu bez GPS, aby šly slyšet pokyny.
 
+### Zvuk a jas (nastavení „Zvuk a jas“)
+- **Hlasitost navigace** posuvníkem nebo tlačítky − / + (10–100 %). 100 % = hlasitost telefonu nebo rádia, víc přidáš tlačítky na telefonu nebo na rádiu.
+- **Jas obrazovky**: navigace umí obrazovku ztmavit až na 30 %. Světlejší než nastavení telefonu ji udělat neumí.
+- **Hlas do autorádia přes Bluetooth**: telefon spárovaný s rádiem, na rádiu zdroj „Bluetooth / BT Audio“, v telefonu u auta zapnutý „Zvuk médií“. Návod je i přímo v nastavení.
+
 ### Vzhled
 - **Den a noc se přepínají samy** podle východu a západu slunce v místě, kde jsi. V nastavení „Vzhled a doprava“ jde vybrat i napevno Den nebo Noc.
 - Tmavý noční režim neoslňuje. Tlačítka jsou velká, aby šla ovládat prstem.
@@ -91,3 +96,4 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 3. 12. 2026 | Oprava mizející mapy: trasa už nezmizí při přepnutí den/noc, samo-obnovení mapy po ztrátě grafické paměti, tlačítko „Obnovit mapu“, šetrnější vykreslování v telefonu |
 | 3. 12. 2026 | Objížďka s porovnáním km a času, tlačítko „Trasa“ pro přehled za jízdy, pročištění kódu |
 | 3. 12. 2026 | Dodávka do 3,5 t už nejezdí oklikou kvůli zákazům pro nákladní auta; provoz každé 3 minuty, upozornění 30 km předem; kolony výrazně na mapě |
+| 3. 12. 2026 | Nastavení „Zvuk a jas“: hlasitost hlasu, ztmavení obrazovky, návod na Bluetooth do autorádia |
