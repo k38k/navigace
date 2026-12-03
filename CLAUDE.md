@@ -35,6 +35,10 @@ TomTom Routing (traffic, cs-CZ, lanes) funguje s klíčem uživatele, ale neumí
 - Rychlost za jízdy: `findRoute({ fast: true })` → `routeLeg(..., fast)` nečeká na pruhy (`refreshLanes` je doplní, volá se i v `takeNewPlan`) a na třídy silnic max 2,5 s. Ruční uzavírka počítá obě varianty hned při otevření `#blk` (`blockPrep`, `blkPrep`).
 - Ruční uzavírka: `#block-btn` → dialog `#blk` → `blockAhead(500|2000)` přidá čtverce 80×80 m po 120 m do `state.exclude` (celkový obvod hlídá `trimExcl` ≤ 9,5 km), přepočet bez `heading` (jde se otočit), `#blk-undo` vrátí `nav.blockUndo.exclude`.
 - Grafika pokynu: `manIcon` (kruhový objezd `roundaboutSvg` podle `m.rb` z `bearing_before`/`bearing_after`), `signHtml` (tabule z `m.sign`), barva zelená/modrá podle `isMotorwayMan` (`m.mw` = úsek před pokynem je `motorway`), předstih `leadDist` (2 km dálnice/sjezdy, 1 km > 47 km/h, jinak 400 m), pruh do hlasu `laneHint`.
+- Dálnice: `plan.passes` (míjené sjezdy s pruhy z OSRM `intersections[k>0]`, `laneData` → `pass`) a `plan.lchg` (změny `lane_count`); `renderLanes(m, dist, along)` ukáže nejdřív pruhy pokynu v předstihu, jinak míjený sjezd do 2 km (`passCap`), jinak rozšíření/zúžení do 1,5 km.
+- Náhled objížďky: zdroj `prev` (vrstvy `prev-casing`/`prev-line`, fialová čárkovaná), `showWhole(ptsList, backMs)`, `clearPreview()`; po přijetí se nová trasa ukáže 6 s, pak zpět do jízdy.
+- Plánování: `fitRoute` zahrne i alternativy, na mobilu přidá `#panel.short` (44 %) a **před `fitBounds` vynuluje `map.setPadding`** (jinak se starý okraj z `panelPad` přičte a trasa se „nevejde“ → mapa zůstane přiblížená).
+- Popisky: `labelFg` (noc bílá, den černá, halo opačně); popisky podkladové mapy ×1,25 přes `scaleSize`.
 - Za jízdy tlačítko `#overview` ukáže celou zbývající trasu (`follow=false`, `setPadding` na 0), `#recenter` vrací do jízdy.
 - Ťuknutí na trasu ji jen vybere (tolerance 32 px dotyk / 18 px myš), start a cíl se nemění. Ťuknutí do mapy zadá jen chybějící bod.
 - Start se vyplní z GPS (`useMyLocation(true)`), ručně zadaný start se nepřepisuje (`stops[0].auto`).
