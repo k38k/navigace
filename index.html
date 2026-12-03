@@ -1226,7 +1226,7 @@ function startApp() {
   $("dim-up").addEventListener("click", function () { setBright((lookCfg.bright || 1) + 0.1); });
   $("sound-test").addEventListener("click", testVoice);
   renderSound();
-  $("voice-test").addEventListener("click", function () { var m = voiceCfg.muted; voiceCfg.muted = false; say("Za 300 metrů odbočte vpravo na Hlavní. Potom vjeďte na kruhový objezd a sjeďte na 2. výjezdu."); voiceCfg.muted = m; });
+  $("voice-test").addEventListener("click", testVoice);
   function renderMute() {
     $("mute").innerHTML = voiceCfg.muted
       ? '<svg class="i" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/></svg>'
@@ -1317,14 +1317,14 @@ function startApp() {
       alternates: 3, units: "kilometers", language: "cs-CZ"
     };
     if (excl && excl.length) body.exclude_polygons = excl;
-    // bod uprostřed města (pěší zóna, zákaz pro náklaďáky): zkusit ho přichytit na silnici aspoň III. třídy
+    // bod uprostřed města (pěší zóna): zkusit ho přichytit na silnici aspoň III. třídy
     function snapped() {
       var b2 = Object.assign({}, body);
       b2.locations = body.locations.map(function (l) { return Object.assign({}, l, { search_filter: { min_road_class: "tertiary" } }); });
       return b2;
     }
-    var lanesP = null;
-    return post("/route", body).then(function (j) { lanesP = laneData(body); return j; }, function (e) {
+    var lanesP = laneData(body); // pruhy se zjišťují souběžně s trasou
+    return post("/route", body).then(null, function (e) {
       if (e.code !== 442 && e.code !== 171) throw e;
       body = snapped(); lanesP = laneData(body);
       return post("/route", body);
@@ -1351,9 +1351,6 @@ function startApp() {
       var t = leg.trips[leg.sel], off = pts.length, last = li === legsArr.length - 1;
       t.pts.forEach(function (p) { pts.push(p); });
       t.legs[0].maneuvers.forEach(function (m) {
-        if (li > 0 && (m.type === 1 || m.type === 2 || m.type === 3)) {
-          m = Object.assign({}, m, { verbal_pre_transition_instruction: m.verbal_pre_transition_instruction });
-        }
         if (!last && isEnd(m)) {
           m = Object.assign({}, m, { instruction: "Zastávka " + pinLetter(legStops ? legStops[li + 1] : li + 1), verbal_pre_transition_instruction: "Dorazili jste na zastávku.", verbal_transition_alert_instruction: "Dorazíte na zastávku." });
         }
@@ -1503,7 +1500,7 @@ function startApp() {
       return pr.then(function () {
         if (my !== hzSeq) return;
         var line = ch.map(function (p) { return p[0].toFixed(5) + "," + p[1].toFixed(5); }).join(",");
-        var q = '[out:json][timeout:60];(nwr["maxheight"](around:25,' + line + ');nwr["maxheight:physical"](around:25,' + line + ');way["bridge"]["bridge"!="no"](around:20,' + line + ');way["tunnel"]["tunnel"!="no"](around:10,' + line + ');' + (vehWeight() ? 'way["maxweight"](around:15,' + line + ');way["maxweight:hgv"](around:15,' + line + ');' : '') + ');out tags geom;';
+        var q = '[out:json][timeout:60];(nwr["maxheight"](around:25,' + line + ');nwr["maxheight:physical"](around:25,' + line + ');way["bridge"]["bridge"!="no"](around:20,' + line + ');way["tunnel"]["tunnel"!="no"](around:10,' + line + ');' + (vehWeight() ? 'way["maxweight"](around:15,' + line + ');' : '') + ');out tags geom;';
         return overpass(q, 35000).then(function (j) {
           (j.elements || []).forEach(function (e) { var key = e.type + e.id; if (!seen[key]) { seen[key] = 1; elements.push(e); } });
         });
@@ -1542,9 +1539,11 @@ function startApp() {
         : cls === "tight" ? "Pozor, za " + sayDist(dist) + " podjezd s výškou " + sayHeight(it.h) + "."
         : "Pozor, za " + sayDist(dist) + " podjezd bez údaje o výšce. Sleduj značku.";
     }
-    if (!nav.spoken["h" + idx] && dist <= warnD) { nav.spoken["h" + idx] = true; say(txt(), true); }
+    var key = "h" + it.pos[0].toFixed(4) + "," + it.pos[1].toFixed(4);
+    nav.hzSaid = nav.hzSaid || {};
+    if (!nav.hzSaid[key] && dist <= warnD) { nav.hzSaid[key] = true; say(txt(), true); }
     // u kritických ještě jednou těsně před místem
-    if (cls === "low" && !nav.spoken["h" + idx + "b"] && dist <= Math.max(250, v * 12) && dist < warnD - 300) { nav.spoken["h" + idx + "b"] = true; say(txt(), true); }
+    if (cls === "low" && !nav.hzSaid[key + "b"] && dist <= Math.max(250, v * 12) && dist < warnD - 300) { nav.hzSaid[key + "b"] = true; say(txt(), true); }
   }
   function geomOf(e) {
     if (e.geometry) return e.geometry.map(function (g) { return [g.lat, g.lon]; });
@@ -1601,8 +1600,7 @@ function startApp() {
     // omezení hmotnosti (most, silnice) přímo na trase, které vozidlo překračuje
     var vw = vehWeight();
     if (vw) els.forEach(function (e) {
-      var tg = e.tags || {}, wl = parseW(tg["maxweight:hgv"]);
-      if (wl == null) wl = parseW(tg.maxweight);
+      var tg = e.tags || {}, wl = parseW(tg.maxweight);
       if (wl == null || wl >= vw) return;
       var g = geomOf(e); if (!g.length) return;
       var a = alongRoute(plan, g);
@@ -1654,7 +1652,7 @@ function startApp() {
     if (plan.hzState === "error") {
       txt.appendChild(el("b", null, "Kontrola podjezdů se nepovedla"));
       txt.appendChild(el("span", null, "Servery s výškami jsou teď přetížené. Na podjezdy dávej pozor podle značek. "));
-      var again = el("button", "link", "Zkusit znovu"); again.addEventListener("click", checkHazards); txt.appendChild(again);
+      var again = el("button", "link", "Zkusit znovu"); again.addEventListener("click", function () { checkHazards(); }); txt.appendChild(again);
       box.appendChild(sum); return;
     }
     var all = plan.hz || [], wts = all.filter(function (x) { return x.kind === "weight"; });
@@ -1662,7 +1660,8 @@ function startApp() {
     var known = items.filter(function (x) { return x.h != null; }), unk = items.filter(function (x) { return x.h == null && !x.none; });
     var low = items.filter(function (x) { return hzClass(x, vh) === "low"; }), tight = items.filter(function (x) { return hzClass(x, vh) === "tight"; });
     var minH = known.length ? Math.min.apply(null, known.map(function (x) { return x.h; })) : null;
-    txt.appendChild(el("b", null, items.length ? items.length + " podjezdů a omezení výšky na trase" : "Na trase nejsou žádné známé podjezdy"));
+    var cnt = items.length, word = cnt === 1 ? " podjezd nebo omezení výšky" : cnt < 5 ? " podjezdy a omezení výšky" : " podjezdů a omezení výšky";
+    txt.appendChild(el("b", null, cnt ? cnt + word + " na trase" : "Na trase nejsou žádné známé podjezdy"));
     var parts = [];
     if (known.length) parts.push("výška známá u " + known.length + (minH != null ? " (nejnižší " + n(minH) + " m)" : ""));
     var nolim = items.filter(function (x) { return x.h == null && x.none; });
@@ -1924,7 +1923,10 @@ function startApp() {
     box.appendChild(lg);
     if (closed || delay >= 300) {
       var av = el("button", "btn small pri", "Hledat objížďku");
-      av.addEventListener("click", function () { offerDetour(list); });
+      av.addEventListener("click", function () {
+        var big = list.filter(function (t) { return t.closed || t.sev === "heavy" || t.cat === 1 || t.delay >= 180; });
+        offerDetour(big.length ? big : list);
+      });
       box.appendChild(av);
     }
   }
@@ -1940,7 +1942,6 @@ function startApp() {
     });
     return out;
   }
-  // +4,2 km / −3 km
   // zbývající čas jízdy z daného místa trasy (podle časů jednotlivých úseků)
   function timeLeft(plan, along) {
     var ms = plan.mans, k = ms.length - 1;
@@ -1950,6 +1951,7 @@ function startApp() {
     var curLen = (m.at - cur.at) || 1;
     return rest + (cur.time || 0) * Math.min(1, Math.max(0, m.at - along) / curLen);
   }
+  // +4,2 km / −3 km
   function fmtDiffKm(m) {
     var km = Math.abs(m) / 1000;
     if (km < 0.3) return "stejně km";
@@ -2171,7 +2173,6 @@ function startApp() {
     try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (w) { wakeLock = w; }).catch(function () {}); } catch (e) {}
   }
 
-
   function startNav(sim) {
     if (!state.plan) return;
     if (!sim && !navigator.geolocation) { toast("Tohle zařízení nezná polohu."); return; }
@@ -2213,7 +2214,7 @@ function startApp() {
   function stopNav() {
     if (nav.timer) clearInterval(nav.timer);
     if (nav.watch != null) navigator.geolocation.clearWatch(nav.watch);
-    nav.active = false; if (synth) synth.cancel();
+    nav.active = false; detour = null; if (synth) synth.cancel();
     try { if (wakeLock) wakeLock.release(); } catch (e) {}
     wakeLock = null;
     document.body.classList.remove("nav"); map.resize();
@@ -2344,9 +2345,7 @@ function startApp() {
     if (nx2 && nx2.at - m.at < 400 && dist < 1500) { th.hidden = false; th.innerHTML = "Potom " + icon(nx2.type); th.appendChild(document.createTextNode(" " + nx2.instruction)); }
     else th.hidden = true;
     // zbývá
-    var cur = ms[Math.max(0, k - 1)], rest = 0;
-    for (var j = k; j < ms.length; j++) rest += ms[j].time || 0;
-    var curLen = (m.at - cur.at) || 1; rest += (cur.time || 0) * Math.min(1, dist / curLen);
+    var rest = timeLeft(plan, along);
     var left = plan.cum[plan.cum.length - 1] - along;
     $("ns-km").textContent = fmtKm(left / 1000);
     $("ns-time").textContent = fmtShort(rest);

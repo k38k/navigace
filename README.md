@@ -100,3 +100,4 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 3. 12. 2026 | Barvy kolon podle síly (lehká / kolona / stojí / uzavřeno), uzavřené pruhy „X ze Y“, důvod omezení |
 | 3. 12. 2026 | Oprava rozpoznání zavřených pruhů ze skutečných dat TomTomu (česká písmena), omezení pojmenovaná podle skutečného důvodu (olej, překážka, sníh); ověřeno na kolonách u Brna |
 | 3. 12. 2026 | Odstraněny náklaďáky a kamiony: zůstává osobní auto, dodávka a vlastní vozidla do 5 t (výška, šířka, hmotnost); výchozí vozidlo dodávka |
+| 3. 12. 2026 | Kontrola celého kódu: oprava „Zkusit znovu“ u podjezdů, hmotnost jen podle značek pro všechna vozidla, hlášení podjezdu se neopakuje po přepočtu, objížďka z panelu jen kolem vážných omezení, rychlejší výpočet trasy, pročištění zdvojeného kódu |
