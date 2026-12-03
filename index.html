@@ -697,7 +697,7 @@ function startApp() {
     map.addLayer({ id: "tr-closed", type: "line", source: "tr", filter: ["all", isLine, ["==", ["get", "cls"], "closed"]], layout: { "line-join": "round", "line-cap": "butt" }, paint: { "line-color": "#ffffff", "line-width": w(1.5, 4), "line-dasharray": [2, 2] } }, before);
     map.addLayer({ id: "tr-pt", type: "circle", source: "tr", filter: isPt, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 9, 14, 15], "circle-color": trColor, "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 } });
     map.addLayer({ id: "tr-text", type: "symbol", source: "tr", filter: isPt,
-      layout: { "text-field": ["get", "t"], "text-font": ["Noto Sans Bold"], "text-size": 13, "text-offset": [0, 1.6], "text-anchor": "top", "text-allow-overlap": true },
+      layout: { "text-field": ["get", "t"], "text-font": ["Noto Sans Bold"], "text-size": 13, "text-offset": [0, 1.6], "text-anchor": "top", "text-allow-overlap": false, "text-padding": 4 }, // překrývající se popisky se ukážou až po přiblížení
       paint: { "text-color": "#ffffff", "text-halo-color": trColor, "text-halo-width": 4 } });
     map.addLayer({ id: "tr-mark", type: "symbol", source: "tr", filter: isPt,
       layout: { "text-field": "!", "text-font": ["Noto Sans Bold"], "text-size": 15, "text-allow-overlap": true }, paint: { "text-color": "#ffffff" } });
