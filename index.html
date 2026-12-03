@@ -8,6 +8,10 @@
 <meta name="theme-color" content="#0f5a43">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+<link rel="preconnect" href="https://valhalla1.openstreetmap.de" crossorigin>
+<link rel="preconnect" href="https://photon.komoot.io" crossorigin>
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
@@ -2805,14 +2809,32 @@ function startApp() {
           if (nav.lastFix) { var dt = (p.timestamp - nav.lastFix.t) / 1000; v = dt > 0 ? hav(nav.lastFix.p, [c.latitude, c.longitude]) / dt : 0; } else v = 0;
         }
         nav.lastFix = { p: [c.latitude, c.longitude], t: p.timestamp };
-        onFix([c.latitude, c.longitude], v, c.accuracy || 20, c.heading);
+        var age = Math.min(2, Math.max(0, (Date.now() - p.timestamp) / 1000)); // poloha může být pár desetin vteřiny stará
+        if (!(v >= 0) || v > 70) v = nav.speed || 0; // skok GPS (přes 250 km/h) není rychlost auta
+        onFix([c.latitude, c.longitude], v, c.accuracy || 20, c.heading, age);
       }, function (err) {
         toast(err.code === 1 ? "Přístup k poloze je zakázaný. Povol ho v nastavení prohlížeče a spusť navigaci znovu." : "Čekám na signál GPS…", 6000);
       }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+      nav.predT = setInterval(predTick, 250);
     }
+  }
+  // mezi dvěma polohami z GPS (obvykle 1× za vteřinu) dopočítat, kde auto je, podle rychlosti
+  function predTick() {
+    var b = nav.predBase;
+    if (!nav.active || !b || nav.rerouting || !state.plan) return;
+    var dt = (Date.now() - b.t) / 1000;
+    if (dt > 2.5 || b.v < 3) return; // bez čerstvé polohy nebo skoro stojím → nehádat
+    guideAt(Math.min(b.along + b.v * dt, state.plan.cum[state.plan.cum.length - 1]));
+  }
+  // odpočet nesmí skákat zpátky kvůli drobnému šumu GPS
+  function guideAt(a) {
+    if (nav.shownAlong != null && a < nav.shownAlong && nav.shownAlong - a < 40) a = nav.shownAlong;
+    nav.shownAlong = a;
+    guidance(a);
   }
   function stopNav() {
     if (nav.timer) clearInterval(nav.timer);
+    if (nav.predT) clearInterval(nav.predT);
     if (nav.watch != null) navigator.geolocation.clearWatch(nav.watch);
     nav.active = false; detour = null; clearPreview(); clearTimeout(nav.backT); if (synth) synth.cancel();
     try { if (wakeLock) wakeLock.release(); } catch (e) {}
@@ -2862,28 +2884,43 @@ function startApp() {
     onFix(pointAt(nav.simAlong), v, 5);
     if (nav.arrived && nav.timer) { clearInterval(nav.timer); nav.timer = null; }
   }
-  function snap(p) {
-    var pts = state.plan.pts, best = { d: Infinity, i: 0, t: 0, q: p };
-    function scan(a, b) {
-      for (var i = a; i <= b; i++) { var r = project(p, pts[i], pts[i + 1]); if (r.d < best.d) { best = r; best.i = i; } }
+  function snap(p, hd) {
+    var pts = state.plan.pts, best = { d: Infinity, i: 0, t: 0, q: p }, bestS = Infinity;
+    function scan(a, b, back) {
+      for (var i = a; i <= b; i++) {
+        var r = project(p, pts[i], pts[i + 1]);
+        if (r.d > bestS + 60) continue;
+        // úsek jedoucí opačným směrem (zpáteční cesta po stejné silnici, protisměr) a skok dozadu mají přirážku
+        var sc = r.d;
+        if (hd != null) { var df = Math.abs(((bearing(pts[i], pts[i + 1]) - hd) % 360 + 540) % 360 - 180); if (df > 100) sc += 45; }
+        if (back && i < nav.lastIdx - 3) sc += 30;
+        if (sc < bestS) { bestS = sc; best = r; best.i = i; }
+      }
     }
     scan(Math.max(0, nav.lastIdx - 3), Math.min(pts.length - 2, nav.lastIdx + 400));
-    if (best.d > 80) scan(0, pts.length - 2);
+    if (best.d > 80) scan(0, pts.length - 2, true);
     var cum = state.plan.cum;
     best.along = cum[best.i] + best.t * (cum[best.i + 1] - cum[best.i]);
     return best;
   }
-  function onFix(p, v, acc, gpsHeading) {
+  function onFix(p, v, acc, gpsHeading, age) {
     if (!nav.active || !state.plan) return;
     var plan = state.plan;
+    if (!(v >= 0) || v > 70) v = nav.speed || 0;
     nav.speed = nav.speed ? nav.speed * 0.5 + v * 0.5 : v;
     $("spd").textContent = Math.round(nav.speed * 3.6);
-    var s = snap(p);
+    // poloha jen z mobilní sítě / Wi-Fi (nepřesnost přes 150 m) by navigací házela → počkat na GPS
+    if (!nav.sim && acc > 150 && nav.lastS) return;
+    age = age || 0;
+    // směr jízdy pro přichycení k trase: z pohybu, jinak z GPS
+    var mvHd = nav.prevPos && hav(nav.prevPos, p) > 4 ? bearing(nav.prevPos, p) : (gpsHeading != null && !isNaN(gpsHeading) && v > 3 ? gpsHeading : null);
+    var s = snap(p, v > 3 ? mvHd : null);
     var offLimit = Math.max(35, Math.min(acc, 60) * 1.2);
     var onRoute = s.d <= offLimit;
     nav.off = onRoute ? 0 : nav.off + 1;
     if (nav.off >= 3 && !nav.rerouting && Date.now() - nav.lastReroute > 8000) reroute(p);
-    if (onRoute) { nav.lastIdx = s.i; nav.along = s.along; }
+    if (onRoute) { nav.lastIdx = s.i; nav.along = s.along; nav.predBase = { along: s.along, t: Date.now() - age * 1000, v: nav.speed }; }
+    else nav.predBase = null;
     var pos = onRoute ? s.q : p;
     nav.curPos = p;
     if (onRoute) nav.lastS = { i: s.i, q: pos };
@@ -2918,7 +2955,7 @@ function startApp() {
       map.easeTo({ center: ll(pos), bearing: hd, pitch: 55, zoom: z, padding: { top: window.innerHeight * 0.42, bottom: 90, left: 0, right: 0 }, duration: nav.sim ? 200 : 900, easing: function (t) { return t; } });
     }
     if (onRoute && (nav.lastDraw == null || Math.abs(nav.lastDraw - s.i) >= 2)) { nav.lastDraw = s.i; drawProgress(s.i, pos); }
-    guidance(onRoute ? nav.along : null);
+    if (onRoute) guideAt(nav.along + nav.speed * age); else { nav.shownAlong = null; guidance(null); }
     wwTrail(p, acc, v);
   }
   function drawProgress(i, pos) {
@@ -3234,7 +3271,7 @@ function startApp() {
     np.hz = (oldHz || []).map(function (it) { var s = nearestOn(np, it.pos); return s.d < 20 ? Object.assign({}, it, { along: s.along }) : null; })
       .filter(Boolean).sort(function (a, b) { return a.along - b.along; });
     np.hzState = oldHz ? "done" : "error"; drawHazards(); checkHazards(true);
-    nav.lastIdx = 0; nav.off = 0; nav.spoken = { "0n": true, "0f": true }; nav.k = -1; nav.along = 0; nav.lastDraw = null;
+    nav.lastIdx = 0; nav.off = 0; nav.spoken = { "0n": true, "0f": true }; nav.k = -1; nav.along = 0; nav.lastDraw = null; nav.shownAlong = null; nav.predBase = null;
     drawProgress(0, p);
   }
 
@@ -3244,6 +3281,11 @@ function startApp() {
     if (pn.classList.contains("short")) { pn.classList.remove("short"); return; } // nejdřív panel zvětšit
     pn.classList.toggle("min");
   });
+
+  // ---------- paměť mapy (sw.js) ----------
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  }
 
   // ---------- start ----------
   if (location.protocol === "file:") window.__t = { state: state, map: map, startNav: startNav, stopNav: stopNav, nav: function () { return nav; }, wrongWayCheck: wrongWayCheck, wwResult: wwResult, blockAhead: blockAhead, avoid: function () { return lowAvoid; } }; // jen pro testy z disku

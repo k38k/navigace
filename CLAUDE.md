@@ -4,7 +4,7 @@ Uživatel: Olda. Piš česky, tykej, oslovuj „Oldo“. Není programátor: vys
 Přehled pro uživatele je v `README.md`. Po každé úpravě do něj doplň funkci a řádek do „Historie úprav“.
 
 ## Nasazení
-- Celá aplikace je jeden soubor `index.html` (HTML + CSS + JS, bez build kroku).
+- Celá aplikace je jeden soubor `index.html` (HTML + CSS + JS, bez build kroku) + `sw.js` (paměť mapy: kousky mapy, písma a MapLibre z paměti, styl a stránka nejdřív z internetu; trasy, adresy, doprava a Overpass se neukládají). Registrace jen na https / localhost.
 - GitHub Pages z větve `main` → https://k38k.github.io/navigace/. Uživatel chce změny rovnou živě: commit a push na `main` (zveřejnění trvá ~20 s).
 - Commity česky.
 
@@ -44,6 +44,7 @@ TomTom Routing (traffic, cs-CZ, lanes) funguje s klíčem uživatele, ale neumí
 - Nízký most / úzké místo / slabý most na trase: `avoidLow(plan)` (po `checkHazards`) přidá do `lowAvoid` bod 15 m před místem se směrem jízdy (`ptAt`) a trasa se přepočítá (`findRoute()` / za jízdy `reroute`); `routeLeg` posílá `exclude_locations` přes `avoidFor(costing())` (jen pro vozidla, která se nevejdou; heading ± 45°, aby se nevynechala silnice nahoře na mostě). Za jízdy `#hzstop` (STŮJ přes celou obrazovku) `max(120 m, v·8 s)` před místem, jednou na místo (`nav.hsDone`). Pojistka `lowRuns`: nejvýš 3 automatické přepočty na jeden cíl, pak už jen varování. Vzdálenosti u mostů a uzavírek `fmtNear` (po 10 m).
 - Uzavírka: `closer(t)` v `trafficAsk` – znovu dotaz po přiblížení na 10/3/1 km (`nav.trAskList[].d`); `#b-tr` červená cedulka do 5 km. Podjezdy za jízdy: při `hzState` error znovu každých 90 s.
 - Test přesnosti a bezpečnosti: scratchpad `t210.js` (podvržený Overpass s mostem 2,6 m, TomTom uzavírka).
+- Přesnost polohy: `onFix(p, v, acc, gpsHeading, age)` – stáří polohy `age` se přičte (`guideAt(along + speed·age)`), `predTick` (každých 250 ms, jen skutečná GPS) dopočítá polohu podle rychlosti z `nav.predBase` (max 2,5 s), `guideAt` nedovolí odpočtu skákat zpět o < 40 m. Rychlost > 70 m/s = skok GPS (ignorovat), polohy s nepřesností > 150 m se ignorují. `snap(p, hd)` dává přirážku úsekům proti směru jízdy (+45) a skokům dozadu (+30) → zpáteční cesta po stejné silnici se nepřichytí špatně. Test `t220.js` (GPS 1×/s, 90 km/h: odchylka ≤ 10 m), `t221.js` (paměť mapy, offline, přes `python3 -m http.server 8765`).
 - Ťuknutí do mapy: `tapInfo` (vrstvy `tr-*`, `hz-*`, vlastnost `i` = index v `plan.tr`/`plan.hz`) → `#info` (`showTrInfo`/`showHzInfo`), funguje i za jízdy, za jízdy se zavře po 20 s.
 - Dotaz na objížďku: `detour.ttl()` přepisuje vzdálenost v `#tr-ask-t` při každé poloze; nezodpovězená nabídka se po 4 km přepočítá (`offerDetour(items, true)`, `detour.token`); `trafficAsk` pozná už hlášené omezení i podle místa (`nav.trAskList`, ±2 km), protože TomTom mění `id`. Porovnání `detourCmp` (#tr-ask-c), popisky na mapě ve zdroji `prev` (body s `t`, `c`, `o`, vrstva `prev-label`).
 - Za jízdy tlačítko `#overview` ukáže celou zbývající trasu (`follow=false`, `setPadding` na 0), `#recenter` vrací do jízdy.
