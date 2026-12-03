@@ -153,6 +153,7 @@ ol.hz .tag { font: 800 12px var(--font-display); text-align: center; border-radi
 ol.hz .d { color: var(--muted); font-variant-numeric: tabular-nums; }
 #b-haz { position: fixed; z-index: 21; left: 50%; transform: translateX(-50%); top: calc(150px + env(safe-area-inset-top, 0px)); background: #f59e0b; color: #1b1200; font-weight: 700; padding: 8px 14px; border-radius: 999px; box-shadow: var(--shadow); font-size: 18px; white-space: nowrap; }
 #b-haz.low { background: #d32f2f; color: #fff; }
+#b-tr { position: fixed; z-index: 21; left: 50%; transform: translateX(-50%); background: #7f1d1d; color: #fff; font-weight: 800; padding: 9px 16px; border-radius: 999px; box-shadow: var(--shadow); font-size: 18px; white-space: nowrap; border: 2px solid #fff; }
 .seg.three { grid-template-columns: 1fr 1fr 1fr; }
 .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--panel-2); border-radius: 12px; padding: 4px; gap: 4px; }
 .seg label { position: relative; text-align: center; padding: 13px 6px; border-radius: 9px; cursor: pointer; font-size: 15px; font-weight: 600; color: var(--muted); }
@@ -307,18 +308,19 @@ details.bt-help { background: var(--panel); }
 /* ztmavení obrazovky (jas) – nad vším, ale propouští dotyky */
 #dim { position: fixed; inset: 0; z-index: 200; background: #000; opacity: 0; pointer-events: none; }
 /* výstraha jízdy v protisměru – přes celou obrazovku, bliká */
-#wrongway {
+#wrongway, #hzstop {
   position: fixed; inset: 0; z-index: 150; background: rgba(150, 0, 18, .92); color: #fff;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center;
   padding: max(24px, env(safe-area-inset-top, 0px)) 20px max(24px, env(safe-area-inset-bottom, 0px));
   animation: wwblink 1s steps(2, start) infinite;
 }
 #wrongway .stop { width: min(62vw, 46vh); height: auto; filter: drop-shadow(0 6px 18px rgba(0,0,0,.45)); }
-#wrongway b { font: 900 clamp(28px, 8vw, 54px)/1.05 var(--font-display); letter-spacing: .01em; text-transform: uppercase; }
-#wrongway p { margin: 0; font-size: clamp(17px, 4.5vw, 24px); font-weight: 600; max-width: 30ch; }
-#wrongway .btn { background: #fff; color: #9b0014; font-size: 20px; min-height: 60px; padding: 0 32px; margin-top: 6px; }
+#hzstop .zn svg { width: min(52vw, 36vh); height: auto; filter: drop-shadow(0 6px 18px rgba(0,0,0,.45)); }
+#wrongway b, #hzstop b { font: 900 clamp(28px, 8vw, 54px)/1.05 var(--font-display); letter-spacing: .01em; text-transform: uppercase; }
+#wrongway p, #hzstop p { margin: 0; font-size: clamp(17px, 4.5vw, 24px); font-weight: 600; max-width: 30ch; }
+#wrongway .btn, #hzstop .btn { background: #fff; color: #9b0014; font-size: 20px; min-height: 60px; padding: 0 32px; margin-top: 6px; }
 @keyframes wwblink { 50% { background: rgba(200, 16, 46, .95); } }
-@media (prefers-reduced-motion: reduce) { #wrongway { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #wrongway, #hzstop { animation: none; } }
 #map-fix {
   position: fixed; z-index: 45; left: 50%; top: 40%; transform: translate(-50%, -50%);
   border: 0; border-radius: 18px; padding: 18px 24px; min-height: 60px; background: var(--accent); color: var(--accent-fg);
@@ -618,12 +620,19 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
   <div id="b-then" hidden></div>
 </div>
 <div id="b-haz" hidden></div>
+<div id="b-tr" hidden></div>
 <div id="hz-big" hidden aria-live="polite"><div class="warn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2 1 22h22z" fill="#fff"/><path d="M12 9v6M12 18v.5" stroke="#c8102e" stroke-width="2.6" stroke-linecap="round"/></svg></div><div id="hz-zn"></div><div id="hz-tx"></div></div>
 <div id="navside" hidden>
   <div id="speed"><div><b id="spd">0</b><small>km/h</small></div></div>
   <div class="ns km"><small>Do cíle</small><b id="ns-km">–</b></div>
   <div class="ns tm"><small>Zbývá</small><b id="ns-time">–</b></div>
   <div class="ns"><small>Příjezd</small><b id="ns-eta">–</b></div>
+</div>
+<div id="hzstop" hidden role="alertdialog" aria-labelledby="hs-t" aria-live="assertive">
+  <div class="zn" id="hs-zn"></div>
+  <b id="hs-t">STŮJ! NEPODJEDEŠ!</b>
+  <p id="hs-p"></p>
+  <button class="btn" id="hs-ok">Rozumím</button>
 </div>
 <div id="wrongway" hidden role="alertdialog" aria-labelledby="ww-t" aria-live="assertive">
   <svg class="stop" viewBox="0 0 100 100" aria-hidden="true">
@@ -768,6 +777,8 @@ function startApp() {
     if (m < 1000) { var r = m < 100 ? Math.max(10, Math.round(m / 10) * 10) : Math.round(m / 50) * 50; return r + " m"; }
     return (m / 1000).toFixed(m < 10000 ? 1 : 0).replace(".", ",") + " km";
   }
+  // u mostů a uzavírek na 10 m přesně
+  function fmtNear(m) { return m < 1000 ? Math.max(10, Math.round(m / 10) * 10) + " m" : fmtDist(m); }
   function fmtShort(s) { var m = Math.round(s / 60), h = Math.floor(m / 60); return h ? h + ":" + ("0" + (m % 60)).slice(-2) + " h" : m + " min"; }
   function clock(sec) { return new Date(Date.now() + sec * 1000).toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" }); }
   // "300 metrů", "1 kilometr", "2 kilometry", "1,5 kilometru", "5 kilometrů"
@@ -1165,6 +1176,7 @@ function startApp() {
   // smazat všechny body a trasu; start se znovu vyplní podle polohy
   $("new-route").addEventListener("click", function () {
     if (nav.active) return;
+    lowAvoid = [];
     state.stops = [null, null]; state.legs = []; state.plan = null; state.showAlts = true; state.exclude = [];
     clearTimeout(routeT); clearRoute(); renderStops();
     useMyLocation(true);
@@ -1303,6 +1315,9 @@ function startApp() {
     { id: "van", name: "Dodávka do 3,5 t", h: 2.8, w: 2.1, t: 3.5 }
   ];
   var vehicles = load("navigace-vozidla") || { mine: [], current: "van" };
+  if (!vehicles || typeof vehicles !== "object") vehicles = { mine: [], current: "van" };
+  if (!Array.isArray(vehicles.mine)) vehicles.mine = []; // poškozené uložení nesmí shodit celou navigaci
+  vehicles.mine = vehicles.mine.filter(function (v) { return v && typeof v === "object" && v.id; });
   // dřív uložená těžká vozidla: hmotnost nejvýš 5 t
   if (vehicles.mine.some(function (v) { return v.t > 5 || v.l != null; }) || !/^(car|van|v\d+)$/.test(vehicles.current)) {
     vehicles.mine.forEach(function (v) { if (v.t > 5) v.t = 5; delete v.l; });
@@ -1554,6 +1569,7 @@ function startApp() {
       alternates: 3, units: "kilometers", language: "cs-CZ"
     };
     if (excl && excl.length) body.exclude_polygons = excl;
+    var av = avoidFor(c); if (av.length) body.exclude_locations = av;
     // bod uprostřed města (pěší zóna): zkusit ho přichytit na silnici aspoň III. třídy
     function snapped() {
       var b2 = Object.assign({}, body);
@@ -1673,6 +1689,50 @@ function startApp() {
     });
   }
   var busy = 0;
+  // místa, kudy vybrané vozidlo neprojede (nízký most, úzké místo, slabý most); přichycená na naši silnici
+  // bodem kousek před místem se směrem jízdy, ať se nezablokuje silnice, která vede nahoře po mostě
+  var lowAvoid = [], lowRuns = { key: null, n: 0 };
+  function avoidFor(c) {
+    if (!c || c.car) return [];
+    var d = c.dims;
+    return lowAvoid.filter(function (a) {
+      return (a.h != null && d.h && a.h < d.h + 0.05) || (a.wd != null && d.w && a.wd < d.w + 0.05) || (a.w != null && d.t && a.w < d.t);
+    }).map(function (a) { return { lat: a.lat, lon: a.lon, heading: a.hd, heading_tolerance: 45 }; });
+  }
+  // bod trasy v dané vzdálenosti od startu + směr jízdy v něm
+  function ptAt(plan, along) {
+    var cum = plan.cum, i = 0;
+    while (i < cum.length - 2 && cum[i + 1] < along) i++;
+    var a = plan.pts[i], b = plan.pts[i + 1], t = Math.min(1, Math.max(0, (along - cum[i]) / ((cum[i + 1] - cum[i]) || 1)));
+    return { p: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], hd: Math.round(bearing(a, b)) };
+  }
+  // po kontrole podjezdů: kde se vozidlo nevejde, tam trasu hned vést jinudy
+  function avoidLow(plan) {
+    if (!plan.hz || costing().car) return;
+    var add = [];
+    plan.hz.forEach(function (it) {
+      if (hzClass(it, vehHeight()) !== "low") return;
+      if (lowAvoid.some(function (a) { return hav([a.lat, a.lon], it.pos) < 40; })) return;
+      var q = ptAt(plan, Math.max(0, it.along - 15));
+      add.push({ lat: +q.p[0].toFixed(6), lon: +q.p[1].toFixed(6), hd: q.hd, h: it.kind === "weight" ? null : it.h, wd: it.kind === "weight" ? null : it.wd, w: it.kind === "weight" ? it.w : null, it: it });
+    });
+    if (!add.length) return;
+    // pojistka: nejvýš 3 automatické přepočty na jeden cíl, pak už jen varovat
+    var key = state.stops.filter(Boolean).map(function (s) { return s.lat.toFixed(4) + "," + s.lon.toFixed(4); }).slice(-1)[0];
+    if (lowRuns.key !== key) lowRuns = { key: key, n: 0 };
+    if (lowRuns.n >= 3) return;
+    lowRuns.n++;
+    lowAvoid = lowAvoid.concat(add);
+    var it = add[0].it, what = it.kind === "weight" ? "most s omezením " + n(it.w) + " t" : hClass(it, vehHeight()) === "low" ? "most s výškou " + n(it.h) + " m" : "úzké místo " + n(it.wd) + " m";
+    if (nav.active) {
+      if (nav.rerouting) return;
+      toast("Na trase je " + what + " – vozidlo neprojede. Vedu tě jinudy.", 8000);
+      reroute(nav.curPos || plan.pts[0], "Pozor, na trase je " + (it.kind === "weight" ? "most s omezením hmotnosti" : "místo, kudy vozidlo neprojede") + ". Přepočítávám trasu jinudy.");
+    } else {
+      toast("Na trase byl " + what + " – vozidlo neprojede. Trasa teď vede jinudy.", 8000);
+      findRoute();
+    }
+  }
   function findRoute(opts) {
     opts = opts || {};
     var legStops = opts.from ? [-1].concat(opts.restIdx) : [];
@@ -1807,6 +1867,7 @@ function startApp() {
     var plan = state.plan, c = costing();
     if (!plan || c.car) { renderHazards(); return; }
     var my = ++hzSeq;
+    plan.hzAt = Date.now();
     if (!keep) { plan.hz = null; plan.hzState = "loading"; renderHazards(); drawHazards(); }
     var simp = simplify(plan.pts, 8), chunks = [];
     for (var i = 0; i < simp.length - 1; i += 220) chunks.push(simp.slice(i, Math.min(simp.length, i + 221)));
@@ -1824,10 +1885,10 @@ function startApp() {
     run.then(function () {
       if (my !== hzSeq || state.plan !== plan) return;
       plan.hz = analyse(plan, elements); plan.hzState = "done";
-      renderHazards(); drawHazards();
+      renderHazards(); drawHazards(); avoidLow(plan);
     }).catch(function () {
       if (my !== hzSeq || state.plan !== plan) return;
-      if (keep) return;
+      if (keep) { if (plan.hzState !== "done") plan.hzState = "error"; return; }
       plan.hzState = "error"; renderHazards();
     });
   }
@@ -1880,7 +1941,7 @@ function startApp() {
       var vd = hzVerdict(bi);
       if (big.dataset.k !== String(bi.along)) { big.dataset.k = String(bi.along); $("hz-zn").innerHTML = hzSigns(bi); $("hz-zn").className = bi.h != null && bi.wd != null ? "two" : ""; }
       $("hz-tx").textContent = "";
-      var where = hzTitle(bi) + (bd > 15 ? " za " + fmtDist(bd) : " – teď");
+      var where = hzTitle(bi) + (bd > 15 ? " za " + fmtNear(bd) : " – teď");
       if (vd.cls === "low") {
         $("hz-tx").appendChild(el("b", null, vd.head));
         $("hz-tx").appendChild(el("span", null, where));
@@ -1891,6 +1952,17 @@ function startApp() {
         $("hz-tx").appendChild(el("span", null, vd.t));
       }
       big.className = vd.cls; big.hidden = false;
+      // jede dál k místu, kudy neprojede → přes celou obrazovku STŮJ (jednou pro každé místo)
+      var stopD = Math.max(120, (v || 0) * 8);
+      if (vd.cls === "low" && bd <= stopD && bd > 0 && nav.hsDone !== big.dataset.k) {
+        nav.hsDone = big.dataset.k;
+        $("hs-zn").innerHTML = hzSigns(bi);
+        $("hs-t").textContent = "STŮJ! " + vd.head;
+        $("hs-p").textContent = hzTitle(bi) + " za " + fmtNear(bd) + ". " + vd.t + ". Zastav a otoč se.";
+        $("hzstop").hidden = false;
+        say("Stůj! " + (bi.kind === "weight" ? "Most neunese vozidlo." : "Vozidlo se nevejde.") + " Zastav a otoč se!", true);
+        try { if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]); } catch (e) {}
+      }
       big.style.top = ($("banner").getBoundingClientRect().bottom + 10) + "px";
     } else big.hidden = true;
     var vh = vehHeight(), idx = -1, it, cls, dist;
@@ -1903,8 +1975,8 @@ function startApp() {
     if (idx < 0) { chip.hidden = true; return; }
     var weight = it.kind === "weight", wide = !weight && wClass(it.wd) === cls && hClass(it, vh) !== cls;
     chip.hidden = !big.hidden; chip.className = cls === "low" ? "low" : "";
-    chip.textContent = (weight ? "Omezení " + n(it.w) + " t" : wide ? "Šířka " + n(it.wd) + " m" : "Podjezd " + (it.h != null ? n(it.h) + " m" : "bez údaje")) + " · za " + fmtDist(dist);
-    chip.style.top = ($("banner").getBoundingClientRect().bottom + 8) + "px";
+    chip.textContent = (weight ? "Omezení " + n(it.w) + " t" : wide ? "Šířka " + n(it.wd) + " m" : "Podjezd " + (it.h != null ? n(it.h) + " m" : "bez údaje")) + " · za " + fmtNear(dist);
+    chip.style.top = ((!$("b-tr").hidden ? $("b-tr") : $("banner")).getBoundingClientRect().bottom + 8) + "px";
     var warnD = v > 22 ? 1500 : 800;
     function txt() {
       if (weight) return "Pozor! Za " + sayDist(dist) + " omezení hmotnosti na " + sayTons(it.w) + ". Vozidlo je těžší!";
@@ -2546,13 +2618,20 @@ function startApp() {
       nav.trAskList.forEach(function (a) { if (Math.abs(a.along - t.along) < 2000 && a.t > w) w = a.t; });
       return w;
     }
+    // u uzavírky se znovu zeptat i při přiblížení na 10 km, 3 km a 1 km (bez čekání na 5 minut)
+    function closer(t) {
+      if (!t.closed) return false;
+      var d = t.along - nav.along, last = null;
+      nav.trAskList.forEach(function (a) { if (Math.abs(a.along - t.along) < 2000) last = a.d; });
+      return last != null && [10000, 3000, 1000].some(function (x) { return last > x + 300 && d <= x; });
+    }
     var it = plan.tr.filter(function (t) {
       var w = askedAt(t);
-      return t.end > nav.along + 50 && t.along - nav.along < 30000 && (!w || now - w >= 300000) && (t.closed || t.cat === 1 || t.sev === "heavy" || t.delay >= 180 || (t.cat === 7 && t.delay >= 120));
+      return t.end > nav.along + 50 && t.along - nav.along < 30000 && (!w || now - w >= 300000 || closer(t)) && (t.closed || t.cat === 1 || t.sev === "heavy" || t.delay >= 180 || (t.cat === 7 && t.delay >= 120));
     })[0];
     if (!it) return;
     var again = !!askedAt(it);
-    nav.trAsked[it.id] = now; nav.trAskList.push({ along: it.along, t: now }); nav.trPending = it;
+    nav.trAsked[it.id] = now; nav.trAskList.push({ along: it.along, t: now, d: it.along - nav.along }); nav.trPending = it;
     var dist = Math.max(0, it.along - nav.along);
     say((again ? "Pozor, stále platí: " : "Pozor, ") + (dist > 50 ? "za " + sayDist(dist) + " " : "na trase ") + (it.sev === "heavy" ? "stojící kolona" : it.sev === "light" ? "pomalý provoz" : TR_SAY[it.cat] || "dopravní omezení") + (it.blocked ? ", " + laneText(it) : "") + (it.delay >= 60 ? ", zdržení asi " + Math.round(it.delay / 60) + " minut" : "") + ". Hledám objížďku.", true);
     offerDetour([it]);
@@ -2739,7 +2818,7 @@ function startApp() {
     try { if (wakeLock) wakeLock.release(); } catch (e) {}
     wakeLock = null;
     document.body.classList.remove("nav"); map.resize();
-    ["banner", "navbar", "navside", "recenter", "b-haz", "hz-big", "info", "b-lanes", "tr-ask", "wrongway", "blk", "blk-undo"].forEach(function (id) { $(id).hidden = true; });
+    ["banner", "navbar", "navside", "recenter", "b-haz", "b-tr", "hz-big", "hzstop", "info", "b-lanes", "tr-ask", "wrongway", "blk", "blk-undo"].forEach(function (id) { $(id).hidden = true; });
     if (puck) puck.remove();
     syncMarkers();
     map.easeTo({ pitch: 0, bearing: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 400 });
@@ -2808,6 +2887,8 @@ function startApp() {
     var pos = onRoute ? s.q : p;
     nav.curPos = p;
     if (onRoute) nav.lastS = { i: s.i, q: pos };
+    // podjezdy se nepodařilo zjistit (přetížené servery) → za jízdy zkoušet znovu každou 1,5 minuty
+    if (!costing().car && (plan.hzState === "error" || (plan.hzState === "loading" && Date.now() - (plan.hzAt || 0) > 120000)) && Date.now() - (plan.hzAt || 0) > 90000) checkHazards(true);
     // doprava: kontrola kusu trasy před námi každé 3 minuty
     if (ttCfg.key && !nav.rerouting && (!plan.trAt || Date.now() - plan.trAt > 180000)) checkTraffic(nav.along, 150000);
     if (nav.trPending && nav.along > nav.trPending.end) {
@@ -2816,6 +2897,13 @@ function startApp() {
       if (detour) { detour = null; clearPreview(); nav.follow = true; $("recenter").hidden = true; }
     }
     else if (plan.tr && plan.tr.length && !nav.rerouting) trafficAsk();
+    // uzavírka na trase do 5 km: stálá červená cedulka, dokud ji neobjedu
+    var cl = (plan.tr || []).filter(function (t) { return t.closed && t.end > nav.along && t.along - nav.along < 5000; })[0], bt = $("b-tr");
+    if (cl && $("hz-big").hidden && $("tr-ask").hidden) {
+      bt.textContent = "⛔ Uzavírka " + (cl.along - nav.along > 30 ? "za " + fmtNear(cl.along - nav.along) : "tady") + " – tudy neprojedeš";
+      bt.style.top = ($("banner").getBoundingClientRect().bottom + 8) + "px"; bt.hidden = false;
+      $("b-haz").style.top = (bt.getBoundingClientRect().bottom + 8) + "px";
+    } else bt.hidden = true;
     if (detour && detour.ttl && !$("tr-ask").hidden) {
       $("tr-ask-t").textContent = detour.ttl();
       // nezodpovězená nabídka: po každých 4 km spočítat znovu od místa, kde právě jsem
@@ -3044,6 +3132,7 @@ function startApp() {
     try { if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]); } catch (e) {}
   }
   function hideWrongWay() { $("wrongway").hidden = true; nav.wwOk = 0; nav.wwHits = 0; }
+  $("hs-ok").addEventListener("click", function () { $("hzstop").hidden = true; });
   $("ww-ok").addEventListener("click", function () { $("wrongway").hidden = true; nav.wwMuteUntil = Date.now() + 30000; });
 
   // ---------- ruční hlášení: silnice je zavřená (nehoda přede mnou) ----------
@@ -3144,7 +3233,7 @@ function startApp() {
     if (oldTr) { np.tr = []; np.trState = "done"; np.trAt = 0; }
     np.hz = (oldHz || []).map(function (it) { var s = nearestOn(np, it.pos); return s.d < 20 ? Object.assign({}, it, { along: s.along }) : null; })
       .filter(Boolean).sort(function (a, b) { return a.along - b.along; });
-    np.hzState = "done"; drawHazards(); checkHazards(true);
+    np.hzState = oldHz ? "done" : "error"; drawHazards(); checkHazards(true);
     nav.lastIdx = 0; nav.off = 0; nav.spoken = { "0n": true, "0f": true }; nav.k = -1; nav.along = 0; nav.lastDraw = null;
     drawProgress(0, p);
   }
@@ -3157,7 +3246,7 @@ function startApp() {
   });
 
   // ---------- start ----------
-  if (location.protocol === "file:") window.__t = { state: state, map: map, startNav: startNav, stopNav: stopNav, nav: function () { return nav; }, wrongWayCheck: wrongWayCheck, wwResult: wwResult, blockAhead: blockAhead }; // jen pro testy z disku
+  if (location.protocol === "file:") window.__t = { state: state, map: map, startNav: startNav, stopNav: stopNav, nav: function () { return nav; }, wrongWayCheck: wrongWayCheck, wwResult: wwResult, blockAhead: blockAhead, avoid: function () { return lowAvoid; } }; // jen pro testy z disku
   renderProfiles();
   applyRouteOpts();
   renderStops();
