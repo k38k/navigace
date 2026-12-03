@@ -32,7 +32,7 @@ Navigace běží v prohlížeči v telefonu i v počítači. Nemá heslo, odkaz 
 - **Upozornění dopředu** na nízký podjezd a omezení hmotnosti (až 1,5 km předem, u nebezpečných míst ještě jednou těsně před nimi).
 - **Tlačítko „Trasa“** (ikonka mapy dole) ukáže celou zbývající trasu. Tlačítkem „Vycentrovat“ se vrátíš do jízdy.
 - **Provoz se kontroluje každé 3 minuty.** Kolony a uzavírky jsou na mapě vidět přímo na trase se značkou „!“ a zdržením. **Barvy podle síly:** žlutá = lehká kolona (pomalý provoz), oranžová = kolona, červená = stojí, tmavě červená s bílou čárkovanou = uzavřeno. U uzavřených pruhů navigace napíše třeba „uzavřeny 2 ze 3 pruhů“ a připíše důvod (nehoda, odklízení, překážka, práce na silnici). Na kolonu, uzavírku nebo nehodu navigace upozorní **30 km předem** nejdřív spočítá objížďku a ukáže, **o kolik km je kratší nebo delší a o kolik minut rychlejší nebo pomalejší** (třeba „Objížďka: +4,2 km · o 9 min rychleji“). Řidič vybere „Jet objížďkou“, nebo „Zůstat na trase“. Sama trasu nikdy nezmění. Stejné porovnání ukáže i tlačítko „Hledat objížďku“ při plánování. Když řidič odpoví „Ne“, upozornění se **za 5 minut zopakuje** s aktuální vzdáleností, dokud je omezení před ním.
-- **Hlídání jízdy v protisměru:** při jízdě podle GPS navigace sleduje posledních asi 200 m. Když jedeš **v protisměru na dálnici** nebo **do jednosměrky**, vyskočí přes celou obrazovku blikající **značka STOP** s důvodem, ozve se hlas a telefon zavibruje (obvykle do 150–200 m). Tlačítko „Rozumím“ ji schová na 30 s. Když TomTom hlásí na místě **převedený provoz kvůli opravám**, STOP nevyskočí, jen klidné upozornění. Funguje jen při skutečné jízdě s GPS, ne při jízdě nanečisto.
+- **Hlídání jízdy v protisměru:** při jízdě podle GPS navigace sleduje posledních asi 200 m. Když jedeš **v protisměru na dálnici** nebo **do jednosměrky**, vyskočí přes celou obrazovku blikající **značka STOP** s důvodem, ozve se hlas a telefon zavibruje (obvykle do 150–200 m). Tlačítko „Rozumím“ ji schová na 30 s. Když TomTom hlásí na dálnici **převedený provoz kvůli opravám**, STOP nevyskočí, jen klidné upozornění (ve městě výstraha u jednosměrky platí vždy). Funguje jen při skutečné jízdě s GPS, ne při jízdě nanečisto.
 - **Silnice je zavřená (nehoda před tebou):** oranžové tlačítko s výstražným trojúhelníkem v dolní liště. Vybereš „Zavřeno hned přede mnou“ (500 m) nebo „Zavřeno dál“ (2 km) a navigace ten kus zablokuje a hned najde objížďku, klidně i s otočením. Hlasem řekne, o kolik je delší a pomalejší. Zablokovaný kus si pamatuje do konce jízdy. Tlačítko „↶ Vrátit původní trasu“ to vrátí.
 - Když řidič sjede z trasy, navigace ji sama přepočítá.
 - „Jízda nanečisto“ projede trasu bez GPS, aby šly slyšet pokyny.
@@ -105,3 +105,15 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 3. 12. 2026 | Kontrola celého kódu: oprava „Zkusit znovu“ u podjezdů, hmotnost jen podle značek pro všechna vozidla, hlášení podjezdu se neopakuje po přepočtu, objížďka z panelu jen kolem vážných omezení, rychlejší výpočet trasy, pročištění zdvojeného kódu |
 | 3. 12. 2026 | Hlídání jízdy v protisměru (dálnice, jednosměrky): STOP přes celou obrazovku, hlas, vibrace; výjimka pro převedený provoz při opravách |
 | 3. 12. 2026 | Tlačítko „Silnice je zavřená“ za jízdy: zablokuje 500 m / 2 km před vozidlem, hned najde objížďku, možnost vrátit původní trasu |
+| 3. 12. 2026 | **Finální kontrola:** výjimka pro převedený provoz jen na dálnici; ověřeny rozměry na skutečných podjezdech (Brno, Opuštěná 3,1 m a Bubeníčkova 3,4 m), trasy bez jednosměrek v protisměru a bez pěších zón; všech 13 sad testů v pořádku |
+
+---
+
+## Ověřeno při finální kontrole (3. 12. 2026)
+
+- **Výška vozidla:** podjezd Opuštěná, Brno (3,1 m): dodávka 2,8 m a 3,0 m projede, vozidlo 3,2 m a 3,5 m jede jinudy. Bubeníčkova (3,4 m): 3,1 m projede, 3,6 m objede.
+- **Jednosměrky a pěší zóny:** 6 tras centrem Jihlavy, Brna a Pelhřimova: 0 % jízdy v protisměru, žádný průjezd pěší zónou.
+- **Zákazy pro nákladní auta** dodávku nezdrží (most Václava Petrů v Pelhřimově, sjezd 8 u Nehvizd).
+- **Objížďky** (sjetí z trasy, kolona, „Silnice je zavřená“, vrácení trasy) se vždy počítají s rozměry vybraného vozidla.
+- **Jízda v protisměru:** STOP na D1 po 125 m, v jednosměrce po 180 m; při správné jízdě a nepřesném GPS žádný planý poplach.
+- Všech 13 sad automatických testů (vozidla, trasy, body, výpadky, den/noc, objížďky, zvuk a jas, doprava, podjezdy, kolony, protisměr, uzavírka) prošlo bez chyb, na telefonu i počítači.
