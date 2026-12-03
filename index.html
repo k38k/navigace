@@ -237,6 +237,21 @@ ol.steps .d { color: var(--muted); font-size: 12px; font-variant-numeric: tabula
 .round { width: 60px; height: 60px; border-radius: 50%; border: 0; background: var(--panel-2); display: grid; place-items: center; flex: none; font-weight: 700; }
 .round.stopbtn { background: var(--stop); color: #fff; width: auto; border-radius: 30px; padding: 0 22px; font-family: var(--font-display); font-size: 18px; }
 .round svg.i { width: 26px; height: 26px; }
+.round.warnbtn { background: #f59e0b; color: #1b1200; }
+#blk {
+  position: fixed; z-index: 60; left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px)); max-width: 560px; margin: 0 auto;
+  background: var(--panel); border-radius: 20px; box-shadow: var(--shadow); padding: 16px; border-left: 8px solid #f59e0b;
+  display: flex; flex-direction: column; gap: 10px;
+}
+#blk b { font: 800 20px/1.2 var(--font-display); }
+#blk p { margin: 0; color: var(--muted); }
+#blk .btn { min-height: 64px; font-size: 18px; flex-direction: column; gap: 2px; }
+#blk .btn small { font: 500 13px var(--font-body); opacity: .85; }
+#blk-undo {
+  position: fixed; z-index: 21; left: 50%; transform: translateX(-50%); bottom: calc(170px + env(safe-area-inset-bottom, 0px));
+  border: 0; border-radius: 24px; padding: 14px 20px; min-height: 52px; background: var(--fg); color: var(--bg); font-weight: 700; font-size: 16px; box-shadow: var(--shadow); white-space: nowrap;
+}
 #speed {
   width: 72px; height: 72px; margin: 0 auto; border-radius: 50%; background: var(--panel); box-shadow: var(--shadow);
   display: grid; place-items: center; text-align: center; line-height: 1;
@@ -351,7 +366,9 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
   #b-lanes span { width: 34px; height: 40px; }
   #navside { width: 84px; }
   #navbar .sp { display: none; } /* příjezd je v bočním panelu, tlačítka potřebují místo */
-  #navbar { justify-content: space-between; padding-left: 10px; }
+  #navbar { justify-content: space-between; padding-left: 10px; gap: 8px; }
+  .round { width: 54px; height: 54px; }
+  .round.stopbtn { padding: 0 16px; font-size: 17px; }
   .ns b { font-size: 18px; }
 }
 </style>
@@ -525,9 +542,18 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
   <div class="sp"><div id="n-time">–</div><div id="n-sub"></div></div>
   <button class="round" id="sim-speed" hidden title="Rychlost jízdy nanečisto">×3</button>
   <button class="round" id="overview" title="Ukázat celou trasu" aria-label="Ukázat celou zbývající trasu"><svg class="i" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg></button>
+  <button class="round warnbtn" id="block-btn" title="Silnice je zavřená – najít objížďku" aria-label="Silnice je zavřená, najít objížďku"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 9v5M12 17v.5"/></svg></button>
   <button class="round" id="mute" title="Ztlumit hlas" aria-label="Ztlumit hlas"></button>
   <button class="round stopbtn" id="stop-nav">Ukončit</button>
 </div>
+<div id="blk" hidden role="dialog" aria-labelledby="blk-t">
+  <b id="blk-t">Silnice je zavřená?</b>
+  <p>Navigace ten kus trasy zablokuje a hned najde objížďku.</p>
+  <button class="btn pri" data-d="500">Zavřeno hned přede mnou<small>nejbližších 500 m</small></button>
+  <button class="btn pri" data-d="2000">Zavřeno dál<small>nejbližší 2 km</small></button>
+  <button class="btn sec" id="blk-no">Zrušit</button>
+</div>
+<button id="blk-undo" hidden>↶ Vrátit původní trasu</button>
 <div id="toast" hidden role="status"></div>
 <div id="dim" aria-hidden="true"></div>
 <button id="map-fix" hidden>Obnovit mapu</button>
@@ -2009,7 +2035,7 @@ function startApp() {
   // spočítá objížďku kolem omezení a ukáže, o kolik je kratší / delší a rychlejší / pomalejší
   function offerDetour(items) {
     var plan = state.plan; if (!plan) return;
-    var it = items[0], driving = nav.active, excl = state.exclude.concat(exclPolys(items)).slice(-15);
+    var it = items[0], driving = nav.active, excl = trimExcl(state.exclude.concat(exclPolys(items)));
     var delay = 0; items.forEach(function (t) { delay += t.delay || 0; });
     var opts = { dry: true, exclude: excl }, remDist, remTime;
     if (driving) {
@@ -2240,7 +2266,7 @@ function startApp() {
     try { if (wakeLock) wakeLock.release(); } catch (e) {}
     wakeLock = null;
     document.body.classList.remove("nav"); map.resize();
-    ["banner", "navbar", "navside", "recenter", "b-haz", "b-lanes", "tr-ask", "wrongway"].forEach(function (id) { $(id).hidden = true; });
+    ["banner", "navbar", "navside", "recenter", "b-haz", "b-lanes", "tr-ask", "wrongway", "blk", "blk-undo"].forEach(function (id) { $(id).hidden = true; });
     if (puck) puck.remove();
     syncMarkers();
     map.easeTo({ pitch: 0, bearing: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 400 });
@@ -2471,6 +2497,65 @@ function startApp() {
   function hideWrongWay() { $("wrongway").hidden = true; nav.wwOk = 0; nav.wwHits = 0; }
   $("ww-ok").addEventListener("click", function () { $("wrongway").hidden = true; nav.wwMuteUntil = Date.now() + 30000; });
 
+  // ---------- ruční hlášení: silnice je zavřená (nehoda přede mnou) ----------
+  // Zablokuje kus trasy před vozidlem a hned najde objížďku (s možností otočit se). Blokace platí do konce jízdy.
+  function blockAhead(dist) {
+    var plan = state.plan; if (!plan || !nav.active) return;
+    var cum = plan.cum, from = nav.along + 40, to = Math.min(cum[cum.length - 1] - 30, nav.along + dist), polys = [];
+    if (to <= from) { toast("Do cíle už je to blízko, objížďka tu nemá smysl."); return; }
+    for (var a = from, i = Math.max(0, nav.lastIdx); a <= to; a += 120) {
+      while (i < cum.length - 2 && cum[i + 1] < a) i++;
+      var seg = cum[i + 1] - cum[i], t = seg ? (a - cum[i]) / seg : 0, q = [plan.pts[i][0] + (plan.pts[i + 1][0] - plan.pts[i][0]) * t, plan.pts[i][1] + (plan.pts[i + 1][1] - plan.pts[i][1]) * t];
+      var dLat = 40 / 111320, dLon = dLat / Math.cos(rad(q[0]));
+      polys.push([[q[1] - dLon, q[0] - dLat], [q[1] + dLon, q[0] - dLat], [q[1] + dLon, q[0] + dLat], [q[1] - dLon, q[0] + dLat], [q[1] - dLon, q[0] - dLat]]);
+    }
+    var before = state.exclude.slice(), remDist = cum[cum.length - 1] - nav.along, remTime = timeLeft(plan, nav.along);
+    state.exclude = trimExcl(state.exclude.concat(polys));
+    nav.blockUndo = { exclude: before };
+    say("Hledám objížďku.", true);
+    toast("Hledám objížďku…", 8000);
+    // bez směru jízdy, aby šlo i otočit se
+    var p = nav.curPos;
+    nav.rerouting = true; nav.lastReroute = Date.now();
+    var legIdx = 0;
+    while (legIdx < plan.legEnds.length - 1 && plan.legEnds[legIdx] < nav.lastIdx) legIdx++;
+    var restIdx = (state.legStops || []).slice(legIdx + 1).filter(function (k) { return k >= 0 && state.stops[k]; });
+    var oldHz = plan.hz, oldTr = plan.tr;
+    findRoute({ silent: true, quietFail: true, from: { lat: p[0], lon: p[1] }, restIdx: restIdx }).then(function (ok) {
+      nav.rerouting = false;
+      if (!nav.active) return;
+      if (!ok) {
+        state.exclude = before; nav.blockUndo = null;
+        say("Objížďku se nepodařilo najít.", true); toast("Objížďku se nepodařilo najít. Zkus to za chvíli znovu.", 6000);
+        return;
+      }
+      takeNewPlan(p, oldHz, oldTr);
+      var np = state.plan, dm = np.length * 1000 - remDist, dt = np.time - remTime;
+      say(sayDiff(dm, dt), true);
+      toast("Objížďka: " + fmtDiffKm(dm) + " · " + fmtDiffMin(dt), 7000);
+      $("blk-undo").hidden = false;
+      clearTimeout(nav.undoT); nav.undoT = setTimeout(function () { $("blk-undo").hidden = true; }, 600000);
+    });
+  }
+  // Valhalla bere zakázané oblasti s obvodem celkem do ~10 km → nejstarší vyhodit
+  function trimExcl(list) {
+    function per(pl) { var s = 0; for (var i = 1; i < pl.length; i++) s += hav([pl[i - 1][1], pl[i - 1][0]], [pl[i][1], pl[i][0]]); return s; }
+    var out = list.slice(), tot = out.reduce(function (a, pl) { return a + per(pl); }, 0);
+    while (out.length && tot > 9500) tot -= per(out.shift());
+    return out;
+  }
+  $("block-btn").addEventListener("click", function () { if (nav.active) $("blk").hidden = false; });
+  $("blk-no").addEventListener("click", function () { $("blk").hidden = true; });
+  document.querySelectorAll("#blk [data-d]").forEach(function (b) {
+    b.addEventListener("click", function () { $("blk").hidden = true; blockAhead(+this.getAttribute("data-d")); });
+  });
+  $("blk-undo").addEventListener("click", function () {
+    $("blk-undo").hidden = true;
+    if (!nav.active || !nav.blockUndo) return;
+    state.exclude = nav.blockUndo.exclude; nav.blockUndo = null;
+    reroute(nav.curPos, "Vracím původní trasu.", function (ok) { toast(ok ? "Jedeš zase po původní trase." : "Původní trasu se nepodařilo vrátit."); });
+  });
+
   function reroute(p, msg, done) {
     nav.rerouting = true; nav.lastReroute = Date.now();
     say(msg || "Přepočítávám trasu.");
@@ -2502,7 +2587,7 @@ function startApp() {
   $("handle").addEventListener("click", function () { $("panel").classList.toggle("min"); });
 
   // ---------- start ----------
-  if (location.protocol === "file:") window.__t = { state: state, map: map, startNav: startNav, stopNav: stopNav, nav: function () { return nav; }, wrongWayCheck: wrongWayCheck, wwResult: wwResult }; // jen pro testy z disku
+  if (location.protocol === "file:") window.__t = { state: state, map: map, startNav: startNav, stopNav: stopNav, nav: function () { return nav; }, wrongWayCheck: wrongWayCheck, wwResult: wwResult, blockAhead: blockAhead }; // jen pro testy z disku
   renderProfiles();
   applyRouteOpts();
   renderStops();
