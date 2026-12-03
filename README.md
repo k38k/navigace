@@ -29,7 +29,8 @@ Navigace běží v prohlížeči v telefonu i v počítači. Nemá heslo, odkaz 
 - Vlevo **boční panel:** rychlost, kilometry do cíle, zbývající čas a čas příjezdu.
 - **Hlasové pokyny** v češtině, dají se ztlumit.
 - **Upozornění dopředu** na nízký podjezd a omezení hmotnosti (až 1,5 km předem, u nebezpečných míst ještě jednou těsně před nimi).
-- **Provoz se kontroluje každých 5 minut.** Na kolonu, uzavírku nebo nehodu navigace upozorní **15 km předem** a zeptá se, jestli má trasu přepočítat. Sama ji nikdy nepřepočítá. Když řidič odpoví „Ne“, upozornění se **za 5 minut zopakuje** s aktuální vzdáleností, dokud je omezení před ním.
+- **Tlačítko „Trasa“** (ikonka mapy dole) ukáže celou zbývající trasu. Tlačítkem „Vycentrovat“ se vrátíš do jízdy.
+- **Provoz se kontroluje každých 5 minut.** Na kolonu, uzavírku nebo nehodu navigace upozorní **15 km předem** nejdřív spočítá objížďku a ukáže, **o kolik km je kratší nebo delší a o kolik minut rychlejší nebo pomalejší** (třeba „Objížďka: +4,2 km · o 9 min rychleji“). Řidič vybere „Jet objížďkou“, nebo „Zůstat na trase“. Sama trasu nikdy nezmění. Stejné porovnání ukáže i tlačítko „Hledat objížďku“ při plánování. Když řidič odpoví „Ne“, upozornění se **za 5 minut zopakuje** s aktuální vzdáleností, dokud je omezení před ním.
 - Když řidič sjede z trasy, navigace ji sama přepočítá.
 - „Jízda nanečisto“ projede trasu bez GPS, aby šly slyšet pokyny.
 
@@ -87,3 +88,4 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 1. 12. 2026 | Zrušeno heslo, odkaz jde poslat komukoli |
 | 1. 12. 2026 | Tlačítko „Nová trasa“, smazání bodu vymazáním políčka, opakování výpočtu při výpadku serveru, tlačítko „Zkusit znovu“ |
 | 3. 12. 2026 | Oprava mizející mapy: trasa už nezmizí při přepnutí den/noc, samo-obnovení mapy po ztrátě grafické paměti, tlačítko „Obnovit mapu“, šetrnější vykreslování v telefonu |
+| 3. 12. 2026 | Objížďka s porovnáním km a času, tlačítko „Trasa“ pro přehled za jízdy, pročištění kódu |

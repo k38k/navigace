@@ -28,7 +28,8 @@ Přehled pro uživatele je v `README.md`. Po každé úpravě do něj doplň fun
 TomTom Routing (truck, traffic, cs-CZ, lanes) funguje s klíčem uživatele, ale neumí vynechat II./III. třídy → zatím nepoužito (rozhodnuto s uživatelem 1. 12. 2026). Uživatel nechce nic platit; bezplatný limit ~2 500 dotazů/den.
 
 ## Nastavená pravidla (uživatel je chtěl takhle)
-- Doprava při jízdě: kontrola každých **5 min** (`300000` v `onFix`), dotaz na přepočet **15 km** před omezením, opakování po **5 min** s aktuální vzdáleností (`nav.trAsked[id] = čas`). Navigace nikdy nepřepočítá trasu kvůli provozu sama.
+- Doprava při jízdě: kontrola každých **5 min** (`300000` v `onFix`), **15 km** před omezením se objížďka spočítá nanečisto (`offerDetour` → `findRoute({ dry: true, exclude })`) a dialog ukáže rozdíl km a času proti zbytku trasy + zdržení (`timeLeft`); přijetí `acceptDetour` → `takeNewPlan`. opakování po **5 min** s aktuální vzdáleností (`nav.trAsked[id] = čas`). Navigace nikdy nepřepočítá trasu kvůli provozu sama.
+- Za jízdy tlačítko `#overview` ukáže celou zbývající trasu (`follow=false`, `setPadding` na 0), `#recenter` vrací do jízdy.
 - Ťuknutí na trasu ji jen vybere (tolerance 32 px dotyk / 18 px myš), start a cíl se nemění. Ťuknutí do mapy zadá jen chybějící bod.
 - Start se vyplní z GPS (`useMyLocation(true)`), ručně zadaný start se nepřepisuje (`stops[0].auto`).
 - Den/noc automaticky podle východu a západu slunce (`sunTimes`), přepínač Auto/Den/Noc.
