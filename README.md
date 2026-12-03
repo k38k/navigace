@@ -11,7 +11,7 @@ Navigace běží v prohlížeči v telefonu i v počítači. Nemá heslo, odkaz 
 ## Co navigace umí
 
 ### Plánování trasy
-- **Start se vyplní sám** podle polohy telefonu („Moje poloha“). Když ho zadáš ručně, nepřepíše se.
+- **Start se vyplní sám** podle polohy telefonu a napíše se i skutečné místo, třeba „Moje poloha · Pražská, Pelhřimov“, takže hned vidíš, odkud navigace počítá. Když je poloha jen přibližná (telefon nemá GPS), napíše „přibližně, ±2 km“ a poradí zapnout přesnou polohu. Ručně zadaný start se nepřepíše.
 - Cíl zadáš napsáním adresy. **„+ Přidat zastávku“** přidá další bod na konec (dosavadní cíl se stane zastávkou), celkem až 10 bodů (A–J).
 - **„Nová trasa“** smaže všechny body i trasu, start se znovu vyplní podle polohy. Smazáním textu v políčku se bod z trasy odebere.
 - **Pořadí bodů změníš tažením** za tři čárky vpravo u bodu, prstem i myší. Trasa se hned přepočítá. Každý bod kromě startu jde odebrat křížkem.
@@ -105,6 +105,7 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 3. 12. 2026 | Kontrola celého kódu: oprava „Zkusit znovu“ u podjezdů, hmotnost jen podle značek pro všechna vozidla, hlášení podjezdu se neopakuje po přepočtu, objížďka z panelu jen kolem vážných omezení, rychlejší výpočet trasy, pročištění zdvojeného kódu |
 | 3. 12. 2026 | Hlídání jízdy v protisměru (dálnice, jednosměrky): STOP přes celou obrazovku, hlas, vibrace; výjimka pro převedený provoz při opravách |
 | 3. 12. 2026 | Tlačítko „Silnice je zavřená“ za jízdy: zablokuje 500 m / 2 km před vozidlem, hned najde objížďku, možnost vrátit původní trasu |
+| 3. 12. 2026 | Start ukazuje skutečné místo („Moje poloha · Pražská, Pelhřimov“) a upozorní na nepřesnou polohu; na telefonu se poloha ukáže nad panelem |
 | 3. 12. 2026 | **Finální kontrola:** výjimka pro převedený provoz jen na dálnici; ověřeny rozměry na skutečných podjezdech (Brno, Opuštěná 3,1 m a Bubeníčkova 3,4 m), trasy bez jednosměrek v protisměru a bez pěších zón; všech 13 sad testů v pořádku |
 
 ---

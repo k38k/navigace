@@ -1020,15 +1020,17 @@ function startApp() {
     navigator.geolocation.getCurrentPosition(function (p) {
       locating = false;
       if (!quiet) $("toast").hidden = true;
-      var lat = p.coords.latitude, lon = p.coords.longitude;
+      var lat = p.coords.latitude, lon = p.coords.longitude, acc = p.coords.accuracy || 0;
       lastPos = [lat, lon]; save("navigace-poloha", lastPos); applyTheme();
       var inp = $("stop-0"); if (inp) inp.placeholder = "Odkud";
       if (nav.active) return;
       var s0 = state.stops[0];
       if (quiet && s0 && !s0.auto) return;
-      if (s0 && s0.auto && hav([s0.lat, s0.lon], lastPos) < 50) return; // stojím na stejném místě
-      setStop(0, lat, lon, "Moje poloha"); state.stops[0].auto = true;
-      if (!state.stops.every(Boolean)) map.easeTo({ center: [lon, lat], zoom: Math.max(map.getZoom(), 12) });
+      if (s0 && s0.auto && hav([s0.lat, s0.lon], lastPos) < 50 && !(s0.acc > 300 && acc < s0.acc)) return; // stojím na stejném místě
+      setStop(0, lat, lon, "Moje poloha"); state.stops[0].auto = true; state.stops[0].acc = acc;
+      nameMyPos(lat, lon, acc);
+      if (acc > 300) toast("Poloha je jen přibližná (±" + fmtDist(acc) + "). Zapni v telefonu přesnou polohu (GPS), ať navigace ví, odkud vyjíždíš.", 8000);
+      if (!state.stops.every(Boolean)) map.easeTo({ center: [lon, lat], zoom: Math.max(map.getZoom(), 12), padding: panelPad() });
       autoRoute();
     }, function (err) {
       locating = false;
@@ -1038,6 +1040,26 @@ function startApp() {
     }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 });
   }
 
+
+  // na telefonu zakrývá spodek mapy panel → střed mapy posunout nad něj
+  function panelPad() {
+    var mobile = window.innerWidth <= 760, ph = $("panel").offsetHeight;
+    return mobile ? { top: 0, bottom: Math.min(ph, window.innerHeight * .62), left: 0, right: 0 } : { top: 0, bottom: 0, left: 0, right: 0 };
+  }
+  // do startu napsat, kde poloha skutečně je: "Moje poloha · Pražská, Pelhřimov"
+  function nameMyPos(lat, lon, acc) {
+    var approx = acc > 300 ? " (přibližně, ±" + fmtDist(acc) + ")" : "";
+    var s0 = state.stops[0]; if (s0) { s0.label = "Moje poloha" + approx; var i0 = $("stop-0"); if (i0) i0.value = s0.label; }
+    fetch(PHOTON + "/reverse?lat=" + lat + "&lon=" + lon + "&limit=1").then(function (r) { return r.json(); }).then(function (j) {
+      var f = j.features && j.features[0], s = state.stops[0];
+      if (!f || !s || !s.auto || s.lat !== lat || s.lon !== lon) return;
+      var pr = f.properties, place = [pr.street || pr.name, pr.city || pr.town || pr.village || pr.county].filter(Boolean)
+        .filter(function (x, i, a) { return a.indexOf(x) === i; }).join(", ");
+      if (!place) return;
+      s.label = "Moje poloha · " + place + approx;
+      var inp = $("stop-0"); if (inp) inp.value = s.label;
+    }).catch(function () {});
+  }
 
   // ---------- hledání adres ----------
   function fmtPlace(p) {
@@ -1062,7 +1084,7 @@ function startApp() {
       var c = f.geometry.coordinates; close();
       setStop(i, c[1], c[0], fmtPlace(f.properties).short);
       input.blur();
-      if (!state.stops.every(Boolean)) map.easeTo({ center: [c[0], c[1]], zoom: Math.max(map.getZoom(), 11) });
+      if (!state.stops.every(Boolean)) map.easeTo({ center: [c[0], c[1]], zoom: Math.max(map.getZoom(), 11), padding: panelPad() });
       autoRoute();
     }
     function render() {
