@@ -1379,7 +1379,8 @@ function startApp() {
     }).catch(function () { return null; });
     return Promise.race([q, new Promise(function (res) { setTimeout(function () { res(null); }, 12000); })]);
   }
-  function routeLeg(a, b, c, excl) {
+  // fast = přepočet za jízdy: nečekat na jízdní pruhy (doplní se samy), na třídy silnic nejvýš 2,5 s
+  function routeLeg(a, b, c, excl, fast) {
     var from = { lat: a.lat, lon: a.lon };
     if (a.heading != null) { from.heading = a.heading; from.heading_tolerance = 60; }
     var body = {
@@ -1401,12 +1402,19 @@ function startApp() {
     }).then(function (j) {
       var trips = [j.trip].concat((j.alternates || []).map(function (x) { return x.trip; }));
       trips.forEach(function (t, i) { t.idx = i; t.pts = decode(t.legs[0].shape); });
-      return Promise.all([Promise.all(trips.map(function (t) { return classify(t, c); })), lanesP]).then(function (r) {
-        var L = r[1];
+      function attachLanes(L) {
         if (L) trips.forEach(function (t, i) {
           var x = L[i];
           if (x && Math.abs(x.len - t.summary.length) < Math.max(0.3, t.summary.length * 0.01)) t.lanes = x.lanes;
         });
+      }
+      var classes = Promise.all(trips.map(function (t) { return classify(t, c); }));
+      if (fast) {
+        lanesP.then(function (L) { attachLanes(L); refreshLanes(); });
+        classes = Promise.race([classes, new Promise(function (res) { setTimeout(res, 2500); })]);
+      }
+      return Promise.all([classes, fast ? null : lanesP]).then(function (r) {
+        attachLanes(r[1]);
         var sel = 0;
         trips.forEach(function (t, i) { if (score(t) < score(trips[sel])) sel = i; });
         return { trips: trips, sel: sel };
@@ -1438,6 +1446,16 @@ function startApp() {
     return { pts: pts, segs: known ? segs : null, mans: mans, time: time, length: length, legEnds: legEnds, cum: cum, km: known ? km : null };
   }
   function buildPlan() { state.plan = makePlan(state.legs, state.legStops); }
+  // jízdní pruhy, které dorazily až po přepočtu, doplnit do aktuální trasy
+  function refreshLanes() {
+    var plan = state.plan; if (!plan) return;
+    plan.mans.forEach(function (m) {
+      if (m.lanes) return;
+      var leg = state.legs[m.leg], t = leg && leg.trips[leg.sel], mp = plan.pts[m.idx];
+      if (!t || !t.lanes || !mp) return;
+      t.lanes.forEach(function (x) { if (!m.lanes && hav(x.p, mp) < 30) m.lanes = x.lanes; });
+    });
+  }
   var busy = 0;
   function findRoute(opts) {
     opts = opts || {};
@@ -1452,7 +1470,7 @@ function startApp() {
     var legs = [];
     var chain = Promise.resolve();
     for (var i = 0; i < pts.length - 1; i++) (function (a, b2) {
-      chain = chain.then(function () { if (!opts.dry && my !== busy) throw new Error("stale"); return routeLeg(a, b2, c, excl).then(function (r) { legs.push(r); }); });
+      chain = chain.then(function () { if (!opts.dry && my !== busy) throw new Error("stale"); return routeLeg(a, b2, c, excl, !!opts.fast).then(function (r) { legs.push(r); }); });
     })(pts[i], pts[i + 1]);
     if (opts.dry) return chain.then(function () { return { legs: legs, legStops: legStops, plan: makePlan(legs, legStops) }; }).catch(function () { return null; });
     return chain.then(function () { return legs; }).then(function (res) {
@@ -2059,7 +2077,7 @@ function startApp() {
     var plan = state.plan; if (!plan) return;
     var it = items[0], driving = nav.active, excl = trimExcl(state.exclude.concat(exclPolys(items)));
     var delay = 0; items.forEach(function (t) { delay += t.delay || 0; });
-    var opts = { dry: true, exclude: excl }, remDist, remTime;
+    var opts = { dry: true, exclude: excl, fast: driving }, remDist, remTime;
     if (driving) {
       var legIdx = 0;
       while (legIdx < plan.legEnds.length - 1 && plan.legEnds[legIdx] < nav.lastIdx) legIdx++;
@@ -2521,38 +2539,48 @@ function startApp() {
 
   // ---------- ruční hlášení: silnice je zavřená (nehoda přede mnou) ----------
   // Zablokuje kus trasy před vozidlem a hned najde objížďku (s možností otočit se). Blokace platí do konce jízdy.
-  function blockAhead(dist) {
-    var plan = state.plan; if (!plan || !nav.active) return;
+  // připraví objížďku kolem úseku [40 m, dist] před vozidlem (výpočet nanečisto z aktuální polohy)
+  function blockPrep(dist) {
+    var plan = state.plan; if (!plan || !nav.active || !nav.curPos) return null;
     var cum = plan.cum, from = nav.along + 40, to = Math.min(cum[cum.length - 1] - 30, nav.along + dist), polys = [];
-    if (to <= from) { toast("Do cíle už je to blízko, objížďka tu nemá smysl."); return; }
+    if (to <= from) return { tooClose: true };
     for (var a = from, i = Math.max(0, nav.lastIdx); a <= to; a += 120) {
       while (i < cum.length - 2 && cum[i + 1] < a) i++;
       var seg = cum[i + 1] - cum[i], t = seg ? (a - cum[i]) / seg : 0, q = [plan.pts[i][0] + (plan.pts[i + 1][0] - plan.pts[i][0]) * t, plan.pts[i][1] + (plan.pts[i + 1][1] - plan.pts[i][1]) * t];
       var dLat = 40 / 111320, dLon = dLat / Math.cos(rad(q[0]));
       polys.push([[q[1] - dLon, q[0] - dLat], [q[1] + dLon, q[0] - dLat], [q[1] + dLon, q[0] + dLat], [q[1] - dLon, q[0] + dLat], [q[1] - dLon, q[0] - dLat]]);
     }
-    var before = state.exclude.slice(), remDist = cum[cum.length - 1] - nav.along, remTime = timeLeft(plan, nav.along);
-    state.exclude = trimExcl(state.exclude.concat(polys));
-    nav.blockUndo = { exclude: before };
-    say("Hledám objížďku.", true);
-    toast("Hledám objížďku…", 8000);
-    // bez směru jízdy, aby šlo i otočit se
-    var p = nav.curPos;
-    nav.rerouting = true; nav.lastReroute = Date.now();
     var legIdx = 0;
     while (legIdx < plan.legEnds.length - 1 && plan.legEnds[legIdx] < nav.lastIdx) legIdx++;
     var restIdx = (state.legStops || []).slice(legIdx + 1).filter(function (k) { return k >= 0 && state.stops[k]; });
-    var oldHz = plan.hz, oldTr = plan.tr;
-    findRoute({ silent: true, quietFail: true, from: { lat: p[0], lon: p[1] }, restIdx: restIdx }).then(function (ok) {
+    var excl = trimExcl(state.exclude.concat(polys)), p = nav.curPos;
+    // bez směru jízdy, aby šlo i otočit se
+    return { plan: plan, excl: excl, p: p, remDist: cum[cum.length - 1] - nav.along, remTime: timeLeft(plan, nav.along),
+      r: findRoute({ dry: true, fast: true, exclude: excl, from: { lat: p[0], lon: p[1] }, restIdx: restIdx }) };
+  }
+  var blkPrep = null;
+  function blockAhead(dist) {
+    if (!state.plan || !nav.active) return;
+    var pr = blkPrep && blkPrep[dist];
+    if (!pr || pr.plan !== state.plan) pr = blockPrep(dist); // nabídka nebyla otevřená nebo se trasa mezitím změnila
+    blkPrep = null;
+    if (!pr) return;
+    if (pr.tooClose) { toast("Do cíle už je to blízko, objížďka tu nemá smysl."); return; }
+    say("Hledám objížďku.", true);
+    toast("Hledám objížďku…", 8000);
+    nav.rerouting = true; nav.lastReroute = Date.now();
+    pr.r.then(function (r) {
       nav.rerouting = false;
       if (!nav.active) return;
-      if (!ok) {
-        state.exclude = before; nav.blockUndo = null;
-        say("Objížďku se nepodařilo najít.", true); toast("Objížďku se nepodařilo najít. Zkus to za chvíli znovu.", 6000);
+      if (!r || state.plan !== pr.plan) {
+        if (state.plan === pr.plan) { say("Objížďku se nepodařilo najít.", true); toast("Objížďku se nepodařilo najít. Zkus to za chvíli znovu.", 6000); }
         return;
       }
-      takeNewPlan(p, oldHz, oldTr);
-      var np = state.plan, dm = np.length * 1000 - remDist, dt = np.time - remTime;
+      var oldHz = state.plan.hz, oldTr = state.plan.tr;
+      nav.blockUndo = { exclude: state.exclude.slice() };
+      state.exclude = pr.excl; state.legs = r.legs; state.legStops = r.legStops; state.plan = r.plan;
+      takeNewPlan(nav.curPos || pr.p, oldHz, oldTr);
+      var np = state.plan, dm = np.length * 1000 - pr.remDist, dt = np.time - pr.remTime;
       say(sayDiff(dm, dt), true);
       toast("Objížďka: " + fmtDiffKm(dm) + " · " + fmtDiffMin(dt), 7000);
       $("blk-undo").hidden = false;
@@ -2566,8 +2594,13 @@ function startApp() {
     while (out.length && tot > 9500) tot -= per(out.shift());
     return out;
   }
-  $("block-btn").addEventListener("click", function () { if (nav.active) $("blk").hidden = false; });
-  $("blk-no").addEventListener("click", function () { $("blk").hidden = true; });
+  $("block-btn").addEventListener("click", function () {
+    if (!nav.active) return;
+    $("blk").hidden = false;
+    // obě varianty se začnou počítat hned, než si řidič vybere
+    blkPrep = { 500: blockPrep(500), 2000: blockPrep(2000) };
+  });
+  $("blk-no").addEventListener("click", function () { $("blk").hidden = true; blkPrep = null; });
   document.querySelectorAll("#blk [data-d]").forEach(function (b) {
     b.addEventListener("click", function () { $("blk").hidden = true; blockAhead(+this.getAttribute("data-d")); });
   });
@@ -2587,7 +2620,7 @@ function startApp() {
     var hd = nav.prevPos ? Math.round(bearing(nav.prevPos, p)) : null;
     var oldHz = plan.hz || [];
     var oldTr = plan.tr;
-    findRoute({ silent: true, quietFail: !!done, from: { lat: p[0], lon: p[1], heading: hd }, restIdx: restIdx }).then(function (ok) {
+    findRoute({ silent: true, fast: true, quietFail: !!done, from: { lat: p[0], lon: p[1], heading: hd }, restIdx: restIdx }).then(function (ok) {
       nav.rerouting = false;
       if (done) done(ok && nav.active);
       if (!ok || !nav.active) return;
@@ -2597,6 +2630,7 @@ function startApp() {
   // nová trasa za jízdy: přenést známé podjezdy, dopravu zkontrolovat znovu, navigaci začít od aktuálního místa
   function takeNewPlan(p, oldHz, oldTr) {
     var np = state.plan;
+    refreshLanes(); // pruhy, které dorazily mezitím
     if (oldTr) { np.tr = []; np.trState = "done"; np.trAt = 0; }
     np.hz = (oldHz || []).map(function (it) { var s = nearestOn(np, it.pos); return s.d < 20 ? Object.assign({}, it, { along: s.along }) : null; })
       .filter(Boolean).sort(function (a, b) { return a.along - b.along; });

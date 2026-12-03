@@ -106,6 +106,7 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 3. 12. 2026 | Hlídání jízdy v protisměru (dálnice, jednosměrky): STOP přes celou obrazovku, hlas, vibrace; výjimka pro převedený provoz při opravách |
 | 3. 12. 2026 | Tlačítko „Silnice je zavřená“ za jízdy: zablokuje 500 m / 2 km před vozidlem, hned najde objížďku, možnost vrátit původní trasu |
 | 3. 12. 2026 | Start ukazuje skutečné místo („Moje poloha · Pražská, Pelhřimov“) a upozorní na nepřesnou polohu; na telefonu se poloha ukáže nad panelem |
+| 3. 12. 2026 | Rychlost: objížďka u „Silnice je zavřená“ se počítá už při otevření nabídky (hotová za ~0,1 s od výběru), přepočty za jízdy nečekají na jízdní pruhy |
 | 3. 12. 2026 | **Finální kontrola:** výjimka pro převedený provoz jen na dálnici; ověřeny rozměry na skutečných podjezdech (Brno, Opuštěná 3,1 m a Bubeníčkova 3,4 m), trasy bez jednosměrek v protisměru a bez pěších zón; všech 13 sad testů v pořádku |
 
 ---
