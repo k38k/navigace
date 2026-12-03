@@ -36,6 +36,7 @@
   --stop: #c9342b;
   --banner: #0f5a43;
   --banner-fg: #ffffff;
+  --banner-2: #0a4434;
   --casing: #ffffff;
   --warn-bg: #fff4dc; --warn-fg: #6a4800;
   --err-bg: #fde9e7; --err-fg: #8d1d15;
@@ -53,7 +54,7 @@
 :root[data-theme="dark"] {
   --bg: #0a0f14; --panel: #11181f; --panel-2: #18212a; --fg: #d5dee6; --muted: #8796a3; --line: #222d38;
   --accent: #4a90ea; --accent-fg: #06121f; --go: #1f9c6e; --go-fg: #03120c; --stop: #d9534a;
-  --banner: #0d4a37; --banner-fg: #e6efe9; --casing: #0a0f14;
+  --banner: #0d4a37; --banner-2: #082e23; --banner-fg: #e6efe9; --casing: #0a0f14;
   --warn-bg: #352a0c; --warn-fg: #f5d68b; --err-bg: #3b1613; --err-fg: #ffb3aa;
   --c-motorway: #5b93ff; --c-primary: #2fc47f; --c-secondary: #f3c234; --c-tertiary: #f78a3d; --c-minor: #f0605a;
   --shadow: 0 10px 30px rgba(0, 0, 0, .5), 0 2px 6px rgba(0, 0, 0, .3);
@@ -219,13 +220,39 @@ ol.steps .d { color: var(--muted); font-size: 12px; font-variant-numeric: tabula
 #banner {
   position: fixed; z-index: 20; top: calc(12px + env(safe-area-inset-top, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
   max-width: 560px; margin: 0 auto; background: var(--banner); color: var(--banner-fg); border-radius: 18px; box-shadow: var(--shadow);
-  display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; padding: 14px 16px; overflow: hidden;
+  display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: center; padding: 14px 16px; overflow: hidden;
 }
-#banner .bi svg { width: 64px; height: 64px; stroke-width: 2.8; }
-#b-dist { font: 800 40px/1 var(--font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+#banner { background: linear-gradient(165deg, var(--banner) 0%, var(--banner-2) 100%); }
+#banner .bi { width: 72px; height: 72px; border-radius: 16px; background: rgba(255,255,255,.12); display: grid; place-items: center; }
+/* kruhový objezd jako návěst: modrá (na dálnici zelená) tabule s bílým rámečkem */
+#banner .bi.sign-blue { background: #1f4fa3; border: 2px solid #fff; border-radius: 10px; }
+#banner .bi.sign-green { background: #0a7a3b; border: 2px solid #fff; border-radius: 10px; }
+#banner .bi svg { width: 60px; height: 60px; stroke-width: 2.6; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
+svg.i polygon { fill: currentColor; stroke: currentColor; stroke-width: 1; stroke-linejoin: round; }
+svg.rb { stroke-width: 4.6 !important; }
+svg.rb .rb-dim { stroke: currentColor; opacity: .35; fill: none; }
+svg.rb polyline, svg.rb path { fill: none; }
+svg.rb text { font: 900 12px var(--font-display); fill: currentColor; stroke: none; }
+#b-dist { font: 800 42px/1 var(--font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: 5px; }
+#b-dist .unit { font-size: 22px; font-weight: 700; opacity: .85; }
 #b-text { font-size: 18px; font-weight: 600; margin-top: 4px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+#b-prog { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: rgba(255,255,255,.18); margin-top: -4px; overflow: hidden; }
+#b-prog i { display: block; height: 100%; width: 0; background: #fff; border-radius: 3px; transition: width .4s linear; }
+/* směrová tabule */
+#b-sign { grid-column: 1 / -1; }
+.sg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 10px; border-radius: 10px; border: 2px solid rgba(255,255,255,.9); color: #fff; font-weight: 700; font-size: 16px; line-height: 1.2; }
+.sg.green { background: #0a7a3b; }
+.sg.blue { background: #1f4fa3; }
+.sg .ex { background: #fff; color: #0a7a3b; border-radius: 6px; padding: 2px 7px; font: 800 14px var(--font-display); }
+.sg.blue .ex { color: #1f4fa3; }
+.sg .tw { flex: 1 1 auto; min-width: 0; }
+.rd { display: inline-block; padding: 1px 7px; border-radius: 5px; font: 800 14px/1.4 var(--font-display); color: #fff; border: 1.5px solid #fff; }
+.rd.d { background: #d0202b; }
+.rd.e { background: #0a8a3a; }
+.rd.b { background: #2a5bb5; }
 #b-then { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 14px; background: rgba(0,0,0,.2); margin: 0 -16px -14px; padding: 8px 16px; }
-#b-then svg { width: 20px; height: 20px; }
+#b-then span { opacity: .8; font-weight: 600; }
+#b-then svg { width: 24px; height: 24px; }
 #navbar {
   position: fixed; z-index: 20; left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   max-width: 560px; margin: 0 auto; background: var(--panel); border-radius: 18px; box-shadow: var(--shadow);
@@ -308,10 +335,13 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
 .ns.km b { color: var(--accent); }
 .ns.tm b { color: var(--go); }
 /* jízdní pruhy */
-#b-lanes { grid-column: 1 / -1; display: flex; justify-content: center; gap: 4px; background: rgba(0,0,0,.22); margin: 0 -16px; padding: 8px 12px; }
-#b-lanes span { width: 40px; height: 44px; border-radius: 8px; display: grid; place-items: center; opacity: .38; border: 2px solid transparent; }
-#b-lanes span.on { opacity: 1; background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.75); }
-#b-lanes svg { width: 30px; height: 30px; stroke-width: 2.8; }
+/* řadicí pruhy jako na značce: modrá (na dálnici zelená), bílé šipky, bílý rámeček */
+#b-lanes { grid-column: 1 / -1; display: flex; justify-content: center; gap: 0; background: #1f4fa3; margin: 0; padding: 6px 10px; border-radius: 10px; border: 2px solid #fff; }
+#b-lanes.green { background: #0a7a3b; }
+#b-lanes span { width: 46px; height: 50px; display: grid; place-items: center; color: rgba(255,255,255,.42); border-left: 2px dashed rgba(255,255,255,.7); }
+#b-lanes span:first-child { border-left: 0; }
+#b-lanes span.on { color: #fff; }
+#b-lanes svg { width: 34px; height: 34px; stroke-width: 2.6; }
 #b-then { border-radius: 0 0 18px 18px; }
 /* dotaz na přepočet kvůli dopravě */
 #tr-ask {
@@ -359,8 +389,9 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
   .handle { display: block; border: 0; background: transparent; padding: 10px 0 6px; width: 100%; flex: none; }
   .handle::before { content: ""; display: block; width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto; }
   #panel.min .collapsible { display: none; }
-  #banner { grid-template-columns: 56px 1fr; padding: 12px 14px; }
-  #banner .bi svg { width: 56px; height: 56px; }
+  #banner { grid-template-columns: 62px 1fr; padding: 12px 14px; }
+  #banner .bi { width: 62px; height: 62px; }
+  #banner .bi svg { width: 52px; height: 52px; }
   #b-dist { font-size: 34px; }
   #b-text { font-size: 16px; }
   #b-lanes span { width: 34px; height: 40px; }
@@ -513,6 +544,8 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
 <div id="banner" hidden>
   <div class="bi" id="b-icon"></div>
   <div style="min-width:0"><div id="b-dist"></div><div id="b-text"></div></div>
+  <div id="b-prog" aria-hidden="true"><i></i></div>
+  <div id="b-sign" hidden></div>
   <div id="b-lanes" hidden aria-label="Jízdní pruhy"></div>
   <div id="b-then" hidden></div>
 </div>
@@ -574,15 +607,16 @@ function startApp() {
   function toast(t, ms) { var x = $("toast"); x.textContent = t; x.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { x.hidden = true; }, ms || 3500); }
 
   // ---------- ikony manévrů ----------
+  // šipky: tah (dřík) + plná hlava jako v běžných navigacích
   var P = {
-    straight: '<path d="M12 21V4M6 10l6-6 6 6"/>',
-    right: '<path d="M7 21v-8a4 4 0 0 1 4-4h9M16 5l4 4-4 4"/>',
-    slight: '<path d="M9 21v-7l8-8M11 6h6v6"/>',
-    sharp: '<path d="M8 3v10l8 8M10 21h6v-6"/>',
-    uturn: '<path d="M16 21V9a4 4 0 0 0-8 0v7M4 12l4 4 4-4"/>',
-    round: '<circle cx="12" cy="10" r="4"/><path d="M12 14v7M15 7l4-4M19 8V3h-5"/>',
-    flag: '<path d="M6 21V4M6 4h12l-3 4 3 4H6"/>',
-    merge: '<path d="M12 21v-9L6 4M12 12l6-8M15 4h3v3"/>'
+    straight: '<path d="M12 22V9"/><polygon points="5.5,10.5 12,2.5 18.5,10.5"/>',
+    right: '<path d="M7 22v-7a5 5 0 0 1 5-5h3.5"/><polygon points="14.5,3.5 22,10 14.5,16.5"/>',
+    slight: '<path d="M8.5 22v-6.5l7-7"/><polygon points="11.5,4.5 20,4 19.5,12.5"/>',
+    sharp: '<path d="M8 2.5v8.5l7.5 7.5"/><polygon points="11.5,21.5 20,21 19.5,12.5"/>',
+    uturn: '<path d="M16.5 22V10a4.5 4.5 0 0 0-9 0v5"/><polygon points="2.5,13.5 7.5,21.5 12.5,13.5"/>',
+    round: '<circle cx="12" cy="10" r="4.5"/><path d="M12 14.5V22"/><polygon points="15,2.5 21.5,2.5 21.5,9"/>',
+    flag: '<path d="M6 22V3"/><polygon points="6,3 19,3 15.5,7.5 19,12 6,12"/>',
+    merge: '<path d="M12 22v-9L6.5 5.5M12 13l4.5-6"/><polygon points="13,3.5 20.5,3 19.5,10.5"/>'
   };
   var MAN = { 1: ["straight"], 2: ["straight"], 3: ["straight"], 4: ["flag"], 5: ["flag"], 6: ["flag"], 7: ["straight"], 8: ["straight"],
     9: ["slight"], 10: ["right"], 11: ["sharp"], 12: ["uturn", 1], 13: ["uturn"], 14: ["sharp", 1], 15: ["right", 1], 16: ["slight", 1],
@@ -591,6 +625,49 @@ function startApp() {
   function icon(type) {
     var m = MAN[type] || ["straight"];
     return '<svg class="i" viewBox="0 0 24 24"' + (m[1] ? ' style="transform:scaleX(-1)"' : "") + ">" + P[m[0]] + "</svg>";
+  }
+  // kruhový objezd: vjezd zespodu, cesta proti směru hodinových ručiček (jízda vpravo) k výjezdu, ostatní výjezdy šedě, číslo uprostřed
+  function roundaboutSvg(n, rel) {
+    var cx = 24, cy = 21, r = 10, e = rel < 180 ? rel : rel - 360; // úhel výjezdu: 0 = rovně, 90 = vpravo, -90 = vlevo
+    if (e > 170) e = -190; // skoro otočka
+    function pt(a, rr) { var t = a * Math.PI / 180; return [(cx + rr * Math.sin(t)).toFixed(1), (cy - rr * Math.cos(t)).toFixed(1)]; }
+    var arc = [];
+    for (var a = 180; a >= e; a -= 8) arc.push(pt(a, r).join(","));
+    arc.push(pt(e, r).join(","));
+    var out = pt(e, r + 9), out0 = pt(e, r), head = [pt(e, r + 15), pt(e - 13, r + 8), pt(e + 13, r + 8)].map(function (q) { return q.join(","); }).join(" ");
+    var stubs = "";
+    for (var k = 1; k < (n || 1); k++) { var sa = 180 - (180 - e) * k / n, s0 = pt(sa, r), s1 = pt(sa, r + 8); stubs += '<path d="M' + s0.join(",") + "L" + s1.join(",") + '" class="rb-dim"/>'; }
+    return '<svg class="i rb" viewBox="0 0 48 48">' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" class="rb-dim"/>' + stubs +
+      '<path d="M24 47V' + (cy + r) + '"/><polyline points="' + arc.join(" ") + '"/>' +
+      '<path d="M' + out0.join(",") + "L" + out.join(",") + '"/><polygon points="' + head + '"/>' +
+      '<text x="' + cx + '" y="' + (cy + 4.6) + '" text-anchor="middle">' + (n || "") + "</text></svg>";
+  }
+  // ikona manévru (u kruhového objezdu skutečný tvar s číslem výjezdu)
+  function manIcon(m) {
+    if (m && m.rb) return roundaboutSvg(m.rb.n, m.rb.a);
+    return icon(m ? m.type : 0);
+  }
+  // štítek čísla silnice: D a I. třída červeně, E zeleně, ostatní modře
+  function roadBadge(t) {
+    t = String(t).trim();
+    var cls = /^E\s?\d/.test(t) ? "e" : /^D\s?\d/.test(t) || /^\d{1,2}$/.test(t) ? "d" : /^\d{3,5}$/.test(t) ? "b" : null;
+    return cls ? '<span class="rd ' + cls + '">' + t.replace(/\s/, "") + "</span>" : null;
+  }
+  // směrová tabule (návěst) u sjezdů a odboček: zelená dálnice, modrá ostatní
+  function signHtml(m) {
+    var sg = m && m.sign; if (!sg) return "";
+    function txt(list) { return (list || []).map(function (x) { return x.text; }).filter(Boolean); }
+    var num = txt(sg.exit_number_elements), branch = txt(sg.exit_branch_elements), toward = txt(sg.exit_toward_elements), name = txt(sg.exit_name_elements);
+    var badges = [], words = [];
+    branch.concat(toward).forEach(function (t) { var b = roadBadge(t); if (b) { if (badges.indexOf(b) < 0) badges.push(b); } else if (words.indexOf(t) < 0) words.push(t); });
+    name.forEach(function (t) { if (words.indexOf(t) < 0 && !roadBadge(t)) words.push(t); });
+    if (!num.length && !badges.length && !words.length) return "";
+    var green = isMotorwayMan(m); // zelená jen na dálnici, jinak modrá – stejně jako značky
+    function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+    return '<div class="sg ' + (green ? "green" : "blue") + '">' +
+      (num.length ? '<span class="ex">Výjezd ' + esc(num[0]) + "</span>" : "") + badges.join("") +
+      (words.length ? '<span class="tw">' + words.slice(0, 3).map(esc).join(" · ") + "</span>" : "") + "</div>";
   }
   function isEnd(m) { return m.type === 4 || m.type === 5 || m.type === 6; }
 
@@ -1342,7 +1419,7 @@ function startApp() {
       var pts = decode(j.shape), segs = [];
       (j.edges || []).forEach(function (e) {
         var g = groupOf(e.road_class); km[g] += e.length || 0;
-        segs.push({ g: g, pts: pts.slice(e.begin_shape_index, e.end_shape_index + 1), lanes: e.lane_count || 0, main: e.road_class === "motorway" || e.road_class === "trunk" });
+        segs.push({ g: g, pts: pts.slice(e.begin_shape_index, e.end_shape_index + 1), lanes: e.lane_count || 0, main: e.road_class === "motorway" || e.road_class === "trunk", bi: e.begin_shape_index, ei: e.end_shape_index });
       });
       trip.km = km; trip.segs = segs;
     }).catch(function () { trip.km = null; trip.segs = null; });
@@ -1436,13 +1513,25 @@ function startApp() {
         if (t.lanes && mp) t.lanes.forEach(function (x) { if (!lanes && hav(x.p, mp) < 30) lanes = x.lanes; });
         mans.push(Object.assign({}, m, { idx: off + m.begin_shape_index, leg: li, lanes: lanes }));
       });
-      if (t.segs) t.segs.forEach(function (s) { segs.push(s); }); else known = false;
+      if (t.segs) t.segs.forEach(function (s) { segs.push(Object.assign({}, s, { bi: s.bi + off, ei: s.ei + off })); }); else known = false;
       if (t.km) GROUPS.forEach(function (g) { km[g.key] += t.km[g.key]; });
       time += t.summary.time; length += t.summary.length; legEnds.push(pts.length - 1);
     });
     var cum = [0];
     for (var i = 1; i < pts.length; i++) cum.push(cum[i - 1] + hav(pts[i - 1], pts[i]));
     mans.forEach(function (m) { m.at = cum[Math.min(m.idx, cum.length - 1)]; });
+    // jede se k pokynu po dálnici? (kvůli zelené tabuli a pruhům)
+    if (known) mans.forEach(function (m) {
+      var at = Math.max(0, m.idx - 1);
+      for (var q = 0; q < segs.length; q++) { if (segs[q].bi <= at && at <= segs[q].ei) { m.mw = segs[q].g === "motorway"; break; } }
+    });
+    // kruhový objezd: kam vede výjezd vzhledem ke vjezdu (podle směru vjezdu a výjezdu)
+    mans.forEach(function (m, k) {
+      if (m.type !== 26 || m.bearing_before == null) return;
+      for (var j = k + 1; j < mans.length && j < k + 4; j++) {
+        if (mans[j].type === 27 && mans[j].bearing_after != null) { m.rb = { n: m.roundabout_exit_count || 0, a: (mans[j].bearing_after - m.bearing_before + 360) % 360 }; break; }
+      }
+    });
     return { pts: pts, segs: known ? segs : null, mans: mans, time: time, length: length, legEnds: legEnds, cum: cum, km: known ? km : null };
   }
   function buildPlan() { state.plan = makePlan(state.legs, state.legStops); }
@@ -2238,7 +2327,7 @@ function startApp() {
     var inner = el("div", "inner"), ol = el("ol", "steps");
     plan.mans.forEach(function (m) {
       var li = el("li"); li.tabIndex = 0;
-      var ic = el("span", "ico"); ic.innerHTML = icon(m.type);
+      var ic = el("span", "ico"); ic.innerHTML = manIcon(m);
       li.appendChild(ic); li.appendChild(el("span", null, m.instruction)); li.appendChild(el("span", "d", m.length ? fmtKm(m.length) : ""));
       var goTo = function () { var p = plan.pts[m.idx]; if (p) map.flyTo({ center: ll(p), zoom: 16 }); };
       li.addEventListener("click", goTo); li.addEventListener("keydown", function (e) { if (e.key === "Enter") goTo(); });
@@ -2283,7 +2372,7 @@ function startApp() {
     var firstTxt = fixText(first.verbal_pre_transition_instruction || first.instruction);
     if (/Poté|Potom/.test(firstTxt)) nav.spoken["1f"] = true; // další manévr už zazněl v úvodní větě
     say(firstTxt + " Do cíle je " + sayDist(state.plan.length * 1000) + ".");
-    $("b-icon").innerHTML = icon(first.type); $("b-dist").textContent = fmtDist(state.plan.mans[1] ? state.plan.mans[1].at : 0); $("b-text").textContent = first.instruction;
+    $("b-icon").dataset.k = ""; showMan(first, state.plan.mans[1] ? state.plan.mans[1].at : 0);
     if (sim) { nav.timer = setInterval(simTick, 200); }
     else {
       $("b-dist").textContent = "GPS…"; $("b-text").textContent = "Čekám na polohu.";
@@ -2400,7 +2489,7 @@ function startApp() {
   }
   function guidance(along) {
     var plan = state.plan, ms = plan.mans;
-    if (along == null) { $("b-dist").textContent = "Mimo trasu"; $("b-text").textContent = "Přepočítávám trasu…"; $("b-then").hidden = true; return; }
+    if (along == null) { $("b-icon").dataset.k = ""; $("b-dist").textContent = "Mimo trasu"; $("b-text").textContent = "Přepočítávám trasu…"; $("b-then").hidden = true; $("b-sign").hidden = true; return; }
     var k = ms.length - 1;
     for (var i = 1; i < ms.length; i++) { if (ms[i].at > along + 3) { k = i; break; } }
     var m = ms[k], dist = Math.max(0, m.at - along), v = Math.max(nav.speed, 4);
@@ -2413,13 +2502,15 @@ function startApp() {
     var nearD = Math.max(40, v * 7);
     if (!nav.spoken[k + "f"] && dist <= farD && dist > nearD + v * 6 + 40) {
       nav.spoken[k + "f"] = true;
-      say("Za " + sayDist(dist) + " " + lc(fixText(m.verbal_transition_alert_instruction || m.verbal_pre_transition_instruction || m.instruction)));
+      say("Za " + sayDist(dist) + " " + lc(fixText(m.verbal_transition_alert_instruction || m.verbal_pre_transition_instruction || m.instruction)) + laneHint(m));
+      nav.spoken[k + "l"] = !!laneHint(m);
     }
     if (!nav.spoken[k + "n"] && dist <= nearD) {
       nav.spoken[k + "n"] = nav.spoken[k + "f"] = true;
       var txt = fixText(m.verbal_pre_transition_instruction || m.instruction);
+      if (!nav.spoken[k + "l"]) txt += laneHint(m); // pruh, pokud nezazněl už v dálce
       var nx = ms[k + 1];
-      if (nx && !/Poté|Potom/.test(txt) && nx.at - m.at < 250 && !isEnd(nx)) {
+      if (nx && !/Poté|Potom/.test(txt) && nx.at - m.at < 250 && !isEnd(nx) && nx.type !== 27) {
         txt += " Potom " + lc(fixText(nx.verbal_transition_alert_instruction || nx.instruction));
         nav.spoken[(k + 1) + "f"] = true;
       }
@@ -2427,11 +2518,9 @@ function startApp() {
     }
     // pruh nahoře
     renderLanes(m, dist);
-    $("b-icon").innerHTML = icon(m.type);
-    $("b-dist").textContent = fmtDist(dist);
-    $("b-text").textContent = m.instruction;
+    showMan(m, dist);
     var nx2 = ms[k + 1], th = $("b-then");
-    if (nx2 && nx2.at - m.at < 400 && dist < 1500) { th.hidden = false; th.innerHTML = "Potom " + icon(nx2.type); th.appendChild(document.createTextNode(" " + nx2.instruction)); }
+    if (nx2 && !isEnd(nx2) && nx2.type !== 27 && nx2.at - m.at < 400 && dist <= leadDist(m)) { th.hidden = false; th.innerHTML = "<span>Potom</span>" + manIcon(nx2); th.appendChild(document.createTextNode(" " + nx2.instruction)); }
     else th.hidden = true;
     // zbývá
     var rest = timeLeft(plan, along);
@@ -2442,9 +2531,52 @@ function startApp() {
     $("n-time").textContent = "Příjezd " + clock(rest);
     hazardGuidance(along, v);
     if (isEnd(m) && k === ms.length - 1 && dist < 25 && !nav.arrived) {
-      nav.arrived = true; $("b-dist").textContent = "Cíl"; $("b-text").textContent = "Jste v cíli."; $("n-time").textContent = "V cíli";
+      nav.arrived = true; $("b-dist").textContent = "Cíl"; $("b-text").textContent = "Jste v cíli."; $("n-time").textContent = "V cíli"; $("b-sign").hidden = true; $("b-prog").firstChild.style.width = "100%";
       $("ns-km").textContent = "0 m"; $("ns-time").textContent = "0 min"; $("b-lanes").hidden = true;
     }
+  }
+  // předstih: dálnice / sjezdy 2 km, mimo město 1 km, ve městě 400 m (aby se dalo včas zařadit)
+  function leadDist(m) {
+    var v = nav.speed || 0;
+    if ((m.type >= 18 && m.type <= 25) || v > 22) return 2000;
+    if (v > 13) return 1000;
+    return 400;
+  }
+  // je pokyn na dálnici? (zelená tabule) – sjezdy, nájezdy, rozdělení, nebo číslo výjezdu / D-silnice v tabuli
+  function isMotorwayMan(m) {
+    if (!m) return false;
+    if (m.mw) return true; // podle silnice, po které se k pokynu jede
+    var sg = m.sign; if (!sg) return false;
+    if ((sg.exit_number_elements || []).length) return true;
+    return (sg.exit_branch_elements || []).concat(sg.exit_toward_elements || []).some(function (x) { return /^(D|E)\s?\d/.test(x.text || ""); });
+  }
+  // který pruh hlásit hlasem: levý / pravý / prostřední
+  function laneHint(m) {
+    if (!m || !m.lanes || m.lanes.length < 2) return "";
+    var on = [], n = m.lanes.length;
+    m.lanes.forEach(function (l, i) { if (l.v) on.push(i); });
+    if (!on.length || on.length === n) return "";
+    var allLeft = on[on.length - 1] < n / 2, allRight = on[0] >= n / 2;
+    var many = on.length > 1;
+    if (allLeft && on[0] === 0) return many ? " Zařaďte se do levých pruhů." : " Zařaďte se do levého pruhu.";
+    if (allRight && on[on.length - 1] === n - 1) return many ? " Zařaďte se do pravých pruhů." : " Zařaďte se do pravého pruhu.";
+    return " Zařaďte se do prostředního pruhu.";
+  }
+  // hlavní pokyn: ikona, vzdálenost (velká čísla, menší jednotka), text, ukazatel blížení a směrová tabule
+  function showMan(m, dist) {
+    var key = m.idx + "|" + m.type;
+    if ($("b-icon").dataset.k !== key) {
+      $("b-icon").dataset.k = key;
+      $("b-icon").innerHTML = manIcon(m);
+      $("b-icon").className = "bi" + (m.rb ? " sign-" + (isMotorwayMan(m) ? "green" : "blue") : "");
+      $("b-text").textContent = m.instruction;
+      $("b-sign").innerHTML = signHtml(m); $("b-sign").dataset.has = $("b-sign").innerHTML ? "1" : "";
+    }
+    // tabule včas před křižovatkou (podle typu silnice)
+    $("b-sign").hidden = !$("b-sign").dataset.has || dist > leadDist(m);
+    var d = fmtDist(dist), sp = d.lastIndexOf(" ");
+    $("b-dist").innerHTML = '<span class="num">' + d.slice(0, sp) + '</span><span class="unit">' + d.slice(sp + 1) + "</span>";
+    var bar = $("b-prog").firstChild; bar.style.width = Math.max(0, Math.min(100, 100 * (1 - dist / 1000))) + "%";
   }
   // jízdní pruhy u příští křižovatky (šipky; svítí ty, kterými se jede)
   var LANE = { "straight": ["straight"], "none": ["straight"], "right": ["right"], "slight right": ["slight"], "sharp right": ["sharp"],
@@ -2458,9 +2590,10 @@ function startApp() {
   }
   function renderLanes(m, dist) {
     var box = $("b-lanes");
-    if (!m || !m.lanes || dist > 2000 || nav.arrived) { box.hidden = true; box.dataset.k = ""; return; }
+    if (!m || !m.lanes || dist > leadDist(m) || nav.arrived) { box.hidden = true; box.dataset.k = ""; return; }
     if (!box.hidden && box.dataset.k === String(m.idx)) return;
     box.dataset.k = String(m.idx); box.textContent = "";
+    box.className = isMotorwayMan(m) ? "green" : "blue"; // barvy jako na značkách: dálnice zeleně, jinde modře
     m.lanes.forEach(function (ln) {
       var sp = el("span", ln.v ? "on" : ""); sp.innerHTML = laneSvg(ln.d);
       sp.setAttribute("aria-label", ln.v ? "vhodný pruh" : "pruh");

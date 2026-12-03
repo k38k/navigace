@@ -26,7 +26,10 @@ Navigace běží v prohlížeči v telefonu i v počítači. Nemá heslo, odkaz 
 - **Dopravní informace:** kolony, uzavírky, nehody a práce na silnici na trase. Tlačítko „Hledat objížďku“.
 
 ### Při jízdě
-- Nahoře **velká šipka** se vzdáleností k odbočce a **jízdní pruhy** (svítí ty správné; jen tam, kde jsou zapsané v mapě).
+- Nahoře **velká šipka** se vzdáleností k odbočce a ukazatelem, jak se blížíš.
+- **Kruhový objezd** nakreslený jako na návěsti: modrá tabule (na dálnici zelená), cesta kolem objezdu k výjezdu a **číslo výjezdu uprostřed**.
+- **Směrová tabule** u sjezdů a odboček v barvách jako u silnice: **zelená na dálnici, modrá jinde**, s číslem výjezdu, čísly silnic (D a I. třída červeně, E zeleně) a směry.
+- **Jízdní pruhy** jako na značce (modré, na dálnici zelené), správné pruhy svítí bíle. Tabule a pruhy se ukážou **včas**: na dálnici 2 km před sjezdem, mimo město 1 km, ve městě 400 m. Hlas řekne i pruh, třeba „Zařaďte se do pravého pruhu“. Tabule a pruhy jsou jen tam, kde jsou zapsané v mapě.
 - Vlevo **boční panel:** rychlost, kilometry do cíle, zbývající čas a čas příjezdu.
 - **Hlasové pokyny** v češtině, dají se ztlumit.
 - **Upozornění dopředu** na nízký podjezd a omezení hmotnosti (až 1,5 km předem, u nebezpečných míst ještě jednou těsně před nimi).
@@ -107,6 +110,7 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 3. 12. 2026 | Tlačítko „Silnice je zavřená“ za jízdy: zablokuje 500 m / 2 km před vozidlem, hned najde objížďku, možnost vrátit původní trasu |
 | 3. 12. 2026 | Start ukazuje skutečné místo („Moje poloha · Pražská, Pelhřimov“) a upozorní na nepřesnou polohu; na telefonu se poloha ukáže nad panelem |
 | 3. 12. 2026 | Rychlost: objížďka u „Silnice je zavřená“ se počítá už při otevření nabídky (hotová za ~0,1 s od výběru), přepočty za jízdy nečekají na jízdní pruhy |
+| 4. 12. 2026 | Hezčí pokyny: kruhové objezdy s číslem výjezdu, směrové tabule a jízdní pruhy v barvách značek (dálnice zelená, jinde modrá), včas před křižovatkou, pruh i v hlasovém pokynu |
 | 3. 12. 2026 | **Finální kontrola:** výjimka pro převedený provoz jen na dálnici; ověřeny rozměry na skutečných podjezdech (Brno, Opuštěná 3,1 m a Bubeníčkova 3,4 m), trasy bez jednosměrek v protisměru a bez pěších zón; všech 13 sad testů v pořádku |
 
 ---
