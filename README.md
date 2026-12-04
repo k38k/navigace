@@ -1,6 +1,6 @@
 # Navigace pro dodávky a osobní auta
 
-**Odkaz:** https://k38k.github.io/navigace/
+**Odkaz:** https://k38k.pinas.cz
 
 Navigace běží v prohlížeči v telefonu i v počítači. Nemá heslo, odkaz můžeš poslat komukoli.
 
@@ -98,9 +98,9 @@ Klíč se ukládá jen v zařízení. Na novém telefonu nebo počítači ho mus
 
 ## Jak příště požádat o úpravy
 
-1. Otevři v aplikaci Claude novou konverzaci v **Claude Code**.
-2. Vyber prostředí **„navigace“**. Má povolený přístup ke všem službám, které navigace používá, včetně TomTomu.
-3. Napiš, že jde o navigaci v repozitáři **k38k/navigace**, a co chceš změnit.
+1. Otevři v aplikaci Claude konverzaci na svém serveru (stroj **K38K**).
+2. Napiš, že jde o navigaci ve složce **~/server/navigace**, a co chceš změnit.
+3. Úprava je na https://k38k.pinas.cz hned – stačí obnovit stránku. GitHub už se nepoužívá.
 
 Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami a naváže tam, kde jsme skončili.
 
@@ -141,6 +141,7 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 4. 12. 2026 | Pruhy bez textu: pruh, ve kterém se držet, je v bílém rámečku jen se šipkou směru; sloučení pruhů a přibývající pruh na dálnici jako značka 300 m předem; míjený sjezd 300 m předem jen tam, kde je pruh jen pro sjezd; u sjezdů už není tabule s textem |
 | 4. 12. 2026 | Krátké pokyny u sjezdů a nájezdů: „Sjeďte vpravo“, „Držte se vlevo“… bez čísla výjezdu a měst |
 | 4. 12. 2026 | **Aplikace na plochu:** navigace jde nainstalovat do telefonu jako aplikace s vlastní ikonkou; na Androidu po otevření vyskočí lišta „Nainstalovat“, na iPhonu návod; běží i na https://k38k.pinas.cz |
+| 4. 12. 2026 | Navigace běží jen na vlastním serveru (https://k38k.pinas.cz), GitHub se už nepoužívá |
 ---
 
 ## Ověřeno při finální kontrole (3. 12. 2026)

@@ -5,7 +5,8 @@ Přehled pro uživatele je v `README.md`. Po každé úpravě do něj doplň fun
 
 ## Nasazení
 - Celá aplikace je jeden soubor `index.html` (HTML + CSS + JS, bez build kroku) + `sw.js` (paměť mapy: kousky mapy, písma a MapLibre z paměti, styl a stránka nejdřív z internetu; trasy, adresy, doprava a Overpass se neukládají). Registrace jen na https / localhost.
-- GitHub Pages z větve `main` → https://k38k.github.io/navigace/. Uživatel chce změny rovnou živě: commit a push na `main` (zveřejnění trvá ~20 s).
+- Od 4. 12. 2026 běží **jen na serveru uživatele**: složka `~/server/navigace` (Raspberry Pi, kontejner k38k), web https://k38k.pinas.cz (Caddy na portu 80, `~/.config/caddy/Caddyfile`, služba `systemctl --user … caddy`; https dělá Cloudflare Tunnel).
+- **Na GitHub nic neposílat** – uživatel ho už nechce (repo k38k/navigace i GitHub Pages jsou staré, git tu nemá žádný `origin`). Úpravy dělej přímo v `~/server/navigace`, projeví se hned (stačí obnovit stránku); git slouží jen jako místní historie (commit, žádný push).
 - Commity česky.
 
 ## Struktura `index.html`
@@ -62,10 +63,10 @@ TomTom Routing (traffic, cs-CZ, lanes) funguje s klíčem uživatele, ale neumí
 `navigace-vozidla`, `navigace-jas` (ztmavení přes `#dim`), `navigace-trasa`, `navigace-hlas`, `navigace-vzhled`, `navigace-poloha`, `navigace-doprava` (TomTom klíč), `navigace-instalace` (kdy uživatel zavřel lištu instalace, znovu za 7 dní).
 
 ## Testování
-- Cloudové prostředí **„navigace“** má povolené všechny hosty výše (vč. `api.tomtom.com`, `unpkg.com`, `k38k.github.io`).
+- Na serveru není Playwright ani prohlížeč; testy z dřívějška běžely v cloudovém prostředí „navigace“. Tady aspoň `node --check` a ověření přes `curl https://k38k.pinas.cz/…`.
 - Playwright (předinstalovaný): otevři `file:///…/index.html`; na `file:` je k dispozici `window.__t = { state, map, startNav, stopNav, nav() }`.
   Polohu nastav přes `geolocation` + `permissions: ['geolocation']` v kontextu.
 - Dopravu jde testovat podvrženou odpovědí (`page.route('https://api.tomtom.com/**')`) s incidentem z bodů `state.plan.pts`.
 - Jízda nanečisto: `__t.startNav(true)`, posun přes `__t.nav().simAlong`.
-- Z `file:` Overpass hází CORS chyby; to je jen kvůli testu z disku, na GitHub Pages funguje.
+- Z `file:` Overpass hází CORS chyby; to je jen kvůli testu z disku, na webu funguje.
 - Před pushem: `node --check` na vytažený `<script>` a test v prohlížeči (mobil 390×844 i počítač 1280×800).
