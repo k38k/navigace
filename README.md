@@ -1,6 +1,6 @@
 # Navigace pro dodávky a osobní auta
 
-**Odkaz:** https://k38k.pinas.cz
+**Odkaz:** https://k38k.pinas.cz/navigace/
 
 Navigace běží v prohlížeči v telefonu i v počítači. Nemá heslo, odkaz můžeš poslat komukoli.
 
@@ -100,7 +100,7 @@ Klíč se ukládá jen v zařízení. Na novém telefonu nebo počítači ho mus
 
 1. Otevři v aplikaci Claude konverzaci na svém serveru (stroj **K38K**).
 2. Napiš, že jde o navigaci ve složce **~/server/navigace**, a co chceš změnit.
-3. Úprava je na https://k38k.pinas.cz hned – stačí obnovit stránku. GitHub už se nepoužívá.
+3. Úprava je na https://k38k.pinas.cz/navigace/ hned – stačí obnovit stránku. GitHub už se nepoužívá.
 
 Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami a naváže tam, kde jsme skončili.
 
@@ -142,6 +142,7 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 4. 12. 2026 | Krátké pokyny u sjezdů a nájezdů: „Sjeďte vpravo“, „Držte se vlevo“… bez čísla výjezdu a měst |
 | 4. 12. 2026 | **Aplikace na plochu:** navigace jde nainstalovat do telefonu jako aplikace s vlastní ikonkou; na Androidu po otevření vyskočí lišta „Nainstalovat“, na iPhonu návod; běží i na https://k38k.pinas.cz |
 | 4. 12. 2026 | Navigace běží jen na vlastním serveru (https://k38k.pinas.cz), GitHub se už nepoužívá |
+| 4. 12. 2026 | Navigace se přestěhovala na https://k38k.pinas.cz/navigace/; na hlavní adrese je úvodní stránka s dlaždicemi |
 ---
 
 ## Ověřeno při finální kontrole (3. 12. 2026)

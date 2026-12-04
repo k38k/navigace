@@ -5,7 +5,8 @@ Přehled pro uživatele je v `README.md`. Po každé úpravě do něj doplň fun
 
 ## Nasazení
 - Celá aplikace je jeden soubor `index.html` (HTML + CSS + JS, bez build kroku) + `sw.js` (paměť mapy: kousky mapy, písma a MapLibre z paměti, styl a stránka nejdřív z internetu; trasy, adresy, doprava a Overpass se neukládají). Registrace jen na https / localhost.
-- Od 4. 12. 2026 běží **jen na serveru uživatele**: složka `~/server/navigace` (Raspberry Pi, kontejner k38k), web https://k38k.pinas.cz (Caddy na portu 80, `~/.config/caddy/Caddyfile`, služba `systemctl --user … caddy`; https dělá Cloudflare Tunnel).
+- Od 4. 12. 2026 běží **jen na serveru uživatele**: složka `~/server/navigace` (Raspberry Pi, kontejner k38k), web **https://k38k.pinas.cz/navigace/** (na `/` je úvodní stránka s dlaždicemi ze `~/server/web/index.html`; Caddy na portu 80 – `handle_path /navigace/*`, `~/.config/caddy/Caddyfile`, služba `systemctl --user … caddy`; https dělá Cloudflare Tunnel).
+- V aplikaci používej jen relativní cesty (`sw.js`, `icon-192.png`, `./`), protože běží v podsložce.
 - **Na GitHub nic neposílat** – uživatel ho už nechce (repo k38k/navigace i GitHub Pages jsou staré, git tu nemá žádný `origin`). Úpravy dělej přímo v `~/server/navigace`, projeví se hned (stačí obnovit stránku); git slouží jen jako místní historie (commit, žádný push).
 - Commity česky.
 
