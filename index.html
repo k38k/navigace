@@ -91,7 +91,7 @@ svg.i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor;
   background: var(--panel);
   display: flex; flex-direction: column; overflow: hidden;
 }
-#panel .scroll { overflow-y: auto; flex: 1; min-height: 0; padding: calc(18px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 16px; overscroll-behavior: contain; }
+#panel .scroll { overflow-anchor: none; overflow-y: auto; flex: 1; min-height: 0; padding: calc(18px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 16px; overscroll-behavior: contain; }
 .collapsible { display: flex; flex-direction: column; gap: 16px; }
 .handle { display: none; }
 .head { display: flex; align-items: center; gap: 10px; }
@@ -1511,9 +1511,10 @@ function startApp() {
     $("veh-chip-t").textContent = p.car ? p.name : p.name + " · " + n(num("h") || "?") + " m · " + n(num("t") || "?") + " t";
   }
   $("profile").addEventListener("change", function () { vehicles.current = this.value; save("navigace-vozidla", vehicles); applyProfile(); autoRoute(); });
+  var dimT = null; // přepočet až 1,2 s po poslední změně rozměru (šipky nahoru/dolů by jinak přepočítávaly a panel skákal)
   dimIds.forEach(function (id) { $(id).addEventListener("change", function () {
     if (id === "t" && num("t") > 5) { $("t").value = 5; toast("Hmotnost jde zadat nejvýš 5 t."); }
-    updateVehSummary(); autoRoute();
+    updateVehSummary(); clearTimeout(dimT); dimT = setTimeout(autoRoute, 1200);
   }); });
   $("psave").addEventListener("click", function () {
     var name = $("pname").value.trim();
@@ -1534,6 +1535,19 @@ function startApp() {
   $("help-btn").addEventListener("click", function () { $("help").hidden = false; $("help").scrollTop = 0; });
   $("help-close").addEventListener("click", function () { $("help").hidden = true; });
   $("veh-chip").addEventListener("click", function () { $("panel").classList.remove("min"); $("veh-box").open = true; $("veh-box").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+  // ---------- klid v panelu při psaní ----------
+  // Když se nad polem, do kterého píšeš, změní shrnutí trasy (#out), posune se panel o stejný kus zpět – pole neuskočí.
+  function editing() { var a = document.activeElement; return !!(a && a !== document.body && $("panel").contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)); }
+  $("panel").addEventListener("focusin", function () { if (editing()) $("panel").classList.remove("short"); });
+  if (window.ResizeObserver) (function () {
+    var sc = document.querySelector("#panel .scroll"), out = $("out"), last = out.offsetHeight;
+    new ResizeObserver(function () {
+      var h = out.offsetHeight, d = h - last; last = h;
+      var a = document.activeElement;
+      if (d && editing() && (out.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING)) sc.scrollTop += d;
+    }).observe(out);
+  })();
+
   // ---------- možnosti trasy ----------
   var ROAD_KEYS = ["motorway", "primary", "secondary", "tertiary"];
   var routeOpts = load("navigace-trasa") || { mode: "main", roads: { motorway: true, primary: true, secondary: true, tertiary: true }, avoid: { toll: false, ferry: false, unpaved: true } };
@@ -2839,7 +2853,7 @@ function startApp() {
     // i ostatní nabízené trasy, ať jsou vidět všechny možnosti
     if (state.showAlts && state.legs.length === 1) state.legs[0].trips.forEach(function (t) { t.pts.forEach(function (p) { b.extend([p[1], p[0]]); }); });
     var mobile = window.innerWidth <= 760;
-    if (mobile) $("panel").classList.add("short"); // menší panel, větší mapa
+    if (mobile && !editing()) $("panel").classList.add("short"); // menší panel, větší mapa (ne když v panelu něco píšeš – skákalo by to)
     var ph = $("panel").offsetHeight;
     map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 }); // starý okraj by se přičetl a trasa by se „nevešla“
     map.fitBounds(b, { padding: mobile ? { top: 40, bottom: Math.min(ph, window.innerHeight * .62) + 20, left: 30, right: 30 } : { top: 50, bottom: 50, left: 50, right: 70 }, duration: 700, bearing: 0, pitch: 0 });

@@ -143,6 +143,7 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 4. 12. 2026 | **Aplikace na plochu:** navigace jde nainstalovat do telefonu jako aplikace s vlastní ikonkou; na Androidu po otevření vyskočí lišta „Nainstalovat“, na iPhonu návod; běží i na https://k38k.pinas.cz |
 | 4. 12. 2026 | Navigace běží jen na vlastním serveru (https://k38k.pinas.cz), GitHub se už nepoužívá |
 | 4. 12. 2026 | Navigace se přestěhovala na https://k38k.pinas.cz/navigace/; na hlavní adrese je úvodní stránka s dlaždicemi |
+| 4. 12. 2026 | Oprava: při psaní rozměrů vozidla (i šipkami) už panel neskáče nahoru a dolů; trasa se přepočítá až chvilku po poslední změně |
 ---
 
 ## Ověřeno při finální kontrole (3. 12. 2026)
