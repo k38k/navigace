@@ -335,6 +335,8 @@ svg.rb text { font: 900 10px var(--font-display); fill: #1f4fa3; stroke: none; }
 .slider-row input[type=range] { width: 100%; height: 36px; accent-color: var(--accent); }
 .bt-steps { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; font-size: 14px; }
 details.bt-help { background: var(--panel); }
+#set-box > .inner > details.box { background: var(--panel); }
+#set-box > .inner > details.box details.bt-help { background: var(--panel-2); }
 /* ztmavení obrazovky (jas) – nad vším, ale propouští dotyky */
 #dim { position: fixed; inset: 0; z-index: 200; background: #000; opacity: 0; pointer-events: none; }
 /* výstraha jízdy v protisměru – přes celou obrazovku, bliká */
@@ -572,6 +574,9 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
 
       <div id="out" class="result" aria-live="polite"></div>
 
+      <details class="box" id="set-box">
+        <summary>⚙️ Nastavení <span class="sum-r">vozidlo, zvuk, vzhled, hlas</span></summary>
+        <div class="inner">
       <details class="box" id="veh-box">
         <summary>Vozidlo <span class="sum-r" id="veh-sum"></span></summary>
         <div class="inner">
@@ -682,6 +687,8 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
           <p class="hint" id="voice-note"></p>
         </div>
       </details>
+        </div>
+      </details>
     </div>
   </div>
 </div>
@@ -726,7 +733,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
   <details><summary>🚐 Vozidlo a rozměry</summary><div class="hc">
     <p>Navigace vede trasu podle výšky, šířky a hmotnosti tvého vozidla – vynechá nízké mosty, úzká místa a mosty s nižší nosností.</p>
     <ol>
-      <li>V panelu otevři <b>Vozidlo</b> (nebo ťukni nahoře na tlačítko s autíčkem).</li>
+      <li>V panelu otevři <b>Nastavení → Vozidlo</b> (nebo ťukni nahoře na tlačítko s autíčkem).</li>
       <li>Vyplň výšku (i s nástavbou a nosičem), šířku (bez zrcátek) a hmotnost s nákladem.</li>
       <li>Napiš název a ťukni na <b>Uložit vozidlo</b>. Navigace si ho pamatuje.</li>
     </ol>
@@ -750,7 +757,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
     </ul>
   </div></details>
   <details><summary>🚦 Kolony, uzavírky a objížďky</summary><div class="hc">
-    <p>Potřebují bezplatný <b>klíč TomTom</b> (postup je v panelu ve „Vzhled a doprava“).</p>
+    <p>Potřebují bezplatný <b>klíč TomTom</b> (postup je v panelu v <b>Nastavení → Vzhled a doprava</b>).</p>
     <ul>
       <li>Barvy na trase: <span class="tag" style="background:#eab308;color:#111">žlutá</span> pomalý provoz, <span class="tag" style="background:#f97316;color:#fff">oranžová</span> kolona, <span class="tag" style="background:#dc2626;color:#fff">červená</span> stojí, <span class="tag" style="background:#7f1d1d;color:#fff">tmavě červená</span> uzavřeno.</li>
       <li>Provoz se kontroluje každé 3 minuty. Asi 30 km před kolonou nebo uzavírkou navigace spočítá objížďku a ukáže ji na mapě (fialově) i s porovnáním času a kilometrů.</li>
@@ -760,9 +767,9 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
   </div></details>
   <details><summary>🔊 Zvuk, Bluetooth a obrazovka</summary><div class="hc">
     <ul>
-      <li>Hlasitost a jas nastavíš v panelu v <b>„Zvuk a jas“</b>. Je tam i postup, jak pustit hlas do autorádia přes Bluetooth.</li>
+      <li>Hlasitost a jas nastavíš v panelu v <b>Nastavení → Zvuk a jas</b>. Je tam i postup, jak pustit hlas do autorádia přes Bluetooth.</li>
       <li>Za jízdy navigace drží obrazovku rozsvícenou. Dej telefon do <b>držáku</b> a na <b>nabíječku</b>.</li>
-      <li>Den a noc se přepínají samy podle slunce (lze změnit ve „Vzhled a doprava“).</li>
+      <li>Den a noc se přepínají samy podle slunce (lze změnit v Nastavení → Vzhled a doprava).</li>
     </ul>
   </div></details>
   <details><summary>💡 Tipy</summary><div class="hc">
@@ -1534,7 +1541,7 @@ function startApp() {
   });
   $("help-btn").addEventListener("click", function () { $("help").hidden = false; $("help").scrollTop = 0; });
   $("help-close").addEventListener("click", function () { $("help").hidden = true; });
-  $("veh-chip").addEventListener("click", function () { $("panel").classList.remove("min"); $("veh-box").open = true; $("veh-box").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+  $("veh-chip").addEventListener("click", function () { $("panel").classList.remove("min"); $("set-box").open = true; $("veh-box").open = true; $("veh-box").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
   // ---------- klid v panelu při psaní ----------
   // Když se nad polem, do kterého píšeš, změní shrnutí trasy (#out), posune se panel o stejný kus zpět – pole neuskočí.
   function editing() { var a = document.activeElement; return !!(a && a !== document.body && $("panel").contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)); }
@@ -2496,7 +2503,7 @@ function startApp() {
       setSrc("tr", { type: "FeatureCollection", features: f });
     });
   }
-  function openLook() { $("panel").classList.remove("min"); $("look-box").open = true; $("look-box").scrollIntoView({ behavior: "smooth", block: "nearest" }); $("tt-key").focus(); }
+  function openLook() { $("panel").classList.remove("min"); $("set-box").open = true; $("look-box").open = true; $("look-box").scrollIntoView({ behavior: "smooth", block: "nearest" }); $("tt-key").focus(); }
   function renderTraffic() {
     var box = $("tr-box"); if (!box) return;
     var plan = state.plan; box.textContent = "";

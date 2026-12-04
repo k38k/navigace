@@ -12,13 +12,16 @@ Navigace běží v prohlížeči v telefonu i v počítači. Nemá heslo, odkaz 
 
 ### Nápověda přímo v aplikaci
 - Kulaté tlačítko **„?“** nahoře vedle vozidla otevře nápovědu přes celou obrazovku: jak začít, vozidlo, za jízdy, mosty a varování, kolony a objížďky, zvuk a Bluetooth, tipy. Zavře se tlačítkem „Zavřít“.
-- V nastavení **Vozidlo** je rozbalovací návod „Jak založit vlastní vozidlo“ (co změřit, kam co napsat, jak uložit).
-- Ve **„Vzhled a doprava“** je návod krok za krokem „Jak získat klíč zdarma“ s odkazem na stránky TomTomu.
+- V **Nastavení → Vozidlo** je rozbalovací návod „Jak založit vlastní vozidlo“ (co změřit, kam co napsat, jak uložit).
+- V **Nastavení → Vzhled a doprava** je návod krok za krokem „Jak získat klíč zdarma“ s odkazem na stránky TomTomu.
 
 ### Aplikace na plochu
 - Po otevření stránky v telefonu (Android, Chrome) vyskočí dole lišta **„Nainstalovat Navigaci“** – jedno ťuknutí a navigace má na ploše vlastní ikonku (zelená se šipkou) a otevírá se přes celou obrazovku jako normální aplikace. „Teď ne“ lištu schová na týden.
 - Na iPhonu lišta ukáže návod: v Safari **Sdílet → Přidat na plochu**.
 - V nainstalované aplikaci ani za jízdy se lišta neukazuje. Aplikace se aktualizuje sama.
+
+### Nastavení
+- Vozidlo, Zvuk a jas, Vzhled a doprava a Hlasové pokyny jsou schované v jedné složce **⚙️ Nastavení** dole v panelu, ať nepřekáží. Tlačítko s autíčkem nahoře ji otevře rovnou u vozidla.
 
 ### Plánování trasy
 - **Start se vyplní sám** podle polohy telefonu a napíše se i skutečné místo, třeba „Moje poloha · Pražská, Pelhřimov“, takže hned vidíš, odkud navigace počítá. Když je poloha jen přibližná (telefon nemá GPS), napíše „přibližně, ±2 km“ a poradí zapnout přesnou polohu. Ručně zadaný start se nepřepíše.
@@ -77,7 +80,7 @@ Kolony a uzavírky bere navigace z TomTomu. Potřebuje k tomu **bezplatný klí�
 
 1. Přihlas se na https://developer.tomtom.com/ (účet už máš).
 2. Klíč najdeš v **Dashboard → Keys**. Je to řada 32 písmen a čísel **bez pomlček**. Číslo s pomlčkami (ID) to není.
-3. V navigaci otevři **Vzhled a doprava**, vlož klíč a dej **Uložit**.
+3. V navigaci otevři **Nastavení → Vzhled a doprava**, vlož klíč a dej **Uložit**.
 
 Klíč se ukládá jen v zařízení. Na novém telefonu nebo počítači ho musíš vložit znovu. Do kódu stránky ho nedávej, stránka je veřejná.
 
@@ -144,6 +147,7 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 4. 12. 2026 | Navigace běží jen na vlastním serveru (https://k38k.pinas.cz), GitHub se už nepoužívá |
 | 4. 12. 2026 | Navigace se přestěhovala na https://k38k.pinas.cz/navigace/; na hlavní adrese je úvodní stránka s dlaždicemi |
 | 4. 12. 2026 | Oprava: při psaní rozměrů vozidla (i šipkami) už panel neskáče nahoru a dolů; trasa se přepočítá až chvilku po poslední změně |
+| 4. 12. 2026 | Jedna složka **⚙️ Nastavení** pod pokyny na trase: uvnitř Vozidlo, Zvuk a jas, Vzhled a doprava, Hlasové pokyny – panel je přehlednější |
 ---
 
 ## Ověřeno při finální kontrole (3. 12. 2026)

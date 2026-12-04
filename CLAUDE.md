@@ -59,6 +59,7 @@ TomTom Routing (traffic, cs-CZ, lanes) funguje s klíčem uživatele, ale neumí
 
 - Instalace jako aplikace (4. 12. 2026): `manifest.webmanifest`, ikony `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` (zelený čtverec s bílou šipkou, i maskable). `beforeinstallprompt` se zachytí už v `<head>` (`window.__instal`, událost `instal-ok`), lišta `#inst` (sekce „instalace jako aplikace“) nabídne „Nainstalovat“; na iPhonu jen návod Sdílet → Přidat na plochu. V nainstalované aplikaci a za jízdy se lišta neukazuje.
 - Klid v panelu (4. 12. 2026): změna rozměru vozidla přepočítá trasu až 1,2 s po poslední změně (`dimT`); `editing()` = fokus v poli panelu → `fitRoute` nepřidá `#panel.short` a `focusin` ho sundá; `ResizeObserver` na `#out` posune `.scroll` o změnu výšky, když se píše do pole pod `#out` (`overflow-anchor: none`, ať se to nesčítá s prohlížečem).
+- Nastavení (4. 12. 2026): `#veh-box`, `#sound-box`, `#look-box`, `#voice-box` jsou uvnitř `details#set-box` („⚙️ Nastavení“, pod `#out`). Kdo otvírá vnitřní sekci kódem, musí otevřít i `#set-box` (`veh-chip`, `openLook`).
 - Nápověda: tlačítko `#help-btn` („?“ v `.head`) → `#help` (celá obrazovka, `details` sekce, `#help-close`); návody `#veh-help` (ve `#veh-box`) a `#tt-help` (ve `#look-box`). Při změně ovládání uprav i texty nápovědy.
 
 ## localStorage
