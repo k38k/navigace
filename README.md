@@ -134,6 +134,7 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 
 | 3. 12. 2026 | **Nápověda v aplikaci:** tlačítko „?“ s celým návodem, návod na založení vlastního vozidla a na získání klíče TomTom |
 | 4. 12. 2026 | Pruhy bez textu: pruh, ve kterém se držet, je v bílém rámečku jen se šipkou směru; sloučení pruhů a přibývající pruh na dálnici jako značka 300 m předem; míjený sjezd 300 m předem jen tam, kde je pruh jen pro sjezd; u sjezdů už není tabule s textem |
+| 4. 12. 2026 | Krátké pokyny u sjezdů a nájezdů: „Sjeďte vpravo“, „Držte se vlevo“… bez čísla výjezdu a měst |
 ---
 
 ## Ověřeno při finální kontrole (3. 12. 2026)

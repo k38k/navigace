@@ -3118,7 +3118,7 @@ function startApp() {
     renderLanes(m, dist, along);
     showMan(m, dist);
     var nx2 = ms[k + 1], th = $("b-then");
-    if (nx2 && !isEnd(nx2) && nx2.type !== 27 && nx2.at - m.at < 400 && dist <= leadDist(m)) { th.hidden = false; th.innerHTML = "<span>Potom</span>" + manIcon(nx2); th.appendChild(document.createTextNode(" " + nx2.instruction)); }
+    if (nx2 && !isEnd(nx2) && nx2.type !== 27 && nx2.at - m.at < 400 && dist <= leadDist(m)) { th.hidden = false; th.innerHTML = "<span>Potom</span>" + manIcon(nx2); th.appendChild(document.createTextNode(" " + shortText(nx2))); }
     else th.hidden = true;
     // zbývá
     var rest = timeLeft(plan, along);
@@ -3160,6 +3160,20 @@ function startApp() {
     if (allRight && on[on.length - 1] === n - 1) return many ? " Zařaďte se do pravých pruhů." : " Zařaďte se do pravého pruhu.";
     return " Zařaďte se do prostředního pruhu.";
   }
+  // sjezdy, nájezdy a rozdělení dálnice: krátce, bez čísla výjezdu a měst (směr ukazuje šipka a pruh)
+  function shortText(m) {
+    var t = m.type, onMw = isMotorwayMan(m);
+    if (t === 20 || ((t === 18) && onMw)) return "Sjeďte vpravo";
+    if (t === 21 || ((t === 19) && onMw)) return "Sjeďte vlevo";
+    if (t === 17) return "Najeďte rovně";
+    if (t === 18) return "Vpravo na nájezd";
+    if (t === 19) return "Vlevo na nájezd";
+    if (t === 22) return "Pokračujte rovně";
+    if (t === 23) return "Držte se vpravo";
+    if (t === 24) return "Držte se vlevo";
+    if (t === 25) return "Připojte se";
+    return m.instruction;
+  }
   // hlavní pokyn: ikona, vzdálenost (velká čísla, menší jednotka), text, ukazatel blížení a směrová tabule
   function showMan(m, dist) {
     var key = m.idx + "|" + m.type;
@@ -3167,7 +3181,7 @@ function startApp() {
       $("b-icon").dataset.k = key;
       $("b-icon").innerHTML = manIcon(m);
       $("b-icon").className = "bi" + (m.rb ? " sign-" + (isMotorwayMan(m) ? "green" : "blue") : "");
-      $("b-text").textContent = m.instruction;
+      $("b-text").textContent = shortText(m);
       $("b-sign").innerHTML = signHtml(m); $("b-sign").dataset.has = $("b-sign").innerHTML ? "1" : "";
     }
     // tabule včas před křižovatkou (podle typu silnice)
