@@ -66,7 +66,7 @@ TomTom Routing (traffic, cs-CZ, lanes) funguje s klíčem uživatele, ale neumí
 `navigace-vozidla`, `navigace-jas` (ztmavení přes `#dim`), `navigace-trasa`, `navigace-hlas`, `navigace-vzhled`, `navigace-poloha`, `navigace-doprava` (TomTom klíč), `navigace-instalace` (kdy uživatel zavřel lištu instalace, znovu za 7 dní).
 
 ## Testování
-- Na serveru není Playwright ani prohlížeč; testy z dřívějška běžely v cloudovém prostředí „navigace“. Tady aspoň `node --check` a ověření přes `curl https://k38k.pinas.cz/…`.
+- Prohlížeč na serveru (bez sudo): Chromium rozbalený z .deb balíčků do `~/.local/chromium/root` (spouštěč `~/.local/bin/chromium-local`). Playwright: `playwright-core` (nainstaluj do scratchpadu) + `executablePath` a `LD_LIBRARY_PATH` jako v `testy/telefon-trasa.js` (`node testy/telefon-trasa.js <složka s node_modules> <kam snímky>`: telefon 390×844, poloha Pelhřimov, cíl Jihlava). Snímky pro uživatele ukládej do `~/server/snimky/`.
 - Playwright (předinstalovaný): otevři `file:///…/index.html`; na `file:` je k dispozici `window.__t = { state, map, startNav, stopNav, nav() }`.
   Polohu nastav přes `geolocation` + `permissions: ['geolocation']` v kontextu.
 - Dopravu jde testovat podvrženou odpovědí (`page.route('https://api.tomtom.com/**')`) s incidentem z bodů `state.plan.pts`.
