@@ -15,6 +15,11 @@ Navigace běží v prohlížeči v telefonu i v počítači. Nemá heslo, odkaz 
 - V nastavení **Vozidlo** je rozbalovací návod „Jak založit vlastní vozidlo“ (co změřit, kam co napsat, jak uložit).
 - Ve **„Vzhled a doprava“** je návod krok za krokem „Jak získat klíč zdarma“ s odkazem na stránky TomTomu.
 
+### Aplikace na plochu
+- Po otevření stránky v telefonu (Android, Chrome) vyskočí dole lišta **„Nainstalovat Navigaci“** – jedno ťuknutí a navigace má na ploše vlastní ikonku (zelená se šipkou) a otevírá se přes celou obrazovku jako normální aplikace. „Teď ne“ lištu schová na týden.
+- Na iPhonu lišta ukáže návod: v Safari **Sdílet → Přidat na plochu**.
+- V nainstalované aplikaci ani za jízdy se lišta neukazuje. Aplikace se aktualizuje sama.
+
 ### Plánování trasy
 - **Start se vyplní sám** podle polohy telefonu a napíše se i skutečné místo, třeba „Moje poloha · Pražská, Pelhřimov“, takže hned vidíš, odkud navigace počítá. Když je poloha jen přibližná (telefon nemá GPS), napíše „přibližně, ±2 km“ a poradí zapnout přesnou polohu. Ručně zadaný start se nepřepíše.
 - Cíl zadáš napsáním adresy. **„+ Přidat zastávku“** přidá další bod na konec (dosavadní cíl se stane zastávkou), celkem až 10 bodů (A–J).
@@ -135,6 +140,7 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 3. 12. 2026 | **Nápověda v aplikaci:** tlačítko „?“ s celým návodem, návod na založení vlastního vozidla a na získání klíče TomTom |
 | 4. 12. 2026 | Pruhy bez textu: pruh, ve kterém se držet, je v bílém rámečku jen se šipkou směru; sloučení pruhů a přibývající pruh na dálnici jako značka 300 m předem; míjený sjezd 300 m předem jen tam, kde je pruh jen pro sjezd; u sjezdů už není tabule s textem |
 | 4. 12. 2026 | Krátké pokyny u sjezdů a nájezdů: „Sjeďte vpravo“, „Držte se vlevo“… bez čísla výjezdu a měst |
+| 4. 12. 2026 | **Aplikace na plochu:** navigace jde nainstalovat do telefonu jako aplikace s vlastní ikonkou; na Androidu po otevření vyskočí lišta „Nainstalovat“, na iPhonu návod; běží i na https://k38k.pinas.cz |
 ---
 
 ## Ověřeno při finální kontrole (3. 12. 2026)

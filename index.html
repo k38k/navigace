@@ -8,6 +8,10 @@
 <meta name="theme-color" content="#0f5a43">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Navigace">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="preconnect" href="https://valhalla1.openstreetmap.de" crossorigin>
 <link rel="preconnect" href="https://photon.komoot.io" crossorigin>
@@ -16,6 +20,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script>
+// nabídka instalace aplikace (Android/Chrome) může přijít dřív, než se spustí aplikace – zachytit ji hned
+window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.__instal = e; document.dispatchEvent(new Event("instal-ok")); });
+</script>
 <script>
 // vzhled hned při načtení (ať stránka neblikne): uložená volba, jinak odhad podle hodiny; přesně podle slunce ho pak nastaví aplikace
 (function () {
@@ -348,6 +356,17 @@ details.bt-help { background: var(--panel); }
   border: 0; border-radius: 18px; padding: 18px 24px; min-height: 60px; background: var(--accent); color: var(--accent-fg);
   font: 800 18px var(--font-display); box-shadow: var(--shadow); max-width: calc(100% - 32px);
 }
+#inst {
+  position: fixed; z-index: 42; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  width: min(440px, calc(100% - 24px)); background: var(--panel); color: var(--fg); border-radius: var(--r); box-shadow: var(--shadow);
+  padding: 14px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+}
+#inst img { width: 48px; height: 48px; border-radius: 12px; flex: none; }
+#inst .it { flex: 1 1 200px; min-width: 0; font-size: 15px; line-height: 1.35; }
+#inst .it b { display: block; font: 800 17px var(--font-display); }
+#inst .ib { display: flex; gap: 8px; width: 100%; }
+#inst .ib .btn { flex: 1; }
+body.nav #inst { display: none; }
 #toast {
   position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); bottom: calc(100px + env(safe-area-inset-bottom, 0px));
   background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 14px; box-shadow: var(--shadow); max-width: calc(100% - 32px);
@@ -696,6 +715,14 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
     </ol>
     <p>Mezizastávku přidáš tlačítkem <b>Přidat zastávku</b>, pořadí bodů změníš tažením za tři čárky vpravo u bodu. <b>Nová trasa</b> vše smaže, <b>Prohodit</b> otočí směr.</p>
   </div></details>
+  <details><summary>📲 Navigace jako aplikace</summary><div class="hc">
+    <p>Navigaci si můžeš dát na plochu telefonu jako aplikaci – pak se otevře jedním ťuknutím přes celou obrazovku.</p>
+    <ul>
+      <li><b>Android:</b> po otevření stránky vyskočí dole lišta – ťukni na <b>Nainstalovat</b>. Když ji zavřeš, objeví se zase za týden; jinak v menu prohlížeče (⋮) zvol <b>Nainstalovat aplikaci</b> / <b>Přidat na plochu</b>.</li>
+      <li><b>iPhone:</b> v Safari ťukni na <b>Sdílet</b> (čtvereček se šipkou) a pak <b>Přidat na plochu</b>.</li>
+    </ul>
+    <p>Aplikace se aktualizuje sama, stejně jako stránka.</p>
+  </div></details>
   <details><summary>🚐 Vozidlo a rozměry</summary><div class="hc">
     <p>Navigace vede trasu podle výšky, šířky a hmotnosti tvého vozidla – vynechá nízké mosty, úzká místa a mosty s nižší nosností.</p>
     <ol>
@@ -787,6 +814,11 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
   <button class="btn sec" id="blk-no">Zrušit</button>
 </div>
 <button id="blk-undo" hidden>↶ Vrátit původní trasu</button>
+<div id="inst" hidden role="dialog" aria-labelledby="inst-t">
+  <img src="icon-192.png" alt="">
+  <div class="it"><b id="inst-t">Nainstalovat Navigaci</b><span id="inst-x">Přidá se na plochu jako aplikace – otevře se jedním ťuknutím, přes celou obrazovku.</span></div>
+  <div class="ib"><button class="btn sec small" id="inst-no">Teď ne</button><button class="btn go small" id="inst-yes">Nainstalovat</button></div>
+</div>
 <div id="toast" hidden role="status"></div>
 <div id="dim" aria-hidden="true"></div>
 <button id="map-fix" hidden>Obnovit mapu</button>
@@ -3420,6 +3452,30 @@ function startApp() {
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
   }
+
+  // ---------- instalace jako aplikace ----------
+  (function () {
+    var KEY = "navigace-instalace", box = $("inst");
+    var installed = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    function later() { try { return Date.now() - (+localStorage.getItem(KEY) || 0) < 7 * 864e5; } catch (e) { return false; } }
+    function show() { if (!installed && !later()) box.hidden = false; }
+    if (installed) return;
+    $("inst-no").addEventListener("click", function () { box.hidden = true; try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {} });
+    $("inst-yes").addEventListener("click", function () {
+      var e = window.__instal;
+      if (!e) { box.hidden = true; return; }
+      e.prompt();
+      e.userChoice.then(function (r) { window.__instal = null; box.hidden = true; if (r.outcome !== "accepted") try { localStorage.setItem(KEY, String(Date.now())); } catch (x) {} });
+    });
+    window.addEventListener("appinstalled", function () { box.hidden = true; installed = true; toast("Navigace je na ploše 👍"); });
+    if (window.__instal) show(); else document.addEventListener("instal-ok", show);
+    if (ios) { // iPhone neumí tlačítko „Nainstalovat“, jen návod
+      $("inst-x").innerHTML = "Ťukni dole na <b style=\"display:inline;font:inherit;font-weight:700\">Sdílet</b> (čtvereček se šipkou) a pak na <b style=\"display:inline;font:inherit;font-weight:700\">Přidat na plochu</b>.";
+      $("inst-yes").hidden = true; $("inst-no").textContent = "Rozumím";
+      setTimeout(show, 1500);
+    }
+  })();
 
   // ---------- start ----------
   if (location.protocol === "file:") window.__t = { state: state, map: map, startNav: startNav, stopNav: stopNav, nav: function () { return nav; }, wrongWayCheck: wrongWayCheck, wwResult: wwResult, blockAhead: blockAhead, avoid: function () { return lowAvoid; } }; // jen pro testy z disku

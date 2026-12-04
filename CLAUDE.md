@@ -55,10 +55,11 @@ TomTom Routing (traffic, cs-CZ, lanes) funguje s klíčem uživatele, ale neumí
 - Náklaďáky a kamiony uživatel nechce (3. 12. 2026): předvolby jen `car` a `van`, vlastní vozidla mají `h`, `w`, `t` (hmotnost max 5 t, délka zrušena). Trasa vždy `auto`; rozměry pro podjezdy a tonáž z `costing().dims`. Zákazy pro nákladní auta se nehlídají, uživatel jako dodávka smí projet.
 - Musí zůstat: vynechání II./III. tříd a nezpevněných cest, rozměry vozidla.
 
+- Instalace jako aplikace (4. 12. 2026): `manifest.webmanifest`, ikony `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` (zelený čtverec s bílou šipkou, i maskable). `beforeinstallprompt` se zachytí už v `<head>` (`window.__instal`, událost `instal-ok`), lišta `#inst` (sekce „instalace jako aplikace“) nabídne „Nainstalovat“; na iPhonu jen návod Sdílet → Přidat na plochu. V nainstalované aplikaci a za jízdy se lišta neukazuje.
 - Nápověda: tlačítko `#help-btn` („?“ v `.head`) → `#help` (celá obrazovka, `details` sekce, `#help-close`); návody `#veh-help` (ve `#veh-box`) a `#tt-help` (ve `#look-box`). Při změně ovládání uprav i texty nápovědy.
 
 ## localStorage
-`navigace-vozidla`, `navigace-jas` (ztmavení přes `#dim`), `navigace-trasa`, `navigace-hlas`, `navigace-vzhled`, `navigace-poloha`, `navigace-doprava` (TomTom klíč).
+`navigace-vozidla`, `navigace-jas` (ztmavení přes `#dim`), `navigace-trasa`, `navigace-hlas`, `navigace-vzhled`, `navigace-poloha`, `navigace-doprava` (TomTom klíč), `navigace-instalace` (kdy uživatel zavřel lištu instalace, znovu za 7 dní).
 
 ## Testování
 - Cloudové prostředí **„navigace“** má povolené všechny hosty výše (vč. `api.tomtom.com`, `unpkg.com`, `k38k.github.io`).
