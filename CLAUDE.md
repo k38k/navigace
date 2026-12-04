@@ -7,7 +7,7 @@ Přehled pro uživatele je v `README.md`. Po každé úpravě do něj doplň fun
 - Celá aplikace je jeden soubor `index.html` (HTML + CSS + JS, bez build kroku) + `sw.js` (paměť mapy: kousky mapy, písma a MapLibre z paměti, styl a stránka nejdřív z internetu; trasy, adresy, doprava a Overpass se neukládají). Registrace jen na https / localhost.
 - Od 4. 12. 2026 běží **jen na serveru uživatele**: složka `~/server/navigace` (Raspberry Pi, kontejner k38k), web **https://k38k.pinas.cz/navigace/** (na `/` je úvodní stránka s dlaždicemi ze `~/server/web/index.html`; Caddy na portu 80 – `handle_path /navigace/*`, `~/.config/caddy/Caddyfile`, služba `systemctl --user … caddy`; https dělá Cloudflare Tunnel).
 - V aplikaci používej jen relativní cesty (`sw.js`, `icon-192.png`, `./`), protože běží v podsložce.
-- **Na GitHub nic neposílat** – uživatel ho už nechce (repo k38k/navigace i GitHub Pages jsou staré, git tu nemá žádný `origin`). Úpravy dělej přímo v `~/server/navigace`, projeví se hned (stačí obnovit stránku); git slouží jen jako místní historie (commit, žádný push).
+- **GitHub (k38k/navigace) je jen záloha** (od 4. 12. 2026): web se z něj nestahuje a nic se tam ručně nepushuje. Zálohu dělá jednou denně ve 3:17 `~/.local/bin/zaloha-github` (user timer `zaloha-github.timer`, klíč `~/.ssh/navigace_zaloha` jako deploy key, remote `zaloha` přes ssh host `github-zaloha`): tahle složka → větev `main`, úvodní stránka `~/server/web` → větev `uvodni-stranka`. Úpravy dělej přímo v `~/server/navigace` a commitni; projeví se hned (stačí obnovit stránku).
 - Commity česky.
 
 ## Struktura `index.html`
