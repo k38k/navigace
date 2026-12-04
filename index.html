@@ -371,11 +371,16 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
 /* řadicí pruhy jako na značce: modrá (na dálnici zelená), bílé šipky, bílý rámeček */
 #b-lanes { grid-column: 1 / -1; background: #1f4fa3; margin: 0; padding: 6px 10px; border-radius: 10px; border: 2px solid #fff; }
 #b-lanes.green { background: #0a7a3b; }
-#b-lanes .lr { display: flex; justify-content: center; }
+#b-lanes .lr { display: flex; justify-content: center; gap: 2px; }
 #b-lanes .lc { text-align: center; font-weight: 700; font-size: 17px; color: #fff; margin-top: 2px; }
-#b-lanes span { width: 56px; height: 60px; display: grid; place-items: center; color: rgba(255,255,255,.42); border-left: 2px dashed rgba(255,255,255,.7); }
+#b-lanes span { width: 56px; height: 60px; display: grid; place-items: center; color: rgba(255,255,255,.38); border-left: 2px dashed rgba(255,255,255,.7); }
 #b-lanes span:first-child { border-left: 0; }
 #b-lanes span.on { color: #fff; }
+#b-lanes .lr span.on { background: #fff; color: #1f4fa3; border-radius: 10px; border-left-color: transparent; box-shadow: inset 0 0 0 3px #1f4fa3; }
+#b-lanes.green .lr span.on { box-shadow: inset 0 0 0 3px #0a7a3b; }
+#b-lanes.green .lr span.on { color: #0a7a3b; }
+#b-lanes .lr span.on + span { border-left-color: transparent; }
+#b-lanes span.end { color: rgba(255,255,255,.85); }
 #b-lanes svg { width: 44px; height: 44px; stroke-width: 2.6; }
 #b-then { border-radius: 0 0 18px 18px; }
 /* dotaz na přepočet kvůli dopravě */
@@ -486,7 +491,8 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
   #banner .bi svg { width: 52px; height: 52px; }
   #b-dist { font-size: 34px; }
   #b-text { font-size: 16px; }
-  #b-lanes span { width: 34px; height: 40px; }
+  #b-lanes span { width: 50px; height: 50px; }
+  #b-lanes svg { width: 38px; height: 38px; }
   #navside { width: 84px; }
   #navbar .sp { display: none; } /* příjezd je v bočním panelu, tlačítka potřebují místo */
   #navbar { justify-content: space-between; padding-left: 10px; gap: 8px; }
@@ -700,7 +706,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
   </div></details>
   <details><summary>🧭 Za jízdy</summary><div class="hc">
     <ul>
-      <li><b>Nahoře</b> je další pokyn: vzdálenost, šipka nebo kruhový objezd s číslem výjezdu, směrová tabule a jízdní pruhy (zelené na dálnici, modré jinde). Bílé šipky = pruhy, kam se zařadit.</li>
+      <li><b>Nahoře</b> je další pokyn: vzdálenost, šipka nebo kruhový objezd s číslem výjezdu a jízdní pruhy (zelené na dálnici, modré jinde). <b>Pruh v bílém rámečku</b> = v tomhle pruhu se drž. Na dálnici se 300 m předem ukáže i sloučení nebo přibývající pruh.</li>
       <li><b>Vlevo</b> je rychlost, kolik zbývá do cíle a čas příjezdu.</li>
       <li><b>Dole</b> tlačítka: <b>mapa</b> = celá zbývající trasa (zpět tlačítkem Vycentrovat), <b>⚠</b> = silnice je zavřená (hned najde objížďku), <b>reproduktor</b> = ztlumit hlas, <b>Ukončit</b>.</li>
       <li>Když sjedeš z trasy, navigace ji sama přepočítá.</li>
@@ -810,7 +816,9 @@ function startApp() {
     uturn: '<path d="M16.5 22V10a4.5 4.5 0 0 0-9 0v5"/><polygon points="2.5,13.5 7.5,21.5 12.5,13.5"/>',
     round: '<circle cx="12" cy="10" r="4.5"/><path d="M12 14.5V22"/><polygon points="15,2.5 21.5,2.5 21.5,9"/>',
     flag: '<path d="M6 22V3"/><polygon points="6,3 19,3 15.5,7.5 19,12 6,12"/>',
-    merge: '<path d="M12 22v-9L6.5 5.5M12 13l4.5-6"/><polygon points="13,3.5 20.5,3 19.5,10.5"/>'
+    merge: '<path d="M12 22v-9L6.5 5.5M12 13l4.5-6"/><polygon points="13,3.5 20.5,3 19.5,10.5"/>',
+    mleft: '<path d="M16 22v-6l-7-5.5V9"/><polygon points="3,10 9,2.5 15,10"/>',
+    mright: '<path d="M8 22v-6l7-5.5V9"/><polygon points="9,10 15,2.5 21,10"/>'
   };
   var MAN = { 1: ["straight"], 2: ["straight"], 3: ["straight"], 4: ["flag"], 5: ["flag"], 6: ["flag"], 7: ["straight"], 8: ["straight"],
     9: ["slight"], 10: ["right"], 11: ["sharp"], 12: ["uturn", 1], 13: ["uturn"], 14: ["sharp", 1], 15: ["right", 1], 16: ["slight", 1],
@@ -1666,7 +1674,7 @@ function startApp() {
           l.steps.forEach(function (st) {
             (st.intersections || []).forEach(function (it, k) {
               if (!it.lanes || it.lanes.length < 2) return;
-              var e = { p: [it.location[1], it.location[0]], lanes: it.lanes.map(function (x) { return { d: x.indications || [], v: !!x.valid }; }) };
+              var e = { p: [it.location[1], it.location[0]], lanes: it.lanes.map(function (x) { return { d: x.indications || [], v: !!x.valid, vi: x.valid_indication || null }; }) };
               (k === 0 ? out : pass).push(e); // k > 0: křižovatka / sjezd, kolem které se jede rovně
             });
           });
@@ -3163,14 +3171,15 @@ function startApp() {
       $("b-sign").innerHTML = signHtml(m); $("b-sign").dataset.has = $("b-sign").innerHTML ? "1" : "";
     }
     // tabule včas před křižovatkou (podle typu silnice)
-    $("b-sign").hidden = !$("b-sign").dataset.has || dist > leadDist(m);
+    $("b-sign").hidden = true; // text na tabuli uživatel nechce: směr ukazuje šipka a zvýrazněný pruh
     var d = fmtDist(dist), sp = d.lastIndexOf(" ");
     $("b-dist").innerHTML = '<span class="num">' + d.slice(0, sp) + '</span><span class="unit">' + d.slice(sp + 1) + "</span>";
     var bar = $("b-prog").firstChild; bar.style.width = Math.max(0, Math.min(100, 100 * (1 - dist / 1000))) + "%";
   }
   // jízdní pruhy u příští křižovatky (šipky; svítí ty, kterými se jede)
   var LANE = { "straight": ["straight"], "none": ["straight"], "right": ["right"], "slight right": ["slight"], "sharp right": ["sharp"],
-    "left": ["right", 1], "slight left": ["slight", 1], "sharp left": ["sharp", 1], "uturn": ["uturn"], "merge to left": ["straight"], "merge to right": ["straight"] };
+    "left": ["right", 1], "slight left": ["slight", 1], "sharp left": ["sharp", 1], "uturn": ["uturn"], "merge to left": ["mleft"], "merge to right": ["mright"],
+    "end left": ["mleft"], "new right": ["mright"] };
   function laneSvg(dirs) {
     var g = (dirs.length ? dirs : ["straight"]).map(function (d) {
       var m = LANE[d] || ["straight"];
@@ -3178,25 +3187,23 @@ function startApp() {
     }).join("");
     return '<svg class="i" viewBox="0 0 24 24">' + g + "</svg>";
   }
-  function passCap(lanes, d) {
-    var n = lanes.length, ok = lanes.map(function (l) { return l.v; });
-    var side = !ok[n - 1] ? "pravý pruh jen pro sjezd" : !ok[0] ? "levý pruh jen pro odbočení" : "";
-    return "Za " + fmtDist(d) + " sjezd · jeď dál rovně" + (side ? " · " + side : "");
-  }
   function renderLanes(m, dist, along) {
     var box = $("b-lanes"), plan = state.plan, data = null;
     if (nav.arrived || !plan) { box.hidden = true; box.dataset.k = ""; return; }
     if (m && m.lanes && dist <= leadDist(m)) data = { k: "m" + m.idx, lanes: m.lanes, green: isMotorwayMan(m), cap: "" };
     if (!data && along != null && plan.passes) {
-      var lim = nav.speed > 22 || (m && m.mw) ? 2000 : 800;
-      var ps = plan.passes.filter(function (x) { return x.at > along - 15 && x.at - along < lim && (!m || x.at < m.at - 30); })[0];
-      if (ps) data = { k: "p" + Math.round(ps.at), lanes: ps.lanes, green: ps.mw, cap: passCap(ps.lanes, ps.at - along) };
+      // míjený sjezd: jen když je některý pruh jen pro sjezd (ukázat, ve kterém se držet), 300 m předem
+      var ps = plan.passes.filter(function (x) { return x.at > along - 15 && x.at - along < LANE_AHEAD && (!m || x.at < m.at - 30) && x.lanes.some(function (l) { return !l.v; }); })[0];
+      if (ps) data = { k: "p" + Math.round(ps.at), lanes: ps.lanes, green: ps.mw };
     }
     if (!data && along != null && plan.lchg) {
-      var ev = plan.lchg.filter(function (x) { return x.at > along && x.at - along < 1500; })[0];
+      var ev = plan.lchg.filter(function (x) { return x.at > along - 15 && x.at - along < LANE_AHEAD; })[0];
       if (ev) {
-        var ls = []; for (var i = 0; i < ev.to; i++) ls.push({ d: ["straight"], v: true });
-        data = { k: "c" + Math.round(ev.at), lanes: ls, green: true, cap: (ev.to < ev.from ? "Zúžení na " : "Rozšíření na ") + ev.to + (ev.to < 5 ? " pruhy" : " pruhů") + " za " + fmtDist(ev.at - along) };
+        // jako značka: zúžení = krajní pruh končí a šipka ukazuje sloučení, rozšíření = přibývá pruh
+        var ls = [], n = Math.max(ev.from, ev.to);
+        for (var i = 0; i < n; i++) ls.push({ d: ["straight"], v: true });
+        if (ev.to < ev.from) ls[n - 1] = { d: ["end left"], v: false, show: true }; else ls[n - 1] = { d: ["new right"], v: true };
+        data = { k: "c" + Math.round(ev.at), lanes: ls, green: true };
       }
     }
     if (!data) { box.hidden = true; box.dataset.k = ""; return; }
@@ -3205,15 +3212,16 @@ function startApp() {
       box.className = data.green ? "green" : "blue"; // barvy jako na značkách: dálnice zeleně, jinde modře
       var row = el("div", "lr");
       data.lanes.forEach(function (ln) {
-        var sp = el("span", ln.v ? "on" : ""); sp.innerHTML = laneSvg(ln.d);
-        sp.setAttribute("aria-label", ln.v ? "vhodný pruh" : "pruh");
+        var sp = el("span", ln.v ? "on" : ln.show ? "end" : "");
+        sp.innerHTML = laneSvg(ln.v && ln.vi ? [ln.vi] : ln.d); // ve zvýrazněném pruhu jen směr, kudy se jede
+        sp.setAttribute("aria-label", ln.v ? "drž se v tomto pruhu" : ln.show ? "pruh končí" : "pruh");
         row.appendChild(sp);
       });
-      box.appendChild(row); box.appendChild(el("div", "lc"));
+      box.appendChild(row);
       box.hidden = false;
     }
-    var cap = box.querySelector(".lc"); cap.textContent = data.cap; cap.hidden = !data.cap;
   }
+  var LANE_AHEAD = 300; // změna počtu pruhů a míjený sjezd na dálnici se ukáže 300 m předem
   // ---------- hlídání jízdy v protisměru (dálnice, jednosměrky) ----------
   // Posledních ~200 m jízdy se přiloží na mapu bez ohledu na jednosměrky. Když dráha vede proti povolenému
   // směru a zároveň na žádnou povolenou cestu tak dobře nesedí, je to jízda v protisměru.

@@ -31,9 +31,9 @@ Navigace běží v prohlížeči v telefonu i v počítači. Nemá heslo, odkaz 
 - **Dopravní informace:** kolony, uzavírky, nehody a práce na silnici na trase. Tlačítko „Hledat objížďku“.
 
 ### Při jízdě
+- **Jízdní pruhy bez textu:** pruh, ve kterém se máš držet, je v bílém rámečku se šipkou směru. Na dálnici se 300 m předem ukáže sloučení (krajní pruh končí, šipka do vedlejšího) nebo přibývající pruh a u míjeného sjezdu, který pruh je jen pro sjezd.
 - Nahoře **velká šipka** se vzdáleností k odbočce a ukazatelem, jak se blížíš.
 - **Kruhový objezd** nakreslený jako na návěsti: modrá tabule (na dálnici zelená), cesta kolem objezdu k výjezdu a **číslo výjezdu uprostřed**.
-- **Směrová tabule** u sjezdů a odboček v barvách jako u silnice: **zelená na dálnici, modrá jinde**, s číslem výjezdu, čísly silnic (D a I. třída červeně, E zeleně) a směry.
 - **Velká značka před mostem a podjezdem:** asi 300 m předem (v rychlosti dřív) vyskočí pod pokynem velká dopravní značka s výškou (a šířkou, když je v mapě zapsaná) a hned pod ní, jestli tvoje vozidlo projede („Projedeš těsně, rezerva 30 cm“). Když se vozidlo **nevejde**, už 800 m předem vyskočí přes celou šířku červeně blikající **„NEPODJEDEŠ!“** (u šířky „NEPROJEDEŠ!“, u hmotnosti „PŘÍLIŠ TĚŽKÉ!“) s porovnáním „Výška 3,1 m · tvoje vozidlo 3,5 m“ a telefon zavibruje.
 - **Přesná poloha:** telefon hlásí polohu z GPS jednou za vteřinu; navigace mezi tím dopočítává, kde auto je, podle rychlosti (4× za vteřinu), takže odpočet běží plynule. Při 90 km/h je rozdíl ukázané a skutečné vzdálenosti nejvýš 10 m. Skoky GPS a nepřesné polohy (jen z mobilní sítě) navigace pozná a nenechá se jimi zmást; na cestě tam a zpět po stejné silnici se nesplete.
 - **Rychlá mapa:** telefon si stažené kousky mapy pamatuje – příště je mapa hned (stránka i mapa za 0,4 s) a vydrží i bez signálu. Trasy, doprava a výšky mostů se nikdy neberou z paměti, jsou vždy čerstvé.
@@ -43,7 +43,7 @@ Navigace běží v prohlížeči v telefonu i v počítači. Nemá heslo, odkaz 
 - **Ťukni na kolonu, opravu nebo most v mapě** a ukáže se velká čitelná karta normálními větami: co to je, proč (důvod), jak daleko, zdržení, zavřené pruhy, úsek; u kolony i tlačítko „Hledat objížďku“.
 - **Kruhový objezd** se ukáže jako obrázek: kruh, šipka vede do výjezdu, kterým máš sjet, a v kruhu je číslo výjezdu.
 - **Na dálnici** navigace ukazuje pruhy i u sjezdů, které **míjíš** (třeba „Za 650 m sjezd · jeď dál rovně · pravý pruh jen pro sjezd“), a upozorní na **rozšíření nebo zúžení** („Zúžení na 2 pruhy za 800 m“).
-- **Jízdní pruhy** jako na značce (modré, na dálnici zelené), správné pruhy svítí bíle. Tabule a pruhy se ukážou **včas**: na dálnici 2 km před sjezdem, mimo město 1 km, ve městě 400 m. Hlas řekne i pruh, třeba „Zařaďte se do pravého pruhu“. Tabule a pruhy jsou jen tam, kde jsou zapsané v mapě.
+- **Jízdní pruhy** jako na značce (modré, na dálnici zelené), správný pruh je v bílém rámečku. Pruhy se ukážou **včas**: na dálnici 2 km před sjezdem, mimo město 1 km, ve městě 400 m. Hlas řekne i pruh, třeba „Zařaďte se do pravého pruhu“. Pruhy jsou jen tam, kde jsou zapsané v mapě.
 - Vlevo **boční panel:** rychlost, kilometry do cíle, zbývající čas a čas příjezdu.
 - **Hlasové pokyny** v češtině, dají se ztlumit.
 - **Upozornění dopředu** na nízký podjezd a omezení hmotnosti (až 1,5 km předem, u nebezpečných míst ještě jednou těsně před nimi).
@@ -133,6 +133,7 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 3. 12. 2026 | **Finální kontrola:** výjimka pro převedený provoz jen na dálnici; ověřeny rozměry na skutečných podjezdech (Brno, Opuštěná 3,1 m a Bubeníčkova 3,4 m), trasy bez jednosměrek v protisměru a bez pěších zón; všech 13 sad testů v pořádku |
 
 | 3. 12. 2026 | **Nápověda v aplikaci:** tlačítko „?“ s celým návodem, návod na založení vlastního vozidla a na získání klíče TomTom |
+| 4. 12. 2026 | Pruhy bez textu: pruh, ve kterém se držet, je v bílém rámečku jen se šipkou směru; sloučení pruhů a přibývající pruh na dálnici jako značka 300 m předem; míjený sjezd 300 m předem jen tam, kde je pruh jen pro sjezd; u sjezdů už není tabule s textem |
 ---
 
 ## Ověřeno při finální kontrole (3. 12. 2026)
