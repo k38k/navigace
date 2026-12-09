@@ -150,6 +150,7 @@ h1 { font: 800 19px/1.1 var(--font-display); margin: 0; letter-spacing: -.01em; 
 .suggest li { padding: 8px 10px; border-radius: 8px; cursor: pointer; }
 .suggest li small { display: block; color: var(--muted); font-size: 12px; }
 .suggest li[aria-selected="true"], .suggest li:hover { background: var(--panel-2); }
+.suggest li.info { color: var(--muted); font-size: 13px; cursor: default; background: none; }
 .links { display: flex; gap: 6px; flex-wrap: wrap; }
 .link {
   border: 0; background: transparent; color: var(--accent); font-weight: 600; font-size: 16px; padding: 10px 10px; min-height: 48px; border-radius: 10px;
@@ -835,7 +836,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
 function startApp() {
   "use strict";
   var VALHALLA = "https://valhalla1.openstreetmap.de";
-  var PHOTON = "https://photon.komoot.io";
+  var PHOTON = "https://photon.komoot.io", NOMI = "https://nominatim.openstreetmap.org";
   var OVERPASS = ["https://overpass-api.de/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
   var $ = function (id) { return document.getElementById(id); };
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -1158,7 +1159,7 @@ function startApp() {
       var row = el("div", "stop");
       var pin = el("span", "pin " + pinClass(i), pinLetter(i));
       var field = el("div", "field");
-      var input = el("input"); input.type = "text"; input.autocomplete = "off"; input.id = "stop-" + i;
+      var input = el("input"); input.type = "text"; input.autocomplete = "off"; input.id = "stop-" + i; input.enterKeyHint = "search";
       input.placeholder = i === 0 ? (locating ? "Zjišťuji polohu…" : "Odkud") : i === state.stops.length - 1 ? "Kam jedeš?" : "Zastávka";
       input.setAttribute("aria-label", input.placeholder);
       input.value = s ? s.label : "";
@@ -1386,8 +1387,8 @@ function startApp() {
   function nameMyPos(lat, lon, acc) {
     var approx = acc > 300 ? " (přibližně, ±" + fmtDist(acc) + ")" : "";
     var s0 = state.stops[0]; if (s0) { s0.label = "Moje poloha" + approx; var i0 = $("stop-0"); if (i0) i0.value = s0.label; }
-    fetch(PHOTON + "/reverse?lat=" + lat + "&lon=" + lon + "&limit=1").then(function (r) { return r.json(); }).then(function (j) {
-      var f = j.features && j.features[0], s = state.stops[0];
+    geoReverse(lat, lon).then(function (f) {
+      var s = state.stops[0];
       if (!f || !s || !s.auto || s.lat !== lat || s.lon !== lon) return;
       var pr = f.properties, place = [pr.street || pr.name, pr.city || pr.town || pr.village || pr.county].filter(Boolean)
         .filter(function (x, i, a) { return a.indexOf(x) === i; }).join(", ");
@@ -1398,6 +1399,35 @@ function startApp() {
   }
 
   // ---------- hledání adres ----------
+  // Hlavně Photon (umí našeptávat při psaní). Když nejede, záložně OpenStreetMap Nominatim:
+  // ten se podle pravidel nesmí ptát při každém písmenu, takže hledá až po ťuknutí na Hledat / Enter.
+  var photonBad = 0, nomiAt = 0;
+  function photonOk() { return Date.now() > photonBad; }
+  function getJson(url, ms) {
+    var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, ms);
+    return fetch(url, { signal: ctl.signal }).then(function (r) { clearTimeout(t); if (!r.ok) throw new Error(r.status); return r.json(); },
+      function (e) { clearTimeout(t); throw e; });
+  }
+  function photonFail(e) { photonBad = Date.now() + 180000; throw e; } // 3 min nezkoušet, ať se nečeká
+  function nomiFeat(r) {
+    var a = r.address || {}, city = a.city || a.town || a.village || a.municipality || a.hamlet || "", road = a.road || a.pedestrian || a.square || "";
+    var nm = r.name && r.name !== road && r.name !== city ? r.name : "";
+    return { geometry: { coordinates: [+r.lon, +r.lat] }, properties: { name: nm || (road ? "" : city), street: road, housenumber: a.house_number, city: city, county: a.county || a.state } };
+  }
+  function nomiGet(path) {
+    var wait = Math.max(0, nomiAt + 1100 - Date.now()); nomiAt = Date.now() + wait; // nejvýš 1 dotaz za vteřinu
+    return new Promise(function (res) { setTimeout(res, wait); }).then(function () { return getJson(NOMI + path + "&format=jsonv2&addressdetails=1&accept-language=cs", 10000); });
+  }
+  function nomiSearch(q) {
+    var b = map.getBounds(), vb = [b.getWest(), b.getNorth(), b.getEast(), b.getSouth()].map(function (x) { return x.toFixed(3); }).join(",");
+    return nomiGet("/search?q=" + encodeURIComponent(q) + "&limit=6&viewbox=" + vb).then(function (j) { return (j || []).map(nomiFeat); });
+  }
+  function geoReverse(lat, lon) {
+    var nomi = function () { return nomiGet("/reverse?lat=" + lat + "&lon=" + lon + "&zoom=18").then(function (r) { return r && r.lat ? nomiFeat(r) : null; }); };
+    if (!photonOk()) return nomi();
+    return getJson(PHOTON + "/reverse?lat=" + lat + "&lon=" + lon + "&limit=1", 4000).then(function (j) { return j.features && j.features[0]; })
+      .catch(photonFail).catch(nomi);
+  }
   function fmtPlace(p) {
     var street = [p.street, p.housenumber].filter(Boolean).join(" ");
     var main = p.name || street || p.city || "";
@@ -1405,8 +1435,8 @@ function startApp() {
     return { main: main, rest: rest.join(", "), short: main + (p.city && p.city !== main ? ", " + p.city : "") };
   }
   function reverse(i, lat, lon) {
-    fetch(PHOTON + "/reverse?lat=" + lat + "&lon=" + lon + "&limit=1").then(function (r) { return r.json(); }).then(function (j) {
-      var f = j.features && j.features[0], s = state.stops[i];
+    geoReverse(lat, lon).then(function (f) {
+      var s = state.stops[i];
       if (!f || !s || s.lat !== lat || s.lon !== lon) return;
       s.label = fmtPlace(f.properties).short;
       var inp = $("stop-" + i); if (inp) inp.value = s.label;
@@ -1422,6 +1452,18 @@ function startApp() {
       input.blur();
       if (!state.stops.every(Boolean)) map.easeTo({ center: [c[0], c[1]], zoom: Math.max(map.getZoom(), 11), padding: panelPad() });
       autoRoute();
+    }
+    function note(t) { items = []; active = -1; list.textContent = ""; list.appendChild(el("li", "info", t)); list.hidden = false; }
+    // záložní hledání: až po ťuknutí na Hledat / Enter
+    function searchNow() {
+      var q = input.value.trim(); if (q.length < 3) return;
+      var my = ++seq; note("Hledám…");
+      nomiSearch(q).then(function (fs) {
+        if (my !== seq) return;
+        var seen = {};
+        items = fs.filter(function (f) { var fp = fmtPlace(f.properties), k = fp.main + "|" + fp.rest; if (seen[k]) return false; seen[k] = true; return true; }); active = -1;
+        if (items.length) render(); else note("Nic jsem nenašel. Zkus to napsat jinak (třeba ulice a město), nebo ťukni do mapy.");
+      }).catch(function () { if (my === seq) note("Hledání teď neodpovídá. Zkus to za chvíli, nebo ťukni do mapy."); });
     }
     function render() {
       list.textContent = "";
@@ -1439,10 +1481,11 @@ function startApp() {
       var q = input.value.trim();
       if (!q && state.stops[i]) { state.stops[i] = null; syncMarkers(); autoRoute(); }
       if (q.length < 3) { items = []; close(); return; }
+      var hint = "Napiš adresu (ulice, číslo, město) a ťukni na klávesnici na Hledat.";
+      if (!photonOk()) { ++seq; note(hint); return; }
       timer = setTimeout(function () {
         var my = ++seq, c = map.getCenter();
-        fetch(PHOTON + "/api/?q=" + encodeURIComponent(q) + "&limit=8&lat=" + c.lat.toFixed(3) + "&lon=" + c.lng.toFixed(3))
-          .then(function (r) { return r.json(); })
+        getJson(PHOTON + "/api/?q=" + encodeURIComponent(q) + "&limit=8&lat=" + c.lat.toFixed(3) + "&lon=" + c.lng.toFixed(3), 4000).catch(photonFail)
           .then(function (j) {
             if (my !== seq) return;
             var seen = {};
@@ -1451,15 +1494,11 @@ function startApp() {
               if (seen[k]) return false; seen[k] = true; return true;
             }).slice(0, 6);
             active = -1; render();
-          }).catch(function () {
-            if (my !== seq) return;
-            items = []; list.textContent = "";
-            list.appendChild(el("li", null, "Hledání teď neodpovídá. Zkus to za chvíli, nebo klikni do mapy."));
-            list.hidden = false;
-          });
+          }).catch(function () { if (my === seq) note(hint); });
       }, 280);
     });
     input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !items.length) { e.preventDefault(); clearTimeout(timer); searchNow(); return; }
       if (list.hidden) return;
       if (e.key === "ArrowDown") { active = Math.min(items.length - 1, active + 1); render(); e.preventDefault(); }
       else if (e.key === "ArrowUp") { active = Math.max(0, active - 1); render(); e.preventDefault(); }

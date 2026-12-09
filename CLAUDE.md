@@ -21,7 +21,8 @@ Přehled pro uživatele je v `README.md`. Po každé úpravě do něj doplň fun
 | Služba | K čemu |
 |---|---|
 | `valhalla1.openstreetmap.de` | výpočet trasy (`/route`, `costing` vždy `auto` (s `height`/`width` u dodávky), `alternates: 3`, `exclude_polygons`), třídy silnic (`/trace_attributes`), jízdní pruhy (stejný dotaz s `format: "osrm"`, `intersections[0].lanes`) |
-| `photon.komoot.io` | hledání adres a reverzní geokódování |
+| `photon.komoot.io` | hledání adres a reverzní geokódování (timeout 4 s; po chybě `photonBad` = 3 min jen záloha) |
+| `nominatim.openstreetmap.org` | ZÁLOHA za Photon (9. 12. 2026): `nomiSearch` jen po Enter/Hledat (pravidla Nominatimu zakazují našeptávání), `geoReverse`, max 1 dotaz/s (`nomiGet`), `nomiFeat` převádí na tvar Photonu |
 | `tiles.openfreemap.org` | mapové styly `liberty` (den) a `dark` (noc) |
 | `unpkg.com` | MapLibre GL 4.7.1 |
 | Overpass (`overpass-api.de`, `maps.mail.ru`, `overpass.private.coffee`, `overpass.kumi.systems`) | výšky podjezdů, mosty, `maxweight`; bývají přetížené |

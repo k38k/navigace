@@ -38,6 +38,8 @@ Navigace běží v prohlížeči v telefonu i v počítači. Nemá heslo, odkaz 
 - **Podjezdy a mosty:** seznam podjezdů na trase s výškou a omezení hmotnosti, která vozidlo překračuje.
 - **Dopravní informace:** kolony, uzavírky, nehody a práce na silnici na trase. Tlačítko „Hledat objížďku“.
 
+- **Když hledání adres nefunguje** (služba pro našeptávání má výpadek): pod políčkem se ukáže „Napiš adresu (ulice, číslo, město) a ťukni na klávesnici na Hledat“. Po ťuknutí na Hledat (Enter) navigace najde adresu záložně přes OpenStreetMap a nabídne výsledky. Našeptávání při psaní se vrátí samo, jakmile služba zase jede (zkouší ji každé 3 minuty).
+
 ### Při jízdě
 - **Jízdní pruhy bez textu:** pruh, ve kterém se máš držet, je v bílém rámečku se šipkou směru. Na dálnici se 300 m předem ukáže sloučení (krajní pruh končí, šipka do vedlejšího) nebo přibývající pruh a u míjeného sjezdu, který pruh je jen pro sjezd.
 - Nahoře **velká šipka** se vzdáleností k odbočce a ukazatelem, jak se blížíš.
@@ -141,6 +143,7 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 3. 12. 2026 | Po zkoušce v Brně: kruhový objezd jako zřetelný obrázek se šipkou do správného výjezdu; na dálnici pruhy i u míjených sjezdů („jeď dál rovně“) a hlášení rozšíření/zúžení; nabízená objížďka se ukáže na mapě (fialová čárkovaná); větší tlačítko „Nová trasa“ a větší písmo; popisky na mapě v noci bílé, ve dne černé; při plánování se ukáže celá trasa i s ostatními možnostmi |
 | 3. 12. 2026 | **Finální kontrola:** výjimka pro převedený provoz jen na dálnici; ověřeny rozměry na skutečných podjezdech (Brno, Opuštěná 3,1 m a Bubeníčkova 3,4 m), trasy bez jednosměrek v protisměru a bez pěších zón; všech 13 sad testů v pořádku |
 | 9. 12. 2026 | Výpadky GPS: příjem polohy se po 8 s ticha a po návratu do aplikace sám obnoví, krátký výpadek přejede odhadem, místo blikání „Čekám na signál GPS“ jedna jasná hláška |
+| 9. 12. 2026 | Záložní hledání adres: když Photon nejede, hledá se přes OpenStreetMap Nominatim po ťuknutí na Hledat; čekání na nefunkční hledání zkráceno na 4 s |
 
 | 3. 12. 2026 | **Nápověda v aplikaci:** tlačítko „?“ s celým návodem, návod na založení vlastního vozidla a na získání klíče TomTom |
 | 4. 12. 2026 | Pruhy bez textu: pruh, ve kterém se držet, je v bílém rámečku jen se šipkou směru; sloučení pruhů a přibývající pruh na dálnici jako značka 300 m předem; míjený sjezd 300 m předem jen tam, kde je pruh jen pro sjezd; u sjezdů už není tabule s textem |
