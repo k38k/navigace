@@ -22,6 +22,7 @@ Navigace běží v prohlížeči v telefonu i v počítači. Nemá heslo, odkaz 
 
 ### Nastavení
 - Vozidlo, Zvuk a jas, Vzhled a doprava a Hlasové pokyny jsou schované v jedné složce **⚙️ Nastavení** dole v panelu, ať nepřekáží. Tlačítko s autíčkem nahoře ji otevře rovnou u vozidla.
+- **Rozměry vozidla se ukládají samy:** jakmile změníš výšku, šířku nebo hmotnost, hned se uloží. U předvolby „Dodávka do 3,5 t“ se změněné rozměry uloží jako vlastní vozidlo „Moje dodávka“ (název můžeš přepsat). Dřív se bez tlačítka „Uložit vozidlo“ po zavření aplikace vrátily na 2,8 m / 2,1 m / 3,5 t.
 
 ### Plánování trasy
 - **Start se vyplní sám** podle polohy telefonu a napíše se i skutečné místo, třeba „Moje poloha · Pražská, Pelhřimov“, takže hned vidíš, odkud navigace počítá. Když je poloha jen přibližná (telefon nemá GPS), napíše „přibližně, ±2 km“ a poradí zapnout přesnou polohu. Ručně zadaný start se nepřepíše.
@@ -38,7 +39,9 @@ Navigace běží v prohlížeči v telefonu i v počítači. Nemá heslo, odkaz 
 - **Podjezdy a mosty:** seznam podjezdů na trase s výškou a omezení hmotnosti, která vozidlo překračuje.
 - **Dopravní informace:** kolony, uzavírky, nehody a práce na silnici na trase. Tlačítko „Hledat objížďku“.
 
-- **Když hledání adres nefunguje** (služba pro našeptávání má výpadek): pod políčkem se ukáže „Napiš adresu (ulice, číslo, město) a ťukni na klávesnici na Hledat“. Po ťuknutí na Hledat (Enter) navigace najde adresu záložně přes OpenStreetMap a nabídne výsledky. Našeptávání při psaní se vrátí samo, jakmile služba zase jede (zkouší ji každé 3 minuty).
+- **Hledání adres na vlastním serveru:** všechny obce, části obcí, ulice a adresy v Česku (oficiální data katastru RÚIAN, aktualizace sama jednou měsíčně). Návrhy naskočí hned od 2 písmen („Ji“ → Jihlava, Jindřichův Hradec…), u stejně pojmenovaných obcí je okres. Bližší místa jsou výš. Na konci seznamu je **„🔎 Hledat dál – firmy, místa, zahraničí“** (OpenStreetMap). Když jede i služba Photon, přidá do návrhů firmy a místa v zahraničí.
+- **Pamatuje si poslední trasu:** po zavření a otevření aplikace zůstane cíl i zastávky (3 dny), start se vyplní znovu podle polohy. „Nová trasa“ vše smaže.
+- **Tlačítko Zpět na telefonu** aplikaci nezavře: zavře nápovědu, okno nebo otevřenou část nastavení, schová klávesnici. Za jízdy napíše „Navigace běží dál“. Aplikace se zavře až dvěma ťuknutími na Zpět rychle za sebou.
 
 ### Při jízdě
 - **Jízdní pruhy bez textu:** pruh, ve kterém se máš držet, je v bílém rámečku se šipkou směru. Na dálnici se 300 m předem ukáže sloučení (krajní pruh končí, šipka do vedlejšího) nebo přibývající pruh a u míjeného sjezdu, který pruh je jen pro sjezd.
@@ -144,6 +147,7 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 3. 12. 2026 | **Finální kontrola:** výjimka pro převedený provoz jen na dálnici; ověřeny rozměry na skutečných podjezdech (Brno, Opuštěná 3,1 m a Bubeníčkova 3,4 m), trasy bez jednosměrek v protisměru a bez pěších zón; všech 13 sad testů v pořádku |
 | 9. 12. 2026 | Výpadky GPS: příjem polohy se po 8 s ticha a po návratu do aplikace sám obnoví, krátký výpadek přejede odhadem, místo blikání „Čekám na signál GPS“ jedna jasná hláška |
 | 9. 12. 2026 | Záložní hledání adres: když Photon nejede, hledá se přes OpenStreetMap Nominatim po ťuknutí na Hledat; čekání na nefunkční hledání zkráceno na 4 s |
+| 9. 12. 2026 | Vlastní hledání adres na serveru (RÚIAN, celé Česko, návrhy od 2 písmen); tlačítko Zpět aplikaci nezavře; rozměry vozidla se ukládají samy; pamatuje si poslední trasu; jízda nanečisto po objížďce pokračuje správně a dojede do cíle; celková kontrola 33 bodů bez chyb |
 
 | 3. 12. 2026 | **Nápověda v aplikaci:** tlačítko „?“ s celým návodem, návod na založení vlastního vozidla a na získání klíče TomTom |
 | 4. 12. 2026 | Pruhy bez textu: pruh, ve kterém se držet, je v bílém rámečku jen se šipkou směru; sloučení pruhů a přibývající pruh na dálnici jako značka 300 m předem; míjený sjezd 300 m předem jen tam, kde je pruh jen pro sjezd; u sjezdů už není tabule s textem |

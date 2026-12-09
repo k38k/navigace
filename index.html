@@ -151,6 +151,7 @@ h1 { font: 800 19px/1.1 var(--font-display); margin: 0; letter-spacing: -.01em; 
 .suggest li small { display: block; color: var(--muted); font-size: 12px; }
 .suggest li[aria-selected="true"], .suggest li:hover { background: var(--panel-2); }
 .suggest li.info { color: var(--muted); font-size: 13px; cursor: default; background: none; }
+.suggest li.more { color: var(--accent); font-weight: 600; font-size: 14px; }
 .links { display: flex; gap: 6px; flex-wrap: wrap; }
 .link {
   border: 0; background: transparent; color: var(--accent); font-weight: 600; font-size: 16px; padding: 10px 10px; min-height: 48px; border-radius: 10px;
@@ -777,6 +778,9 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
     <ul>
       <li>Za jízdy na telefon neťukej – nech to spolujezdce, nebo zastav.</li>
       <li>Mapa si stažené části pamatuje, takže se příště načte hned a vydrží i krátký výpadek signálu.</li>
+      <li>Tlačítko <b>Zpět</b> na telefonu zavře, co je otevřené (nápověda, nastavení, okno). Za jízdy navigaci nevypne. Aplikaci zavřeš dvěma rychlými ťuknutími na Zpět.</li>
+      <li>Navigace si pamatuje poslední cíl a zastávky (3 dny). Úplně novou trasu začneš tlačítkem „Nová trasa“.</li>
+      <li>Adresu stačí začít psát, třeba „Jih“, a vybrat ze seznamu. Firmy a místa v zahraničí najdeš přes „🔎 Hledat dál“.</li>
       <li>Navigaci můžeš přidat na plochu telefonu: v prohlížeči menu → „Přidat na plochu“.</li>
       <li>Navigace je pomocník – poslední slovo mají vždy dopravní značky a tvoje oči.</li>
     </ul>
@@ -836,7 +840,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
 function startApp() {
   "use strict";
   var VALHALLA = "https://valhalla1.openstreetmap.de";
-  var PHOTON = "https://photon.komoot.io", NOMI = "https://nominatim.openstreetmap.org";
+  var PHOTON = "https://photon.komoot.io", NOMI = "https://nominatim.openstreetmap.org", HLEDANI = "https://k38k.pinas.cz/hledani/";
   var OVERPASS = ["https://overpass-api.de/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
   var $ = function (id) { return document.getElementById(id); };
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -1270,7 +1274,12 @@ function startApp() {
     var out = $("out"); out.textContent = "";
     var p = el("p", "hint"); p.innerHTML = '<span class="spinner"></span> '; p.appendChild(document.createTextNode("Počítám trasu…")); out.appendChild(p);
   }
+  // naposledy zadané body si navigace pamatuje (když se zavře, cíl i zastávky zůstanou; „Nová trasa“ je smaže)
+  function saveStops() {
+    save("navigace-body", { at: Date.now(), stops: state.stops.map(function (x) { return x ? { lat: x.lat, lon: x.lon, label: x.label, auto: !!x.auto } : null; }) });
+  }
   function autoRoute() {
+    saveStops();
     state.exclude = [];
     clearTimeout(routeT);
     if (state.stops.filter(Boolean).length < 2) { clearRoute(); return; }
@@ -1340,7 +1349,7 @@ function startApp() {
     if (nav.active) return;
     lowAvoid = [];
     state.stops = [null, null]; state.legs = []; state.plan = null; state.showAlts = true; state.exclude = [];
-    clearTimeout(routeT); clearRoute(); renderStops();
+    clearTimeout(routeT); clearRoute(); renderStops(); saveStops();
     useMyLocation(true);
     var inp = $("stop-1"); if (inp) inp.focus();
     toast("Trasa smazaná. Zadej, kam jedeš.");
@@ -1390,7 +1399,7 @@ function startApp() {
     geoReverse(lat, lon).then(function (f) {
       var s = state.stops[0];
       if (!f || !s || !s.auto || s.lat !== lat || s.lon !== lon) return;
-      var pr = f.properties, place = [pr.street || pr.name, pr.city || pr.town || pr.village || pr.county].filter(Boolean)
+      var pr = f.properties, place = pr.label ? pr.short : [pr.street || pr.name, pr.city || pr.town || pr.village || pr.county].filter(Boolean)
         .filter(function (x, i, a) { return a.indexOf(x) === i; }).join(", ");
       if (!place) return;
       s.label = "Moje poloha · " + place + approx;
@@ -1399,8 +1408,9 @@ function startApp() {
   }
 
   // ---------- hledání adres ----------
-  // Hlavně Photon (umí našeptávat při psaní). Když nejede, záložně OpenStreetMap Nominatim:
-  // ten se podle pravidel nesmí ptát při každém písmenu, takže hledá až po ťuknutí na Hledat / Enter.
+  // 1) vlastní hledání na našem serveru (všechny obce, ulice a adresy v Česku z RÚIAN) – našeptává hned od 2 písmen
+  // 2) Photon (firmy, místa, zahraničí) – když jede, jeho výsledky se přidají za naše
+  // 3) OpenStreetMap Nominatim jen po ťuknutí na „Hledat dál“ / Enter (podle pravidel se nesmí ptát při každém písmenu)
   var photonBad = 0, nomiAt = 0;
   function photonOk() { return Date.now() > photonBad; }
   function getJson(url, ms) {
@@ -1424,11 +1434,25 @@ function startApp() {
   }
   function geoReverse(lat, lon) {
     var nomi = function () { return nomiGet("/reverse?lat=" + lat + "&lon=" + lon + "&zoom=18").then(function (r) { return r && r.lat ? nomiFeat(r) : null; }); };
-    if (!photonOk()) return nomi();
-    return getJson(PHOTON + "/reverse?lat=" + lat + "&lon=" + lon + "&limit=1", 4000).then(function (j) { return j.features && j.features[0]; })
-      .catch(photonFail).catch(nomi);
+    var photon = function () {
+      if (!photonOk()) return nomi();
+      return getJson(PHOTON + "/reverse?lat=" + lat + "&lon=" + lon + "&limit=1", 4000).then(function (j) { return j.features && j.features[0]; })
+        .catch(photonFail).catch(nomi);
+    };
+    // nejdřív naše adresy (Česko); v zahraničí nebo bez odpovědi Photon / Nominatim
+    return getJson(HLEDANI + "zpet?lat=" + lat.toFixed(6) + "&lon=" + lon.toFixed(6), 3000).then(function (j) {
+      var f = j.features && j.features[0];
+      if (f && hav([lat, lon], [f.geometry.coordinates[1], f.geometry.coordinates[0]]) < 150) return f;
+      return photon();
+    }, photon);
+  }
+  function ownSearch(q) {
+    var c = map.getCenter();
+    return getJson(HLEDANI + "?q=" + encodeURIComponent(q) + "&limit=6&lat=" + c.lat.toFixed(3) + "&lon=" + c.lng.toFixed(3), 3000)
+      .then(function (j) { return j.features || []; });
   }
   function fmtPlace(p) {
+    if (p.label) return { main: p.label, rest: p.detail || "", short: p.short || p.label }; // naše hledání
     var street = [p.street, p.housenumber].filter(Boolean).join(" ");
     var main = p.name || street || p.city || "";
     var rest = [p.name && street ? street : "", p.city !== main ? p.city : "", p.county].filter(function (x) { return x && x !== main; });
@@ -1444,7 +1468,7 @@ function startApp() {
   }
   function setupSearch(input, list, i) {
     var timer = null, items = [], active = -1, seq = 0;
-    function close() { list.hidden = true; active = -1; }
+    function close() { list.hidden = true; active = -1; seq++; clearTimeout(timer); } // pozdní výsledky už seznam neotevřou
     function choose(k) {
       var f = items[k]; if (!f) return;
       var c = f.geometry.coordinates; close();
@@ -1462,9 +1486,11 @@ function startApp() {
         if (my !== seq) return;
         var seen = {};
         items = fs.filter(function (f) { var fp = fmtPlace(f.properties), k = fp.main + "|" + fp.rest; if (seen[k]) return false; seen[k] = true; return true; }); active = -1;
+        more = false;
         if (items.length) render(); else note("Nic jsem nenašel. Zkus to napsat jinak (třeba ulice a město), nebo ťukni do mapy.");
       }).catch(function () { if (my === seq) note("Hledání teď neodpovídá. Zkus to za chvíli, nebo ťukni do mapy."); });
     }
+    var more = false; // na konci seznamu nabídnout „Hledat dál“ (Nominatim)
     function render() {
       list.textContent = "";
       items.forEach(function (f, k) {
@@ -1474,31 +1500,40 @@ function startApp() {
         li.addEventListener("mousedown", function (e) { e.preventDefault(); choose(k); });
         list.appendChild(li);
       });
-      list.hidden = items.length === 0;
+      if (more) {
+        var mo = el("li", "more", "🔎 Hledat dál – firmy, místa, zahraničí");
+        mo.addEventListener("mousedown", function (e) { e.preventDefault(); searchNow(); });
+        list.appendChild(mo);
+      }
+      list.hidden = items.length === 0 && !more;
     }
     input.addEventListener("input", function () {
       clearTimeout(timer);
       var q = input.value.trim();
       if (!q && state.stops[i]) { state.stops[i] = null; syncMarkers(); autoRoute(); }
-      if (q.length < 3) { items = []; close(); return; }
-      var hint = "Napiš adresu (ulice, číslo, město) a ťukni na klávesnici na Hledat.";
-      if (!photonOk()) { ++seq; note(hint); return; }
+      if (q.length < 2) { items = []; close(); return; }
       timer = setTimeout(function () {
-        var my = ++seq, c = map.getCenter();
-        getJson(PHOTON + "/api/?q=" + encodeURIComponent(q) + "&limit=8&lat=" + c.lat.toFixed(3) + "&lon=" + c.lng.toFixed(3), 4000).catch(photonFail)
-          .then(function (j) {
-            if (my !== seq) return;
-            var seen = {};
-            items = (j.features || []).filter(function (f) {
-              var fp = fmtPlace(f.properties), k = fp.main + "|" + fp.rest;
-              if (seen[k]) return false; seen[k] = true; return true;
-            }).slice(0, 6);
-            active = -1; render();
-          }).catch(function () { if (my === seq) note(hint); });
-      }, 280);
+        var my = ++seq, c = map.getCenter(), own = [], ph = [], ownDone = false, phDone = !photonOk() || q.length < 3;
+        function show() {
+          if (my !== seq) return;
+          var seen = {}, all = own.concat(ph.filter(function (f) { // Photon jen to, co u nás není (firmy, zahraničí)
+            var g = f.geometry.coordinates;
+            return !own.some(function (o) { var h = o.geometry.coordinates; return hav([g[1], g[0]], [h[1], h[0]]) < 300; });
+          }));
+          var keepActive = active >= 0 && items[active];
+          items = all.filter(function (f) { var fp = fmtPlace(f.properties), k = fp.main + "|" + fp.rest; if (seen[k]) return false; seen[k] = true; return true; }).slice(0, 7);
+          active = keepActive ? items.indexOf(keepActive) : -1;
+          more = q.length >= 3 && ownDone && phDone;
+          if (items.length || more) render();
+          else if (ownDone && phDone) note("Nic jsem nenašel. Zkus to napsat jinak, nebo ťukni do mapy.");
+        }
+        ownSearch(q).then(function (fs) { own = fs; }, function () {}).then(function () { ownDone = true; show(); });
+        if (!phDone) getJson(PHOTON + "/api/?q=" + encodeURIComponent(q) + "&limit=8&lat=" + c.lat.toFixed(3) + "&lon=" + c.lng.toFixed(3), 4000)
+          .catch(photonFail).then(function (j) { ph = j.features || []; }, function () {}).then(function () { phDone = true; show(); });
+      }, 180);
     });
     input.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" && !items.length) { e.preventDefault(); clearTimeout(timer); searchNow(); return; }
+      if (e.key === "Enter" && !items.length) { e.preventDefault(); clearTimeout(timer); if (input.value.trim().length >= 3) searchNow(); return; }
       if (list.hidden) return;
       if (e.key === "ArrowDown") { active = Math.min(items.length - 1, active + 1); render(); e.preventDefault(); }
       else if (e.key === "ArrowUp") { active = Math.max(0, active - 1); render(); e.preventDefault(); }
@@ -1560,8 +1595,26 @@ function startApp() {
   var dimT = null; // přepočet až 1,2 s po poslední změně rozměru (šipky nahoru/dolů by jinak přepočítávaly a panel skákal)
   dimIds.forEach(function (id) { $(id).addEventListener("change", function () {
     if (id === "t" && num("t") > 5) { $("t").value = 5; toast("Hmotnost jde zadat nejvýš 5 t."); }
-    updateVehSummary(); clearTimeout(dimT); dimT = setTimeout(autoRoute, 1200);
+    keepDims(); updateVehSummary(); clearTimeout(dimT); dimT = setTimeout(autoRoute, 1200);
   }); });
+  // změněné rozměry se uloží hned: u vlastního vozidla k němu, u předvolby „Dodávka do 3,5 t“ jako „Moje dodávka“
+  // (dřív se bez tlačítka Uložit vozidlo po zavření aplikace vrátily na 2,8 / 2,1 / 3,5)
+  function keepDims() {
+    var p = findProfile(vehicles.current); if (!p || p.car) return;
+    var d = { h: num("h"), w: num("w"), t: num("t") };
+    if (!d.h || !d.w || !d.t) return;
+    var mine = vehicles.mine.filter(function (x) { return x.id === p.id; })[0];
+    if (!mine) {
+      if (d.h === p.h && d.w === p.w && d.t === p.t) return;
+      mine = vehicles.mine.filter(function (x) { return x.name === "Moje dodávka"; })[0];
+      if (!mine) { mine = { id: "v" + Date.now(), name: "Moje dodávka" }; vehicles.mine.push(mine); }
+      Object.assign(mine, d); vehicles.current = mine.id; save("navigace-vozidla", vehicles); renderProfiles();
+      $("psave-msg").textContent = "Rozměry jsou uložené jako „Moje dodávka“. Název můžeš přepsat a ťuknout na Uložit vozidlo.";
+      return;
+    }
+    Object.assign(mine, d); save("navigace-vozidla", vehicles);
+    $("psave-msg").textContent = "Uloženo: " + mine.name + " " + n(d.h) + " m · " + n(d.w) + " m · " + n(d.t) + " t.";
+  }
   $("psave").addEventListener("click", function () {
     var name = $("pname").value.trim();
     if (!name) { $("psave-msg").textContent = "Napiš název vozidla."; $("pname").focus(); return; }
@@ -3115,7 +3168,7 @@ function startApp() {
   }
   function simTick() {
     var plan = state.plan; if (!plan) return;
-    var m = maneuverAt(nav.simAlong), v = m && m.time > 0 ? Math.min(36, (m.length * 1000) / m.time) : 14;
+    var m = maneuverAt(nav.simAlong), v = m && m.time > 0 && m.length > 0 ? Math.max(3, Math.min(36, (m.length * 1000) / m.time)) : 14;
     nav.simAlong = Math.min(plan.cum[plan.cum.length - 1], nav.simAlong + v * 0.2 * nav.simX);
     onFix(pointAt(nav.simAlong), v, 5);
     if (nav.arrived && nav.timer) { clearInterval(nav.timer); nav.timer = null; }
@@ -3522,6 +3575,7 @@ function startApp() {
       .filter(Boolean).sort(function (a, b) { return a.along - b.along; });
     np.hzState = oldHz ? "done" : "error"; drawHazards(); checkHazards(true);
     nav.lastIdx = 0; nav.off = 0; nav.spoken = { "0n": true, "0f": true }; nav.k = -1; nav.along = 0; nav.lastDraw = null; nav.shownAlong = null; nav.predBase = null;
+    nav.simAlong = 0; nav.simIdx = 0; // jízda nanečisto: nová trasa začíná tam, kde auto je
     drawProgress(0, p);
   }
 
@@ -3561,6 +3615,46 @@ function startApp() {
     }
   })();
 
+  // ---------- tlačítko Zpět na telefonu ----------
+  // Zpět zavře, co je otevřené (nápověda, dialog, nastavení, klávesnice). Za jízdy navigaci nevypne.
+  // Jinak se aplikace zavře až po druhém Zpět do 2,5 s.
+  var backAt = 0, backNoGesture = false;
+  function armBack(gesture) {
+    try {
+      if (!history.state || !history.state.navZpet) { history.pushState({ navZpet: 1 }, ""); backNoGesture = !gesture; }
+      else if (gesture && backNoGesture) { history.pushState({ navZpet: 1 }, ""); backNoGesture = false; } // Chrome přeskakuje záznamy bez ťuknutí
+    } catch (e) {}
+  }
+  ["pointerdown", "keydown"].forEach(function (ev) { document.addEventListener(ev, function () { armBack(true); }, true); });
+  function closeTop() {
+    var ok = { hzstop: "hs-ok", wrongway: "ww-ok", tr_ask: "tr-no", blk: "blk-no", info: "info-ok", help: "help-close" };
+    var order = ["hzstop", "wrongway", "help", "info", "blk", "tr-ask", "inst", "map-fix"];
+    for (var i = 0; i < order.length; i++) {
+      var e = $(order[i]); if (!e || e.hidden) continue;
+      var b = $(ok[order[i].replace("-", "_")]);
+      if (b) b.click(); else e.hidden = true;
+      return true;
+    }
+    var a = document.activeElement;
+    if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) { a.blur(); return true; }
+    var sg = document.querySelector(".suggest:not([hidden])"); if (sg) { sg.hidden = true; return true; }
+    var open = document.querySelectorAll("#panel details[open]");
+    if (open.length) { open[open.length - 1].open = false; return true; } // nejvnitřnější otevřená sekce
+    if (nav.active && !nav.follow) { $("recenter").click(); return true; }
+    return false;
+  }
+  window.addEventListener("popstate", function () {
+    if (closeTop()) { armBack(false); return; }
+    if (nav.active) { armBack(false); toast("Navigace běží dál. Vypneš ji červeným tlačítkem Ukončit.", 3500); return; }
+    var now = Date.now();
+    if (now - backAt < 2500) { history.back(); return; } // podruhé: zavřít
+    backAt = now; armBack(false);
+    toast("Pro zavření navigace ťukni na Zpět ještě jednou.", 2500);
+  });
+  armBack(false);
+  // uložená data (vozidla, klíč, nastavení) nesmí prohlížeč při nedostatku místa smazat
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+
   // ---------- start ----------
   if (location.protocol === "file:") window.__t = { state: state, map: map, startNav: startNav, stopNav: stopNav, nav: function () { return nav; }, wrongWayCheck: wrongWayCheck, wwResult: wwResult, blockAhead: blockAhead, avoid: function () { return lowAvoid; } }; // jen pro testy z disku
   renderProfiles();
@@ -3577,6 +3671,13 @@ function startApp() {
       toast("Mapa obnovena.");
     });
   } else {
+    // poslední trasa (nejvýš 3 dny stará): cíl a zastávky zpátky, start znovu podle polohy (ručně zadaný zůstane)
+    var body = load("navigace-body");
+    if (body && body.stops && Date.now() - body.at < 3 * 864e5 && body.stops.slice(1).some(Boolean) && body.stops.length >= 2) {
+      state.stops = body.stops.map(function (x, i) { return x && !(i === 0 && x.auto) ? { lat: x.lat, lon: x.lon, label: x.label } : null; });
+      renderStops();
+      if (state.stops[0]) mapReady.then(function () { autoRoute(); });
+    }
     useMyLocation(true); // start se vyplní sám podle polohy
   }
 }

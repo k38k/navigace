@@ -22,6 +22,7 @@ Přehled pro uživatele je v `README.md`. Po každé úpravě do něj doplň fun
 |---|---|
 | `valhalla1.openstreetmap.de` | výpočet trasy (`/route`, `costing` vždy `auto` (s `height`/`width` u dodávky), `alternates: 3`, `exclude_polygons`), třídy silnic (`/trace_attributes`), jízdní pruhy (stejný dotaz s `format: "osrm"`, `intersections[0].lanes`) |
 | `photon.komoot.io` | hledání adres a reverzní geokódování (timeout 4 s; po chybě `photonBad` = 3 min jen záloha) |
+| `k38k.pinas.cz/hledani/` | **hlavní hledání adres (9. 12. 2026)**: vlastní server `~/server/hledani` (README tam), data RÚIAN, `ownSearch` od 2 písmen, `geoReverse` → `/zpet`. Výsledky mají `label`/`detail`/`short` (`fmtPlace` je bere přímo). Photon se přidává jen jako doplněk (firmy, zahraničí, do 300 m od našich se zahodí) |
 | `nominatim.openstreetmap.org` | ZÁLOHA za Photon (9. 12. 2026): `nomiSearch` jen po Enter/Hledat (pravidla Nominatimu zakazují našeptávání), `geoReverse`, max 1 dotaz/s (`nomiGet`), `nomiFeat` převádí na tvar Photonu |
 | `tiles.openfreemap.org` | mapové styly `liberty` (den) a `dark` (noc) |
 | `unpkg.com` | MapLibre GL 4.7.1 |
@@ -50,6 +51,11 @@ TomTom Routing (traffic, cs-CZ, lanes) funguje s klíčem uživatele, ale neumí
 - Test přesnosti a bezpečnosti: scratchpad `t210.js` (podvržený Overpass s mostem 2,6 m, TomTom uzavírka).
 - Přesnost polohy: `onFix(p, v, acc, gpsHeading, age)` – stáří polohy `age` se přičte (`guideAt(along + speed·age)`), `predTick` (každých 250 ms, jen skutečná GPS) dopočítá polohu podle rychlosti z `nav.predBase` (max 5 s), `guideAt` nedovolí odpočtu skákat zpět o < 40 m. Rychlost > 70 m/s = skok GPS (ignorovat), polohy s nepřesností > 150 m se ignorují. `snap(p, hd)` dává přirážku úsekům proti směru jízdy (+45) a skokům dozadu (+30) → zpáteční cesta po stejné silnici se nepřichytí špatně. Test `t220.js` (GPS 1×/s, 90 km/h: odchylka ≤ 10 m), `t221.js` (paměť mapy, offline, přes `python3 -m http.server 8765`).
 - Příjem GPS (9. 12. 2026): `gpsStart()` (watchPosition bez `timeout`, při chybě jen kód 1 = zakázáno), `gpsWatchdog` každé 2 s: 8 s bez polohy → `gpsStart()` znovu, 12 s → toast „Slabý signál GPS“ (`nav.gpsLost`, po návratu „Signál GPS je zpátky“); `visibilitychange` → `gpsStart()`. `predTick` odhaduje polohu max. 5 s. Test: scratchpad `gps.js` (podvržené `watchPosition` s `__ticho`).
+- Tlačítko Zpět (9. 12. 2026): `armBack` (pushState `{navZpet:1}`, znovu při ťuknutí, Chrome přeskakuje záznamy bez gesta), `popstate` → `closeTop()` (hzstop, wrongway, help, info, blk, tr-ask, inst, fokus pole, návrhy, nejvnitřnější `#panel details[open]`, přehled za jízdy); za jízdy jen toast; jinak zavření až 2× Zpět do 2,5 s.
+- Vozidlo: `keepDims()` ukládá rozměry hned při změně (předvolba van → vlastní „Moje dodávka“). `navigator.storage.persist()`.
+- Poslední trasa: `saveStops()` (v `autoRoute` a Nová trasa) → `navigace-body`, obnova při startu (≤ 3 dny, auto start znovu z GPS).
+- Jízda nanečisto: `takeNewPlan` nuluje `simAlong`/`simIdx`; `simTick` rychlost min. 3 m/s a pokyn s nulovou délkou = 14 m/s (jinak se zasekla před cílem).
+- Celková kontrola: scratchpad `kontrola.js` (33 bodů: hledání, vozidlo po reloadu, Zpět, nastavení, zastávky, jízda, objížďka, cíl, počítač).
 - Ťuknutí do mapy: `tapInfo` (vrstvy `tr-*`, `hz-*`, vlastnost `i` = index v `plan.tr`/`plan.hz`) → `#info` (`showTrInfo`/`showHzInfo`), funguje i za jízdy, za jízdy se zavře po 20 s.
 - Dotaz na objížďku: `detour.ttl()` přepisuje vzdálenost v `#tr-ask-t` při každé poloze; nezodpovězená nabídka se po 4 km přepočítá (`offerDetour(items, true)`, `detour.token`); `trafficAsk` pozná už hlášené omezení i podle místa (`nav.trAskList`, ±2 km), protože TomTom mění `id`. Porovnání `detourCmp` (#tr-ask-c), popisky na mapě ve zdroji `prev` (body s `t`, `c`, `o`, vrstva `prev-label`).
 - Za jízdy tlačítko `#overview` ukáže celou zbývající trasu (`follow=false`, `setPadding` na 0), `#recenter` vrací do jízdy.
@@ -65,7 +71,7 @@ TomTom Routing (traffic, cs-CZ, lanes) funguje s klíčem uživatele, ale neumí
 - Nápověda: tlačítko `#help-btn` („?“ v `.head`) → `#help` (celá obrazovka, `details` sekce, `#help-close`); návody `#veh-help` (ve `#veh-box`) a `#tt-help` (ve `#look-box`). Při změně ovládání uprav i texty nápovědy.
 
 ## localStorage
-`navigace-vozidla`, `navigace-jas` (ztmavení přes `#dim`), `navigace-trasa`, `navigace-hlas`, `navigace-vzhled`, `navigace-poloha`, `navigace-doprava` (TomTom klíč), `navigace-instalace` (kdy uživatel zavřel lištu instalace, znovu za 7 dní).
+`navigace-vozidla`, `navigace-jas` (ztmavení přes `#dim`), `navigace-trasa`, `navigace-hlas`, `navigace-vzhled`, `navigace-poloha`, `navigace-doprava` (TomTom klíč), `navigace-instalace` (kdy uživatel zavřel lištu instalace, znovu za 7 dní), `navigace-body` (poslední body trasy).
 
 ## Testování
 - Prohlížeč na serveru (bez sudo): Chromium rozbalený z .deb balíčků do `~/.local/chromium/root` (spouštěč `~/.local/bin/chromium-local`). Playwright: `playwright-core` (nainstaluj do scratchpadu) + `executablePath` a `LD_LIBRARY_PATH` jako v `testy/telefon-trasa.js` (`node testy/telefon-trasa.js <složka s node_modules> <kam snímky>`: telefon 390×844, poloha Pelhřimov, cíl Jihlava). Snímky pro uživatele ukládej do `~/server/snimky/`.
