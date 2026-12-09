@@ -406,29 +406,30 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
 #b-lanes span.end { color: rgba(255,255,255,.85); }
 #b-lanes svg { width: 44px; height: 44px; stroke-width: 2.6; }
 #b-then { border-radius: 0 0 18px 18px; }
-/* dotaz na přepočet kvůli dopravě */
+/* dotaz na přepočet kvůli dopravě – kompaktní, ať je vidět mapa s objížďkou (zmenšeno 9. 12. 2026) */
 #tr-ask {
-  position: fixed; z-index: 30; left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
-  bottom: calc(96px + env(safe-area-inset-bottom, 0px)); max-width: 560px; margin: 0 auto;
-  background: var(--panel); border-radius: 20px; box-shadow: var(--shadow); padding: 16px; border-left: 8px solid #f59e0b;
-  display: flex; flex-direction: column; gap: 12px;
+  position: fixed; z-index: 30; left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px));
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px)); max-width: 520px; margin: 0 auto;
+  background: var(--panel); border-radius: 16px; box-shadow: var(--shadow); padding: 10px 12px; border-left: 6px solid #f59e0b;
+  display: flex; flex-direction: column; gap: 7px;
 }
 #tr-ask.closed { border-left-color: var(--stop); }
-#tr-ask b { font: 800 22px/1.2 var(--font-display); }
-#tr-ask p { margin: 0; color: var(--muted); font-size: 16px; }
-#tr-ask .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#tr-ask b { font: 800 18px/1.2 var(--font-display); }
+#tr-ask p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.3; }
+#tr-ask-p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#tr-ask .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 #tr-ask .row2:has(#tr-yes[hidden]) { grid-template-columns: 1fr; }
-#tr-ask p.cmp { font: 800 20px/1.25 var(--font-display); color: var(--fg); background: var(--panel-2); border-radius: 12px; padding: 10px 12px; }
-#tr-ask .btn { min-height: 60px; font-size: 18px; }
+#tr-ask p.cmp { font: 700 16px/1.25 var(--font-display); color: var(--fg); background: var(--panel-2); border-radius: 10px; padding: 7px 10px; }
+#tr-ask .btn { min-height: 48px; font-size: 16px; padding: 6px 10px; }
 /* porovnání: původní trasa (modře) proti objížďce (fialově), jako na mapě */
-#tr-ask-c { display: flex; flex-direction: column; gap: 8px; }
-#tr-ask .cmp2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-#tr-ask .cmp2 > div { background: var(--panel-2); border-radius: 12px; padding: 8px 10px; border-top: 6px solid #2563eb; }
+#tr-ask-c { display: flex; flex-direction: column; gap: 6px; }
+#tr-ask .cmp2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#tr-ask .cmp2 > div { background: var(--panel-2); border-radius: 10px; padding: 4px 8px 5px; border-top: 4px solid #2563eb; }
 #tr-ask .cmp2 > div.dt { border-top-color: #9333ea; }
-#tr-ask .cmp2 small { display: block; color: var(--muted); font-size: 14px; font-weight: 700; }
-#tr-ask .cmp2 b { display: block; font: 800 26px/1.15 var(--font-display); color: var(--fg); }
-#tr-ask .cmp2 span { display: block; font-size: 15px; font-weight: 600; color: var(--fg); }
-#tr-ask .verdict { margin: 0; font: 800 19px/1.25 var(--font-display); padding: 9px 12px; border-radius: 12px; text-align: center; }
+#tr-ask .cmp2 small { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
+#tr-ask .cmp2 b { display: inline; font: 800 19px/1.2 var(--font-display); color: var(--fg); }
+#tr-ask .cmp2 span { display: inline; font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 5px; }
+#tr-ask .verdict { margin: 0; font: 800 15px/1.25 var(--font-display); padding: 5px 10px; border-radius: 10px; text-align: center; }
 #tr-ask .verdict.good { background: #15803d; color: #fff; }
 #tr-ask .verdict.bad { background: #b91c1c; color: #fff; }
 #tr-ask .verdict.same { background: var(--panel-2); color: var(--fg); }
@@ -2810,10 +2811,10 @@ function startApp() {
     var origT = remTime + delay, dt = r.plan.time - origT, dm = r.plan.length * 1000 - remDist, shut = closed && !delay;
     o.appendChild(el("small", null, "Po trase" + (delay >= 60 ? " (s kolonou)" : "")));
     o.appendChild(el("b", null, shut ? "zavřeno" : fmtTime(origT)));
-    o.appendChild(el("span", null, fmtKm(remDist / 1000) + (shut ? "" : " · příjezd " + clock(origT))));
+    o.appendChild(el("span", null, fmtKm(remDist / 1000)));
     d.appendChild(el("small", null, "Objížďkou"));
     d.appendChild(el("b", null, fmtTime(r.plan.time)));
-    d.appendChild(el("span", null, fmtKm(r.plan.length) + " · příjezd " + clock(r.plan.time)));
+    d.appendChild(el("span", null, fmtKm(r.plan.length)));
     g.appendChild(o); g.appendChild(d); wrap.appendChild(g);
     var km = Math.abs(dm) < 300 ? "stejně dlouhá" : "o " + fmtKm(Math.abs(dm) / 1000) + (dm > 0 ? " delší" : " kratší");
     var min = Math.round(Math.abs(dt) / 60);
