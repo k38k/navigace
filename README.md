@@ -26,7 +26,7 @@ Navigace běží v prohlížeči v telefonu i v počítači. Nemá heslo, odkaz 
 
 ### Plánování trasy
 - **Start se vyplní sám** podle polohy telefonu a napíše se i skutečné místo, třeba „Moje poloha · Pražská, Pelhřimov“, takže hned vidíš, odkud navigace počítá. Když je poloha jen přibližná (telefon nemá GPS), napíše „přibližně, ±2 km“ a poradí zapnout přesnou polohu. Ručně zadaný start se nepřepíše.
-- Cíl zadáš napsáním adresy, nebo **hlasem**: ťukni na 🎤 v poli a řekni třeba „Jihlava Masarykovo náměstí 5“. Jasnou adresu navigace vybere sama a spočítá trasu, u nejasné (třeba „Lhota“) ukáže seznam na výběr. Poprvé se telefon zeptá na povolení mikrofonu. **„+ Přidat zastávku“** přidá další bod na konec (dosavadní cíl se stane zastávkou), celkem až 10 bodů (A–J).
+- Cíl zadáš napsáním adresy nebo **firmy** (od 3 písmen se nabízí i firmy s 🏢: obchody, sklady, závody, pumpy z mapy se skutečnou polohou a firmy z registru se sídlem – „Sídlo firmy“; nejbližší jsou nahoře), nebo **hlasem**: ťukni na 🎤 v poli a řekni třeba „Jihlava Masarykovo náměstí 5“. Jasnou adresu navigace vybere sama a spočítá trasu, u nejasné (třeba „Lhota“) ukáže seznam na výběr. Poprvé se telefon zeptá na povolení mikrofonu. **„+ Přidat zastávku“** přidá další bod na konec (dosavadní cíl se stane zastávkou), celkem až 10 bodů (A–J).
 - **„Nová trasa“** smaže všechny body i trasu, start se znovu vyplní podle polohy. Smazáním textu v políčku se bod z trasy odebere.
 - **Pořadí bodů změníš tažením** za tři čárky vpravo u bodu, prstem i myší. Trasa se hned přepočítá. Každý bod kromě startu jde odebrat křížkem.
 - Když trasa do bodu nevyjde (třeba pěší zóna uprostřed města), navigace bod sama přichytí na nejbližší silnici aspoň III. třídy.
@@ -159,6 +159,7 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 4. 12. 2026 | Jedna složka **⚙️ Nastavení** pod pokyny na trase: uvnitř Vozidlo, Zvuk a jas, Vzhled a doprava, Hlasové pokyny – panel je přehlednější |
 | 9. 12. 2026 | Menší okno kolony za jízdy: místo velkého okna jen kompaktní lišta dole (asi 29 % obrazovky místo ~60 %) – co a kde, čas a km obou cest, verdikt a dvě velká tlačítka |
 | 9. 12. 2026 | Hlasové zadání adresy: mikrofon 🎤 v každém poli (start, zastávky, cíl), jasná adresa se vybere sama, jinak seznam; Zpět poslech zruší |
+| 9. 12. 2026 | Hledání firem (registr ČSÚ + obchody, sklady, závody, pumpy z mapy); hlídání protisměru bez planých poplachů (body ve stání, nepřesné GPS a skoky se nepočítají, přísnější vyhodnocení, jízda po naplánované trase správným směrem = bez poplachu); poplach se zaznamená na server pro kontrolu |
 ---
 
 ## Ověřeno při finální kontrole (3. 12. 2026)

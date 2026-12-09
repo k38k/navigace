@@ -728,7 +728,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
   <details open><summary>🚀 Jak začít</summary><div class="hc">
     <ol>
       <li>Povol navigaci <b>polohu</b> – start („Moje poloha“) se vyplní sám.</li>
-      <li>Do pole <b>„Kam jedeš?“</b> napiš cíl a vyber ho ze seznamu (nebo ťukni do mapy). Nebo ťukni na <b>🎤 mikrofon</b> v poli a cíl řekni, třeba „Jihlava Masarykovo náměstí 5“ – když je adresa jasná, navigace ji vybere sama, jinak ukáže seznam.</li>
+      <li>Do pole <b>„Kam jedeš?“</b> napiš cíl – adresu, město nebo <b>firmu</b> (třeba „Kaufland“, „Agrostroj Pelhřimov“, „benzinka Humpolec“) – a vyber ho ze seznamu (nebo ťukni do mapy). Firmy mají 🏢: „Sídlo firmy“ je adresa z obchodního rejstříku, ostatní (supermarket, sklad, závod, pumpa…) jsou skutečná místa z mapy. Nebo ťukni na <b>🎤 mikrofon</b> v poli a cíl řekni, třeba „Jihlava Masarykovo náměstí 5“ – když je adresa jasná, navigace ji vybere sama, jinak ukáže seznam.</li>
       <li>Navigace hned spočítá trasu a ukáže i další možnosti. <b>Ťuknutím na šedou trasu</b> v mapě ji vybereš.</li>
       <li>Ťukni na <b>Spustit navigaci</b>. „Jízda nanečisto“ jen ukáže, jak by jízda vypadala.</li>
     </ol>
@@ -1458,7 +1458,7 @@ function startApp() {
   }
   function ownSearch(q) {
     var c = map.getCenter();
-    return getJson(HLEDANI + "?q=" + encodeURIComponent(q) + "&limit=6&lat=" + c.lat.toFixed(3) + "&lon=" + c.lng.toFixed(3), 3000)
+    return getJson(HLEDANI + "?q=" + encodeURIComponent(q) + "&limit=8&lat=" + c.lat.toFixed(3) + "&lon=" + c.lng.toFixed(3), 3000)
       .then(function (j) { return j.features || []; });
   }
   function fmtPlace(p) {
@@ -1562,7 +1562,7 @@ function startApp() {
     function render() {
       list.textContent = "";
       items.forEach(function (f, k) {
-        var fp = fmtPlace(f.properties), li = el("li", null, fp.main);
+        var fp = fmtPlace(f.properties), li = el("li", null, (f.properties.druh === "firma" ? "🏢 " : "") + fp.main);
         li.setAttribute("role", "option"); li.setAttribute("aria-selected", k === active ? "true" : "false");
         if (fp.rest) li.appendChild(el("small", null, fp.rest));
         li.addEventListener("mousedown", function (e) { e.preventDefault(); choose(k); });
@@ -1589,7 +1589,7 @@ function startApp() {
             return !own.some(function (o) { var h = o.geometry.coordinates; return hav([g[1], g[0]], [h[1], h[0]]) < 300; });
           }));
           var keepActive = active >= 0 && items[active];
-          items = all.filter(function (f) { var fp = fmtPlace(f.properties), k = fp.main + "|" + fp.rest; if (seen[k]) return false; seen[k] = true; return true; }).slice(0, 7);
+          items = all.filter(function (f) { var fp = fmtPlace(f.properties), k = fp.main + "|" + fp.rest; if (seen[k]) return false; seen[k] = true; return true; }).slice(0, 8);
           active = keepActive ? items.indexOf(keepActive) : -1;
           more = q.length >= 3 && ownDone && phDone;
           if (voice && ownDone && phDone) { // řečeno hlasem: jasná adresa se vybere sama
@@ -3322,7 +3322,7 @@ function startApp() {
     }
     if (onRoute && (nav.lastDraw == null || Math.abs(nav.lastDraw - s.i) >= 2)) { nav.lastDraw = s.i; drawProgress(s.i, pos); }
     if (onRoute) guideAt(nav.along + nav.speed * age); else { nav.shownAlong = null; guidance(null); }
-    wwTrail(p, acc, v);
+    wwTrail(p, acc, v, gpsHeading != null && !isNaN(gpsHeading) && v > 3 ? gpsHeading : null);
   }
   function drawProgress(i, pos) {
     var plan = state.plan;
@@ -3486,14 +3486,51 @@ function startApp() {
   // Posledních ~200 m jízdy se přiloží na mapu bez ohledu na jednosměrky. Když dráha vede proti povolenému
   // směru a zároveň na žádnou povolenou cestu tak dobře nesedí, je to jízda v protisměru.
   var WW_EVERY = 5000;
-  function wwTrail(p, acc, v) {
+  // Do dráhy jen body z opravdové jízdy: ve stání GPS „poskakuje“ (cik-cak by vypadal jako jízda pozpátku),
+  // nepřesné body a skoky po výpadku signálu (podjezd, tunel) se zahodí, otočka nebo dlouhá pauza dráhu začne znovu.
+  function wwAdd(p, acc, v, hd, now) {
     var tr = nav.trail || (nav.trail = []), last = tr[tr.length - 1];
-    if (!last || hav(last, p) >= 8) { tr.push(p); if (tr.length > 25) tr.shift(); }
-    if (nav.sim || v < 2.5 || acc > 30 || nav.wwBusy || Date.now() - (nav.wwAt || 0) < WW_EVERY) return;
-    var len = 0; for (var i = 1; i < tr.length; i++) len += hav(tr[i - 1], tr[i]);
+    if (acc > 20 || !(v >= 3)) return false;                       // nepřesné, nebo skoro stojím (pod 11 km/h)
+    if (last && now - last.t > 12000) { tr.length = 0; last = null; } // dlouho bez polohy → nová dráha
+    if (!last) { tr.push({ p: p, t: now }); return true; }
+    var d = hav(last.p, p); if (d < 8) return false;
+    if (d > v * (now - last.t) / 1000 * 1.8 + 25) { tr.length = 0; tr.push({ p: p, t: now }); return false; } // skok GPS
+    var b = bearing(last.p, p);
+    function df(x, y) { return Math.abs(((x - y) % 360 + 540) % 360 - 180); }
+    if (hd != null && !isNaN(hd) && df(b, hd) > 70) return false;   // bod „ujel“ jinam, než auto jede
+    if (tr.length >= 2 && df(b, bearing(tr[tr.length - 2].p, last.p)) > 110) { tr.length = 0; tr.push(last); } // otočka
+    tr.push({ p: p, t: now }); if (tr.length > 25) tr.shift();
+    return true;
+  }
+  // průměrná vzdálenost dráhy od plánované trasy (jedu po trase, kterou spočítal server = správným směrem)
+  function wwRouteDist(tr) {
+    var plan = state.plan; if (!plan || !nav.lastS) return Infinity;
+    var pts = plan.pts, cum = plan.cum, a = Math.max(0, nav.lastIdx - 150), b = Math.min(pts.length - 2, nav.lastIdx + 20), sum = 0, al = [];
+    for (var k = 0; k < tr.length; k++) {
+      var m = Infinity, at = 0;
+      for (var i = a; i <= b; i++) { var r = project(tr[k], pts[i], pts[i + 1]); if (r.d < m) { m = r.d; at = cum[i] + r.t * (cum[i + 1] - cum[i]); } }
+      sum += m; al.push(at);
+    }
+    if (!tr.length || al[al.length - 1] - al[0] < 60) return Infinity; // po trase musím jet dopředu, ne proti ní
+    return sum / tr.length;
+  }
+  function wwTrail(p, acc, v, hd) {
+    if (nav.sim) return;
+    wwAdd(p, acc, v, hd, Date.now());
+    var tr = nav.trail || [];
+    if (v < 3 || acc > 20 || nav.wwBusy || Date.now() - (nav.wwAt || 0) < WW_EVERY) return;
+    var pts = tr.slice(-20).map(function (x) { return x.p; });
+    if (pts.length < 8) return;
+    var len = 0; for (var i = 1; i < pts.length; i++) len += hav(pts[i - 1], pts[i]);
     if (len < 120) return;
     nav.wwAt = Date.now(); nav.wwBusy = true;
-    wrongWayCheck(tr.slice(-20)).then(function (r) { nav.wwBusy = false; wwResult(r); }, function () { nav.wwBusy = false; });
+    var onPlan = wwRouteDist(pts) <= 5; // celá dráha leží na naplánované trase → jedu, kudy mě server poslal
+    wrongWayCheck(pts).then(function (r) {
+      nav.wwBusy = false;
+      if (r.alarm && onPlan) r = { alarm: false, onPlan: true };
+      nav.wwLast = { pts: pts, r: r };
+      wwResult(r);
+    }, function () { nav.wwBusy = false; });
   }
   function matchTrace(tr, ignore) {
     return post("/trace_attributes", {
@@ -3514,7 +3551,10 @@ function startApp() {
     return matchTrace(tr, true).then(function (a) {
       if (a.bad < 60) return { alarm: false };
       // existuje povolená cesta, na kterou dráha sedí skoro stejně dobře? (nepřesné GPS, souběžná silnice) → žádný poplach
-      return matchTrace(tr, false).then(function (b) { return { alarm: b.avg - a.avg >= 4, cls: a.cls, bad: a.bad }; }, function () { return { alarm: false }; });
+      // poplach jen když dráha na protisměr sedí dobře (do 9 m) a na povolený směr výrazně hůř (o 6 m a víc, aspoň 9 m)
+      return matchTrace(tr, false).then(function (b) {
+        return { alarm: a.avg <= 9 && b.avg >= 9 && b.avg - a.avg >= 6, cls: a.cls, bad: a.bad, a: a.avg, b: b.avg };
+      }, function () { return { alarm: false }; });
     }).catch(function () { return { alarm: false }; });
   }
   // převedený provoz při opravách: v protisměrném pásu se jet smí
@@ -3528,7 +3568,7 @@ function startApp() {
     if (!nav.active) return;
     if (!r.alarm) { nav.wwHits = 0; if (!$("wrongway").hidden && ++nav.wwOk >= 2) hideWrongWay(); return; }
     nav.wwOk = 0; nav.wwHits = (nav.wwHits || 0) + 1;
-    if (nav.wwHits < 2 && r.bad < 120) return; // u krátkého úseku počkat na potvrzení
+    if (nav.wwHits < 2 && r.bad < 250) return; // počkat na potvrzení (další kontrola za 5 s)
     if ((r.cls === "motorway" || r.cls === "trunk") && contraflowNear()) { // převedený provoz jen na dálnici; ve městě výstraha platí vždy
       if (!nav.wwCfSaid) { nav.wwCfSaid = true; toast("Jedeš v protisměrném pásu – podle hlášení je tu převedený provoz kvůli opravám.", 7000); }
       return;
@@ -3542,6 +3582,12 @@ function startApp() {
     var now = Date.now();
     if (nav.wwMuteUntil && now < nav.wwMuteUntil) return;
     $("wrongway").hidden = false;
+    // záznam na náš server (poloha dráhy + výsledek), ať jde planý poplach dohledat a opravit
+    if (nav.wwLast && nav.wwLast.r && nav.wwLast.r !== nav.wwSent) {
+      nav.wwSent = nav.wwLast.r;
+      try { fetch(HLEDANI + "protismer", { method: "POST", keepalive: true, body: JSON.stringify({ cas: new Date().toISOString(), trida: cls, r: nav.wwLast.r,
+        draha: nav.wwLast.pts.map(function (q) { return [+q[0].toFixed(6), +q[1].toFixed(6)]; }), rychlost: Math.round((nav.speed || 0) * 3.6) }) }).catch(function () {}); } catch (e) {}
+    }
     if (!nav.wwSaidAt || now - nav.wwSaidAt > 10000) {
       nav.wwSaidAt = now;
       say(motorway ? "Pozor! Jedete v protisměru na dálnici! Okamžitě zpomalte a zastavte vpravo!" : "Pozor! Jedete do jednosměrky v protisměru! Zastavte a otočte se!");
@@ -3734,7 +3780,7 @@ function startApp() {
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
 
   // ---------- start ----------
-  if (location.protocol === "file:") window.__t = { state: state, map: map, startNav: startNav, stopNav: stopNav, nav: function () { return nav; }, wrongWayCheck: wrongWayCheck, wwResult: wwResult, blockAhead: blockAhead, avoid: function () { return lowAvoid; } }; // jen pro testy z disku
+  if (location.protocol === "file:") window.__t = { state: state, map: map, startNav: startNav, stopNav: stopNav, nav: function () { return nav; }, wrongWayCheck: wrongWayCheck, wwResult: wwResult, wwAdd: wwAdd, blockAhead: blockAhead, avoid: function () { return lowAvoid; } }; // jen pro testy z disku
   renderProfiles();
   applyRouteOpts();
   renderStops();
