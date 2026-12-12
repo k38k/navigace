@@ -160,6 +160,7 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 9. 12. 2026 | Menší okno kolony za jízdy: místo velkého okna jen kompaktní lišta dole (asi 29 % obrazovky místo ~60 %) – co a kde, čas a km obou cest, verdikt a dvě velká tlačítka |
 | 9. 12. 2026 | Hlasové zadání adresy: mikrofon 🎤 v každém poli (start, zastávky, cíl), jasná adresa se vybere sama, jinak seznam; Zpět poslech zruší |
 | 9. 12. 2026 | Hledání firem (registr ČSÚ + obchody, sklady, závody, pumpy z mapy); hlídání protisměru bez planých poplachů (body ve stání, nepřesné GPS a skoky se nepočítají, přísnější vyhodnocení, jízda po naplánované trase správným směrem = bez poplachu); poplach se zaznamená na server pro kontrolu |
+| 12. 12. 2026 | ☰ Menu přes celou obrazovku (vozidlo, zvuk a jas, vzhled a doprava, hlas) – velké modré tlačítko dole v panelu a „Menu“ nahoře; uložené vozidlo a klíč TomTom ukážou místo „Uložit“ tlačítko „Upravit“; „Nová trasa“ přejmenována na „Smazat trasu“; hledání poboček firem („izomat jihlava“, „modus česká lípa“) z živnostenského rejstříku |
 ---
 
 ## Ověřeno při finální kontrole (3. 12. 2026)

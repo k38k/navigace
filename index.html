@@ -346,8 +346,30 @@ svg.rb text { font: 900 10px var(--font-display); fill: #1f4fa3; stroke: none; }
 .slider-row input[type=range] { width: 100%; height: 36px; accent-color: var(--accent); }
 .bt-steps { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; font-size: 14px; }
 details.bt-help { background: var(--panel); }
-#set-box > .inner > details.box { background: var(--panel); }
-#set-box > .inner > details.box details.bt-help { background: var(--panel-2); }
+/* menu přes celou obrazovku (vozidlo, zvuk, vzhled a doprava, hlas) */
+#menu { position: fixed; inset: 0; z-index: 150; background: var(--bg); color: var(--fg); overflow-y: auto; overscroll-behavior: contain; }
+#menu .hw { max-width: 640px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px calc(32px + env(safe-area-inset-bottom, 0px)); }
+#menu .hbar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; background: var(--bg); padding: 8px 0 12px; }
+#menu .hbar h2 { margin: 0; font: 800 24px/1.1 var(--font-display); flex: 1; }
+#menu .hbar .btn { min-height: 48px; }
+#menu-body { display: grid; gap: 10px; }
+#menu-body > details.box { background: var(--panel); box-shadow: var(--shadow); }
+#menu-body > details.box > summary { font-size: 19px; padding-top: 16px; padding-bottom: 16px; }
+#menu-body > details.box details.bt-help { background: var(--panel-2); }
+.menubig {
+  width: 100%; display: flex; align-items: center; gap: 14px; margin-top: 10px; padding: 14px 16px; min-height: 68px; border: 0; border-radius: 16px;
+  background: var(--accent); color: #fff; text-align: left; cursor: pointer; box-shadow: var(--shadow);
+}
+.menubig .mi { font-size: 30px; line-height: 1; }
+.menubig .mt { flex: 1; display: grid; gap: 2px; }
+.menubig .mt b { font: 800 20px/1.1 var(--font-display); }
+.menubig .mt small { font-size: 14px; opacity: .9; }
+.menubig .ma { font-size: 30px; line-height: 1; opacity: .8; }
+.menubtn { flex: none; height: 40px; padding: 0 12px; border-radius: 20px; border: 2px solid var(--accent); background: var(--panel); color: var(--accent); font: 800 16px/1 var(--font-display); display: inline-flex; align-items: center; gap: 6px; }
+.menubtn span { font-size: 20px; }
+@media (max-width: 520px) { .head h1 { display: none; } }
+.inp.ro { background: var(--panel-2); border-color: transparent; }
+.locked .inp:disabled { opacity: 1; color: var(--fg); background: var(--panel-2); border-color: transparent; -webkit-text-fill-color: var(--fg); }
 /* ztmavení obrazovky (jas) – nad vším, ale propouští dotyky */
 #dim { position: fixed; inset: 0; z-index: 200; background: #000; opacity: 0; pointer-events: none; }
 /* výstraha jízdy v protisměru – přes celou obrazovku, bliká */
@@ -545,6 +567,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
       <span class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 4 21l8-4 8 4z"/></svg></span>
       <h1>Navigace</h1>
       <button class="chip" id="veh-chip" title="Vozidlo"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span id="veh-chip-t">Vozidlo</span></button>
+      <button class="menubtn" id="menu-btn" title="Menu" aria-label="Menu – vozidlo, zvuk, vzhled, hlas"><span>☰</span>Menu</button>
       <button class="helpbtn" id="help-btn" title="Nápověda" aria-label="Nápověda">?</button>
     </div>
 
@@ -552,7 +575,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
     <p class="hint stops-hint" id="stops-hint" hidden>Pořadí změníš tažením za tři čárky vpravo. Trasa se hned přepočítá.</p>
     <div class="links">
       <button class="link" id="add-stop"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Přidat zastávku</button>
-      <button class="link" id="new-route"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Nová trasa</button>
+      <button class="link" id="new-route"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Smazat trasu</button>
       <button class="link" id="swap"><svg class="i" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>Prohodit</button>
     </div>
 
@@ -586,9 +609,32 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
 
       <div id="out" class="result" aria-live="polite"></div>
 
-      <details class="box" id="set-box">
-        <summary>⚙️ Nastavení <span class="sum-r">vozidlo, zvuk, vzhled, hlas</span></summary>
-        <div class="inner">
+      <button class="menubig" id="menu-open"><span class="mi">☰</span><span class="mt"><b>Menu</b><small>vozidlo, zvuk, vzhled a doprava, hlas</small></span><span class="ma">›</span></button>
+    </div>
+  </div>
+</div>
+
+<div id="banner" hidden>
+  <div class="bi" id="b-icon"></div>
+  <div style="min-width:0"><div id="b-dist"></div><div id="b-text"></div></div>
+  <div id="b-prog" aria-hidden="true"><i></i></div>
+  <div id="b-sign" hidden></div>
+  <div id="b-lanes" hidden aria-label="Jízdní pruhy"></div>
+  <div id="b-then" hidden></div>
+</div>
+<div id="b-haz" hidden></div>
+<div id="b-tr" hidden></div>
+<div id="hz-big" hidden aria-live="polite"><div class="warn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2 1 22h22z" fill="#fff"/><path d="M12 9v6M12 18v.5" stroke="#c8102e" stroke-width="2.6" stroke-linecap="round"/></svg></div><div id="hz-zn"></div><div id="hz-tx"></div></div>
+<div id="navside" hidden>
+  <div id="speed"><div><b id="spd">0</b><small>km/h</small></div></div>
+  <div class="ns km"><small>Do cíle</small><b id="ns-km">–</b></div>
+  <div class="ns tm"><small>Zbývá</small><b id="ns-time">–</b></div>
+  <div class="ns"><small>Příjezd</small><b id="ns-eta">–</b></div>
+</div>
+<div id="menu" hidden role="dialog" aria-labelledby="menu-t">
+ <div class="hw">
+  <div class="hbar"><h2 id="menu-t">☰ Menu</h2><button class="btn pri" id="menu-close">Zavřít</button></div>
+  <div id="menu-body">
       <details class="box" id="veh-box">
         <summary>Vozidlo <span class="sum-r" id="veh-sum"></span></summary>
         <div class="inner">
@@ -603,6 +649,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
             <input class="inp grow" id="pname" type="text" placeholder="Název, třeba Moje Iveco" aria-label="Název vozidla">
             <button class="btn small pri" id="psave">Uložit vozidlo</button>
           </div>
+          <button class="btn pri" id="pedit" hidden>✏️ Upravit vozidlo</button>
           <div class="row"><p class="hint" id="psave-msg" style="flex:1">Uložené vozidlo si aplikace pamatuje i po zavření.</p><button class="btn small ghost" id="pdel" hidden>Smazat</button></div>
           <details class="box bt-help" id="veh-help">
             <summary>Jak založit vlastní vozidlo</summary>
@@ -670,6 +717,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
           <div class="row">
             <input class="inp grow" id="tt-key" type="text" autocomplete="off" spellcheck="false" placeholder="Klíč TomTom" aria-label="Klíč pro dopravní informace">
             <button class="btn small pri" id="tt-save">Uložit</button>
+            <button class="btn small" id="tt-edit" hidden>✏️ Upravit</button>
           </div>
           <p class="hint" id="tt-note">Dopravní informace bere navigace z TomTomu. Potřebuje k tomu bezplatný klíč. Klíč zůstane jen v tomhle zařízení.</p>
           <details class="box bt-help" id="tt-help">
@@ -699,29 +747,10 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
           <p class="hint" id="voice-note"></p>
         </div>
       </details>
-        </div>
-      </details>
-    </div>
   </div>
+ </div>
 </div>
 
-<div id="banner" hidden>
-  <div class="bi" id="b-icon"></div>
-  <div style="min-width:0"><div id="b-dist"></div><div id="b-text"></div></div>
-  <div id="b-prog" aria-hidden="true"><i></i></div>
-  <div id="b-sign" hidden></div>
-  <div id="b-lanes" hidden aria-label="Jízdní pruhy"></div>
-  <div id="b-then" hidden></div>
-</div>
-<div id="b-haz" hidden></div>
-<div id="b-tr" hidden></div>
-<div id="hz-big" hidden aria-live="polite"><div class="warn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2 1 22h22z" fill="#fff"/><path d="M12 9v6M12 18v.5" stroke="#c8102e" stroke-width="2.6" stroke-linecap="round"/></svg></div><div id="hz-zn"></div><div id="hz-tx"></div></div>
-<div id="navside" hidden>
-  <div id="speed"><div><b id="spd">0</b><small>km/h</small></div></div>
-  <div class="ns km"><small>Do cíle</small><b id="ns-km">–</b></div>
-  <div class="ns tm"><small>Zbývá</small><b id="ns-time">–</b></div>
-  <div class="ns"><small>Příjezd</small><b id="ns-eta">–</b></div>
-</div>
 <div id="help" hidden role="dialog" aria-labelledby="help-t">
  <div class="hw">
   <div class="hbar"><h2 id="help-t">Nápověda</h2><button class="btn pri" id="help-close">Zavřít</button></div>
@@ -732,7 +761,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
       <li>Navigace hned spočítá trasu a ukáže i další možnosti. <b>Ťuknutím na šedou trasu</b> v mapě ji vybereš.</li>
       <li>Ťukni na <b>Spustit navigaci</b>. „Jízda nanečisto“ jen ukáže, jak by jízda vypadala.</li>
     </ol>
-    <p>Mezizastávku přidáš tlačítkem <b>Přidat zastávku</b>, pořadí bodů změníš tažením za tři čárky vpravo u bodu. <b>Nová trasa</b> vše smaže, <b>Prohodit</b> otočí směr.</p>
+    <p>Mezizastávku přidáš tlačítkem <b>Přidat zastávku</b>, pořadí bodů změníš tažením za tři čárky vpravo u bodu. <b>Smazat trasu</b> smaže cíl i zastávky (start zůstane podle polohy), <b>Prohodit</b> otočí směr.</p>
   </div></details>
   <details><summary>📲 Navigace jako aplikace</summary><div class="hc">
     <p>Navigaci si můžeš dát na plochu telefonu jako aplikaci – pak se otevře jedním ťuknutím přes celou obrazovku.</p>
@@ -789,7 +818,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
       <li>Za jízdy na telefon neťukej – nech to spolujezdce, nebo zastav.</li>
       <li>Mapa si stažené části pamatuje, takže se příště načte hned a vydrží i krátký výpadek signálu.</li>
       <li>Tlačítko <b>Zpět</b> na telefonu zavře, co je otevřené (nápověda, nastavení, okno). Za jízdy navigaci nevypne. Aplikaci zavřeš dvěma rychlými ťuknutími na Zpět.</li>
-      <li>Navigace si pamatuje poslední cíl a zastávky (3 dny). Úplně novou trasu začneš tlačítkem „Nová trasa“.</li>
+      <li>Navigace si pamatuje poslední cíl a zastávky (3 dny). Úplně novou trasu začneš tlačítkem „Smazat trasu“.</li>
       <li>Adresu stačí začít psát, třeba „Jih“, a vybrat ze seznamu. Firmy a místa v zahraničí najdeš přes „🔎 Hledat dál“.</li>
       <li>Navigaci můžeš přidat na plochu telefonu: v prohlížeči menu → „Přidat na plochu“.</li>
       <li>Navigace je pomocník – poslední slovo mají vždy dopravní značky a tvoje oči.</li>
@@ -1661,6 +1690,18 @@ function startApp() {
     $("pdel").hidden = !mine;
     $("pname").value = mine ? p.name : "";
     updateVehSummary();
+    vehLock(vehLocked);
+  }
+  // uložené vlastní vozidlo je „zamčené“ (jen ukázat rozměry + Upravit), aby se omylem nepřepsalo
+  var vehLocked = true;
+  function vehLock(on) {
+    var p = findProfile(vehicles.current), mine = p && vehicles.mine.some(function (x) { return x.id === p.id; });
+    vehLocked = on;
+    var lock = on && mine;
+    $("veh-box").classList.toggle("locked", lock);
+    dimIds.forEach(function (id) { $(id).disabled = lock || !!(p && p.car); });
+    $("pname").parentNode.hidden = lock; $("pedit").hidden = !lock;
+    if (lock) $("psave-msg").textContent = "Uloženo: " + p.name + " · výška " + n(p.h) + " m · šířka " + n(p.w) + " m · " + n(p.t) + " t.";
   }
   function num(id) { var v = parseFloat(String($(id).value).replace(",", ".")); return isFinite(v) && v > 0 ? v : undefined; }
   function updateVehSummary() {
@@ -1668,7 +1709,7 @@ function startApp() {
     $("veh-sum").textContent = p.name;
     $("veh-chip-t").textContent = p.car ? p.name : p.name + " · " + n(num("h") || "?") + " m · " + n(num("t") || "?") + " t";
   }
-  $("profile").addEventListener("change", function () { vehicles.current = this.value; save("navigace-vozidla", vehicles); applyProfile(); autoRoute(); });
+  $("profile").addEventListener("change", function () { vehLocked = true; vehicles.current = this.value; save("navigace-vozidla", vehicles); applyProfile(); autoRoute(); });
   var dimT = null; // přepočet až 1,2 s po poslední změně rozměru (šipky nahoru/dolů by jinak přepočítávaly a panel skákal)
   dimIds.forEach(function (id) { $(id).addEventListener("change", function () {
     if (id === "t" && num("t") > 5) { $("t").value = 5; toast("Hmotnost jde zadat nejvýš 5 t."); }
@@ -1685,7 +1726,7 @@ function startApp() {
       if (d.h === p.h && d.w === p.w && d.t === p.t) return;
       mine = vehicles.mine.filter(function (x) { return x.name === "Moje dodávka"; })[0];
       if (!mine) { mine = { id: "v" + Date.now(), name: "Moje dodávka" }; vehicles.mine.push(mine); }
-      Object.assign(mine, d); vehicles.current = mine.id; save("navigace-vozidla", vehicles); renderProfiles();
+      Object.assign(mine, d); vehicles.current = mine.id; save("navigace-vozidla", vehicles); vehLocked = false; renderProfiles();
       $("psave-msg").textContent = "Rozměry jsou uložené jako „Moje dodávka“. Název můžeš přepsat a ťuknout na Uložit vozidlo.";
       return;
     }
@@ -1700,9 +1741,10 @@ function startApp() {
     var ex = vehicles.mine.filter(function (x) { return x.name.toLowerCase() === name.toLowerCase(); })[0];
     if (ex) { Object.assign(ex, d); vehicles.current = ex.id; }
     else { var p = Object.assign({ id: "v" + Date.now(), name: name }, d); vehicles.mine.push(p); vehicles.current = p.id; }
-    save("navigace-vozidla", vehicles); renderProfiles();
-    $("psave-msg").textContent = "Uloženo: " + name + ". Příště se nastaví samo.";
+    vehLocked = true; save("navigace-vozidla", vehicles); renderProfiles();
+    toast("Vozidlo uloženo: " + name);
   });
+  $("pedit").addEventListener("click", function () { vehLock(false); $("psave-msg").textContent = "Uprav rozměry nebo název a ťukni na Uložit vozidlo."; $("h").focus(); });
   $("pdel").addEventListener("click", function () {
     vehicles.mine = vehicles.mine.filter(function (x) { return x.id !== vehicles.current; });
     vehicles.current = "van"; save("navigace-vozidla", vehicles); renderProfiles();
@@ -1710,7 +1752,16 @@ function startApp() {
   });
   $("help-btn").addEventListener("click", function () { $("help").hidden = false; $("help").scrollTop = 0; });
   $("help-close").addEventListener("click", function () { $("help").hidden = true; });
-  $("veh-chip").addEventListener("click", function () { $("panel").classList.remove("min"); $("set-box").open = true; $("veh-box").open = true; $("veh-box").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+  // ---------- menu (vozidlo, zvuk, vzhled a doprava, hlas) ----------
+  function openMenu(sec) {
+    $("menu").hidden = false; $("menu").scrollTop = 0;
+    if (sec) { $(sec).open = true; setTimeout(function () { $(sec).scrollIntoView({ block: "start" }); }, 30); }
+  }
+  function closeMenu() { $("menu").hidden = true; vehLock(true); ttLock(true); }
+  $("menu-btn").addEventListener("click", function () { openMenu(); });
+  $("menu-open").addEventListener("click", function () { openMenu(); });
+  $("menu-close").addEventListener("click", closeMenu);
+  $("veh-chip").addEventListener("click", function () { openMenu("veh-box"); });
   // ---------- klid v panelu při psaní ----------
   // Když se nad polem, do kterého píšeš, změní shrnutí trasy (#out), posune se panel o stejný kus zpět – pole neuskočí.
   function editing() { var a = document.activeElement; return !!(a && a !== document.body && $("panel").contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)); }
@@ -2672,7 +2723,7 @@ function startApp() {
       setSrc("tr", { type: "FeatureCollection", features: f });
     });
   }
-  function openLook() { $("panel").classList.remove("min"); $("set-box").open = true; $("look-box").open = true; $("look-box").scrollIntoView({ behavior: "smooth", block: "nearest" }); $("tt-key").focus(); }
+  function openLook() { openMenu("look-box"); ttLock(false); $("tt-key").focus(); }
   function renderTraffic() {
     var box = $("tr-box"); if (!box) return;
     var plan = state.plan; box.textContent = "";
@@ -2992,8 +3043,14 @@ function startApp() {
   // nastavení klíče
   $("tt-key").value = ttCfg.key || "";
   function ttNote() { $("look-sum").textContent = (themeCfg.mode === "auto" ? "auto" : themeCfg.mode === "dark" ? "noc" : "den") + " · doprava " + (ttCfg.key ? "zapnutá" : "vypnutá"); }
+  function ttLock(on) {
+    var lock = on && !!ttCfg.key;
+    $("tt-key").readOnly = lock; $("tt-key").classList.toggle("ro", lock);
+    $("tt-save").hidden = lock; $("tt-edit").hidden = !lock;
+  }
+  $("tt-edit").addEventListener("click", function () { ttLock(false); $("tt-key").focus(); });
   $("tt-save").addEventListener("click", function () {
-    ttCfg.key = $("tt-key").value.trim(); save("navigace-doprava", ttCfg); ttNote();
+    ttCfg.key = $("tt-key").value.trim(); save("navigace-doprava", ttCfg); ttNote(); ttLock(true);
     toast(ttCfg.key ? "Klíč uložen. Zjišťuji dopravu na trase…" : "Dopravní informace vypnuté.");
     if (state.plan) { state.plan.tr = null; state.plan.trState = null; checkTraffic(nav.active ? nav.along : 0, nav.active ? 150000 : 0); }
   });
@@ -3001,7 +3058,7 @@ function startApp() {
     if (x.value === themeCfg.mode) x.checked = true;
     x.addEventListener("change", function () { themeCfg.mode = this.value; save("navigace-vzhled", themeCfg); applyTheme(); ttNote(); });
   });
-  ttNote();
+  ttNote(); ttLock(true);
 
   // ---------- vykreslení ----------
   function drawRoute() {
@@ -3751,8 +3808,8 @@ function startApp() {
   ["pointerdown", "keydown"].forEach(function (ev) { document.addEventListener(ev, function () { armBack(true); }, true); });
   function closeTop() {
     if (micStop()) return true;
-    var ok = { hzstop: "hs-ok", wrongway: "ww-ok", tr_ask: "tr-no", blk: "blk-no", info: "info-ok", help: "help-close" };
-    var order = ["hzstop", "wrongway", "help", "info", "blk", "tr-ask", "inst", "map-fix"];
+    var ok = { hzstop: "hs-ok", wrongway: "ww-ok", tr_ask: "tr-no", blk: "blk-no", info: "info-ok", help: "help-close", menu: "menu-close" };
+    var order = ["hzstop", "wrongway", "help", "menu", "info", "blk", "tr-ask", "inst", "map-fix"];
     for (var i = 0; i < order.length; i++) {
       var e = $(order[i]); if (!e || e.hidden) continue;
       var b = $(ok[order[i].replace("-", "_")]);
