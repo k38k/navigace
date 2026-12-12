@@ -460,6 +460,20 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
 #tr-ask .cmp2 small { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
 #tr-ask .cmp2 b { display: inline; font: 800 19px/1.2 var(--font-display); color: var(--fg); }
 #tr-ask .cmp2 span { display: inline; font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 5px; }
+/* varianty objížďky: řádky na ťuknutí */
+#tr-ask .vlist { display: grid; gap: 5px; }
+#tr-ask .vrow { display: grid; grid-template-columns: 6px 1fr auto auto; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 4px 10px 4px 6px;
+  border: 2px solid transparent; border-radius: 10px; background: var(--panel-2); color: var(--fg); text-align: left; font: inherit; cursor: pointer; }
+#tr-ask .vrow.ref { min-height: 34px; background: transparent; cursor: default; padding-top: 0; padding-bottom: 0; }
+#tr-ask .vrow > i { align-self: stretch; border-radius: 3px; }
+#tr-ask .vrow .vn { font: 700 15px/1.15 var(--font-display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#tr-ask .vrow.ref .vn { color: var(--muted); font-weight: 600; }
+#tr-ask .vrow b { font: 800 19px/1 var(--font-display); color: var(--fg); }
+#tr-ask .vrow .vk { font-size: 13px; font-weight: 600; color: var(--muted); text-align: right; min-width: 64px; display: grid; }
+#tr-ask .vrow .vk em { font-style: normal; font-weight: 800; font-size: 13px; }
+#tr-ask .vrow .vk em.good { color: #15803d; } #tr-ask .vrow .vk em.bad { color: #b91c1c; } #tr-ask .vrow .vk em.same { color: var(--muted); }
+#tr-ask .vrow.on { border-color: var(--vc); background: var(--panel); box-shadow: 0 0 0 1px var(--vc) inset; }
+#tr-ask .vrow.on .vn::before { content: "✓ "; color: var(--vc); }
 #tr-ask .verdict { margin: 0; font: 800 15px/1.25 var(--font-display); padding: 5px 10px; border-radius: 10px; text-align: center; }
 #tr-ask .verdict.good { background: #15803d; color: #fff; }
 #tr-ask .verdict.bad { background: #b91c1c; color: #fff; }
@@ -801,8 +815,10 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
     <p>Potřebují bezplatný <b>klíč TomTom</b> (postup je v panelu v <b>Nastavení → Vzhled a doprava</b>).</p>
     <ul>
       <li>Barvy na trase: <span class="tag" style="background:#eab308;color:#111">žlutá</span> pomalý provoz, <span class="tag" style="background:#f97316;color:#fff">oranžová</span> kolona, <span class="tag" style="background:#dc2626;color:#fff">červená</span> stojí, <span class="tag" style="background:#7f1d1d;color:#fff">tmavě červená</span> uzavřeno.</li>
-      <li>Provoz se kontroluje každé 3 minuty. Asi 30 km před kolonou nebo uzavírkou navigace spočítá objížďku a ukáže ji na mapě (fialově) i s porovnáním času a kilometrů.</li>
-      <li>Vybereš <b>„Jet objížďkou“</b> nebo <b>„Zůstat na trase“</b>. Sama trasu kvůli provozu nikdy nezmění.</li>
+      <li>Provoz se kontroluje každé 3 minuty. Asi 30 km před kolonou nebo uzavírkou navigace spočítá <b>až 3 objížďky</b> a ukáže je na mapě barevně: <b style="color:#9333ea">fialová = nejrychlejší</b>, <b style="color:#16a34a">zelená = nejkratší</b>, <b style="color:#ea580c">oranžová = jiná cesta</b>. U každé vidíš čas a kilometry navíc.</li>
+      <li>Všechny objížďky dodržují výšku, šířku a váhu tvého vozidla.</li>
+      <li>Objížďku vybereš ťuknutím na řádek v okně nebo přímo na čáru v mapě. Pak dáš <b>„Jet: …“</b>, nebo <b>„Zůstat na trase“</b>. Sama trasu kvůli provozu nikdy nezmění.</li>
+      <li>Když dáš <b>⚠ Silnice je zavřená</b>, navigace hned jede nejrychlejší objížďkou a ostatní ti ještě nabídne.</li>
       <li>U uzavírky se znovu zeptá 10 km, 3 km a 1 km předem.</li>
     </ul>
   </div></details>
@@ -1113,8 +1129,9 @@ function startApp() {
     map.addLayer({ id: "route-line", type: "line", source: "route", layout: round, paint: { "line-color": ["get", "color"], "line-width": w(3.5, 11) } }, before);
     // náhled objížďky (fialová přerušovaná)
     var prevLine = ["==", ["geometry-type"], "LineString"];
-    map.addLayer({ id: "prev-casing", type: "line", source: "prev", filter: prevLine, layout: round, paint: { "line-color": "#ffffff", "line-width": w(7, 18) } }, before);
-    map.addLayer({ id: "prev-line", type: "line", source: "prev", filter: prevLine, layout: round, paint: { "line-color": "#9333ea", "line-width": w(4.5, 12), "line-dasharray": [1.4, 1] } }, before);
+    var prevSel = ["!=", ["get", "sel"], 0]; // vybraná varianta objížďky silněji, ostatní slaběji
+    map.addLayer({ id: "prev-casing", type: "line", source: "prev", filter: prevLine, layout: round, paint: { "line-color": "#ffffff", "line-width": ["interpolate", ["linear"], ["zoom"], 6, ["case", prevSel, 8, 5], 16, ["case", prevSel, 20, 13]], "line-opacity": ["case", prevSel, 1, 0.75] } }, before);
+    map.addLayer({ id: "prev-line", type: "line", source: "prev", filter: prevLine, layout: round, paint: { "line-color": ["coalesce", ["get", "col"], "#9333ea"], "line-width": ["interpolate", ["linear"], ["zoom"], 6, ["case", prevSel, 5.5, 3], 16, ["case", prevSel, 14, 8]], "line-opacity": ["case", prevSel, 1, 0.7], "line-dasharray": [1.4, 1] } }, before);
     // dopravní omezení na trase
     var isLine = ["==", ["geometry-type"], "LineString"], isPt = ["==", ["geometry-type"], "Point"];
     var trColor = ["coalesce", ["get", "col"], "#f59e0b"];
@@ -1361,6 +1378,7 @@ function startApp() {
   }
   map.on("click", function (e) {
     if (!mapIsReady) return;
+    if (pickVariant(e.point)) return;
     if (tapInfo(e.point)) return;
     if (nav.active) return;
     var hit = routeAt(e.point);
@@ -2137,6 +2155,7 @@ function startApp() {
     var pts = legStops.map(function (i) { return i < 0 ? opts.from : state.stops[i]; });
     if (pts.length < 2 || !pts.every(Boolean)) return Promise.resolve(false);
     var excl = opts.exclude || state.exclude, c = costing();
+    if (opts.shortest) c = { name: c.name, opts: Object.assign({}, c.opts, { shortest: true, use_highways: 0.5 }), car: c.car, dims: c.dims };
     // výpočet nanečisto (objížďka k porovnání): stávající trasu nemění ani neruší
     var my = opts.dry ? busy : ++busy;
     if (!opts.silent && !opts.dry) showSpinner();
@@ -2852,7 +2871,7 @@ function startApp() {
   function prevTags(list) {
     prevMk.forEach(function (m) { m.remove(); }); prevMk = [];
     list.forEach(function (x) {
-      var d = el("div", "ptag " + x.c, x.t);
+      var d = el("div", "ptag " + (x.c || ""), x.t); if (x.bg) d.style.background = x.bg;
       prevMk.push(new maplibregl.Marker({ element: d, anchor: x.a, offset: [0, x.a === "bottom" ? -10 : 10] }).setLngLat(ll(x.at)).addTo(map));
     });
   }
@@ -2931,23 +2950,101 @@ function startApp() {
     $("tr-ask").className = closed ? "closed" : "";
     $("tr-ask").hidden = false;
   }
-  // spočítá objížďku kolem omezení a ukáže, o kolik je kratší / delší a rychlejší / pomalejší
-  // dvě kartičky jako na mapě: modře po trase, fialově objížďkou + jasný verdikt
-  function detourCmp(remDist, remTime, delay, r, closed) {
-    var wrap = el("div"), g = el("div", "cmp2"), o = el("div", "or"), d = el("div", "dt");
-    var origT = remTime + delay, dt = r.plan.time - origT, dm = r.plan.length * 1000 - remDist, shut = closed && !delay;
-    o.appendChild(el("small", null, "Po trase" + (delay >= 60 ? " (s kolonou)" : "")));
+  // ---------- tři varianty objížďky: nejrychlejší, nejkratší, jiná cesta (vždy s rozměry vozidla) ----------
+  var VAR_COL = { fast: "#9333ea", short: "#16a34a", other: "#ea580c", one: "#9333ea" };
+  function variantsOf(r) {
+    if (!r) return [];
+    return r.legs[0].trips.map(function (t, i) {
+      var legs = r.legs.slice(); legs[0] = Object.assign({}, r.legs[0], { sel: i });
+      return { legs: legs, legStops: r.legStops, plan: makePlan(legs, r.legStops), trip: t };
+    });
+  }
+  // kolik km vede po silnicích, které má řidič vypnuté (II./III. třída, …)
+  function offKm(v) {
+    var km = 0; if (!v.plan.km) return 0;
+    GROUPS.forEach(function (g) { if (routeOpts.roads[g.key] === false) km += v.plan.km[g.key] || 0; });
+    return km;
+  }
+  // stejná cesta? (90 % bodů leží do 30 m od druhé a délka se liší o méně než 2 %)
+  function sameWay(a, b) {
+    if (Math.abs(a.plan.length - b.plan.length) > Math.max(0.3, a.plan.length * 0.02)) return false;
+    var pts = a.plan.pts, step = Math.max(1, Math.floor(pts.length / 24)), hit = 0, tot = 0;
+    for (var i = 0; i < pts.length; i += step) { tot++; if (nearestOn(b.plan, pts[i]).d < 30) hit++; }
+    return hit >= tot * 0.9;
+  }
+  function detourVariants(opts, items) {
+    return Promise.all([findRoute(opts), findRoute(Object.assign({}, opts, { shortest: true }))]).then(function (rs) {
+      var all = variantsOf(rs[0]).concat(variantsOf(rs[1])).filter(function (v) {
+        return !items.length || !items.every(function (t) { return stillOn(v.plan, t); }); // musí se omezení vyhnout
+      });
+      if (!all.length) return [];
+      var minOff = Math.min.apply(null, all.map(offKm));
+      all = all.filter(function (v) { return offKm(v) <= minOff + 0.5; }); // vypnuté třídy silnic jen když jinak nejde
+      var F = all.slice().sort(function (a, b) { return a.plan.time - b.plan.time; })[0];
+      var S = all.slice().sort(function (a, b) { return a.plan.length - b.plan.length; })[0];
+      var out = [Object.assign(F, { kind: "fast" })];
+      if (S !== F && !sameWay(S, F) && (F.plan.length - S.plan.length >= 1 || F.plan.length - S.plan.length >= F.plan.length * 0.03)) out.push(Object.assign(S, { kind: "short" }));
+      var O = all.filter(function (v) { return out.indexOf(v) < 0 && !out.some(function (x) { return sameWay(v, x); }) && v.plan.time <= F.plan.time * 1.5 + 600; })
+        .sort(function (a, b) { return a.plan.time - b.plan.time; })[0];
+      if (O) out.push(Object.assign(O, { kind: "other" }));
+      if (out.length === 1) out[0].kind = "one";
+      else if (!out.some(function (v) { return v.kind === "short"; }) && F.plan.length <= S.plan.length + 0.05) F.kind = "fast";
+      out.forEach(function (v) {
+        v.col = VAR_COL[v.kind];
+        v.name = v.kind === "fast" ? (out.some(function (x) { return x.kind === "short"; }) ? "Nejrychlejší" : "Nejrychlejší i nejkratší") : v.kind === "short" ? "Nejkratší" : v.kind === "other" ? "Jiná cesta" : "Objížďka";
+      });
+      return out;
+    });
+  }
+  // ťuknutí na čáru objížďky v mapě ji vybere (stejně jako řádek v okně)
+  function pickVariant(pt) {
+    if (!detour || !detour.vars || detour.vars.length < 2 || $("tr-ask").hidden || !map.getLayer("prev-line")) return false;
+    var r = coarse ? 22 : 12, fs = map.queryRenderedFeatures([[pt.x - r, pt.y - r], [pt.x + r, pt.y + r]], { layers: ["prev-line"] });
+    var best = null, bd = Infinity; // víc čar u sebe → ta nejbližší k prstu
+    fs.forEach(function (x) {
+      var vi = x.properties && x.properties.vi, v = vi != null && detour.vars[vi]; if (!v) return;
+      var pts = v.plan.pts, step = Math.max(1, Math.floor(pts.length / 400));
+      for (var i = 0; i < pts.length; i += step) { var q = map.project(ll(pts[i])), d = Math.hypot(q.x - pt.x, q.y - pt.y); if (d < bd) { bd = d; best = vi; } }
+    });
+    if (best == null) return false;
+    var btn = document.querySelectorAll("#tr-ask button.vrow")[best];
+    if (btn) btn.click();
+    return true;
+  }
+  // seznam variant v okně: po trase (modře) + objížďky; ťuknutím se vybírá
+  function detourList(remDist, remTime, delay, vars, sel, closed, onPick) {
+    var wrap = el("div", "vlist"), shut = closed && !delay, origT = remTime + delay;
+    var o = el("div", "vrow ref");
+    o.appendChild(el("i")); o.lastChild.style.background = "#2563eb";
+    o.appendChild(el("span", "vn", "Po trase" + (delay >= 60 ? " (s kolonou)" : "")));
     o.appendChild(el("b", null, shut ? "zavřeno" : fmtTime(origT)));
-    o.appendChild(el("span", null, fmtKm(remDist / 1000)));
-    d.appendChild(el("small", null, "Objížďkou"));
-    d.appendChild(el("b", null, fmtTime(r.plan.time)));
-    d.appendChild(el("span", null, fmtKm(r.plan.length)));
-    g.appendChild(o); g.appendChild(d); wrap.appendChild(g);
-    var km = Math.abs(dm) < 300 ? "stejně dlouhá" : "o " + fmtKm(Math.abs(dm) / 1000) + (dm > 0 ? " delší" : " kratší");
-    var min = Math.round(Math.abs(dt) / 60);
-    var vt = shut ? "Původní trasa je uzavřená – objížďka " + km : min < 2 ? "Zhruba stejně rychle · " + km : "Objížďka je o " + min + " min " + (dt < 0 ? "RYCHLEJŠÍ" : "POMALEJŠÍ") + " · " + km;
-    wrap.appendChild(el("p", "verdict " + (shut || (min >= 2 && dt < 0) ? "good" : min < 2 ? "same" : "bad"), vt));
+    o.appendChild(el("span", "vk", fmtKm(remDist / 1000)));
+    wrap.appendChild(o);
+    vars.forEach(function (v, i) {
+      var b = el("button", "vrow" + (i === sel ? " on" : "")); b.type = "button";
+      b.style.setProperty("--vc", v.col);
+      b.appendChild(el("i")); b.lastChild.style.background = v.col;
+      b.appendChild(el("span", "vn", v.name));
+      b.appendChild(el("b", null, fmtTime(v.plan.time)));
+      var dm = v.plan.length * 1000 - remDist, dt = v.plan.time - origT, min = Math.round(Math.abs(dt) / 60);
+      var k = el("span", "vk", fmtKm(v.plan.length));
+      if (!shut) { var df = el("em", min < 2 ? "same" : dt < 0 ? "good" : "bad", min < 2 ? "≈ stejně" : (dt < 0 ? "−" : "+") + min + " min"); k.appendChild(df); }
+      b.appendChild(k);
+      b.title = sayDiff(dm, dt);
+      b.addEventListener("click", function () { onPick(i); });
+      wrap.appendChild(b);
+    });
     return wrap;
+  }
+  // varianty na mapě: vybraná silně, ostatní slaběji, každá s cedulkou času
+  function drawVariants(vars, sel, plan, orig, origLabel) {
+    var feats = [];
+    vars.forEach(function (v, i) { if (i !== sel) feats.push({ type: "Feature", properties: { col: v.col, sel: 0, vi: i }, geometry: { type: "LineString", coordinates: v.plan.pts.map(ll) } }); });
+    var vs = vars[sel]; feats.push({ type: "Feature", properties: { col: vs.col, sel: 1, vi: sel }, geometry: { type: "LineString", coordinates: vs.plan.pts.map(ll) } });
+    setSrc("prev", { type: "FeatureCollection", features: feats });
+    var tags = vars.map(function (v, i) { return { t: (vars.length > 1 ? (i + 1) + " · " : "Objížďka ") + fmtTime(v.plan.time), bg: v.col, at: farPoint(v.plan.pts, plan), a: "bottom" }; });
+    if (orig.length > 1) tags.push({ t: origLabel, c: "or", at: farPoint(orig, vs.plan), a: "top" });
+    prevTags(tags);
   }
   // bod trasy A, který je nejdál od trasy B (tam dát popisek, ať se nepřekrývají)
   function farPoint(a, bPlan) {
@@ -2975,33 +3072,62 @@ function startApp() {
     var token = {}, keep = refresh && detour && detour.r;
     if (keep) { detour.token = token; detour.busy = true; }
     else { detour = { pending: true, items: items, plan: plan, ttl: ttl, token: token }; askDialog(ttl(), info, "Hledám objížďku…", null, "Zavřít", closed); }
-    findRoute(opts).then(function (r) {
+    var prevKind = keep && detour.vars ? detour.vars[detour.sel].kind : null;
+    detourVariants(opts, items).then(function (vars) {
       if (!detour || detour.token !== token || state.plan !== plan) return;
-      if (!r && keep) { detour.busy = false; detour.at = nav.along; return; } // obnova se nepovedla → nechat původní nabídku
-      if (!r || items.every(function (t) { return stillOn(r.plan, t); })) {
+      if (!vars.length && keep) { detour.busy = false; detour.at = nav.along; return; } // obnova se nepovedla → nechat původní nabídku
+      var r = vars[0];
+      if (!r) {
         detour = null; clearPreview();
         askDialog(ttl(), info, "Objížďka nevede: jiná cesta mimo omezení není. Zůstaň na trase.", null, "Rozumím", closed);
         if (driving && !refresh) say("Objížďka nevede. Pokračuj po trase.", true);
         return;
       }
       var dm = r.plan.length * 1000 - remDist, dt = r.plan.time - (remTime + delay);
-      // na mapě původní trasa (modře) i objížďka (fialově), obě s časem
+      // na mapě původní trasa (modře) a objížďky (barevně, vybraná silněji), všechny s časem
       var orig = driving ? plan.pts.slice(Math.max(0, nav.lastIdx)) : plan.pts;
-      var shut = closed && !delay;
-      setSrc("prev", lineFC(r.plan.pts.map(ll)));
-      prevTags([{ t: "Objížďka " + fmtTime(r.plan.time), c: "dt", at: farPoint(r.plan.pts, plan), a: "bottom" }].concat(orig.length > 1 ? [{ t: shut ? "Trasa zavřená" : "Trasa " + fmtTime(remTime + delay), c: "or", at: farPoint(orig, r.plan), a: "top" }] : []));
-      detour = { r: r, excl: excl, items: items, plan: plan, ttl: ttl, token: token, at: driving ? nav.along : null };
-      askDialog(ttl(), info, null, "Jet objížďkou", "Zůstat na trase", closed, detourCmp(remDist, remTime, delay, r, closed));
-      if (!refresh) showWhole(r.plan.pts.concat(orig), 0);
-      if (driving && !refresh) say(sayDiff(dm, dt) + " Chceš jet objížďkou?", true);
+      var shut = closed && !delay, origLabel = shut ? "Trasa zavřená" : "Trasa " + fmtTime(remTime + delay);
+      var sel = 0;
+      if (prevKind) vars.forEach(function (v, i) { if (v.kind === prevKind) sel = i; });
+      detour = { r: vars[sel], vars: vars, sel: sel, excl: excl, items: items, plan: plan, ttl: ttl, token: token, at: driving ? nav.along : null };
+      var d0 = detour;
+      function show() {
+        drawVariants(vars, d0.sel, plan, orig, origLabel);
+        askDialog(ttl(), info, null, vars.length > 1 ? "Jet: " + vars[d0.sel].name.replace(" i nejkratší", "") : "Jet objížďkou", "Zůstat na trase", closed,
+          detourList(remDist, remTime, delay, vars, d0.sel, closed, function (i) { d0.sel = i; d0.r = vars[i]; show(); }));
+      }
+      show();
+      if (!refresh) showWhole(vars.reduce(function (a, v) { return a.concat(v.plan.pts); }, []).concat(orig), 0);
+      if (driving && !refresh) {
+        var sh = vars.filter(function (v) { return v.kind === "short"; })[0];
+        say((vars.length > 1 ? "Mám " + vars.length + (vars.length < 5 ? " objížďky. Nejrychlejší: " : " objížděk. Nejrychlejší: ") : "") + sayDiff(dm, dt).replace("Objížďka je ", "") +
+          (sh ? " Nejkratší má o " + sayDist(Math.abs(sh.plan.length * 1000 - remDist)) + (sh.plan.length * 1000 < remDist ? " méně." : " víc.") : "") + " Vyber objížďku, nebo zůstaň na trase.", true);
+      }
     });
+  }
+  // „Silnice je zavřená“: navigace už jede nejrychlejší objížďkou, nabídne i ostatní (nejkratší, jinou cestou)
+  function offerSwap(vars, np) {
+    var remDist = np.cum[np.cum.length - 1] - nav.along, remTime = timeLeft(np, nav.along);
+    var d0 = { r: vars[0], vars: vars, sel: 0, swap: true, excl: state.exclude, items: [], plan: np, token: {} };
+    detour = d0;
+    function show() {
+      if (detour !== d0) return;
+      drawVariants(vars, d0.sel, np, [], "");
+      var list = detourList(remDist, remTime, 0, vars, d0.sel, false, function (i) { d0.sel = i; d0.r = vars[i]; show(); });
+      list.removeChild(list.firstChild); // řádek „po trase“ tu nedává smysl – trasa už vede objížďkou
+      askDialog("Objížďka: " + vars.length + " možnosti", "Jedeš nejrychlejší. Chceš jinou? Ťukni na ni.", null, d0.sel ? "Jet: " + vars[d0.sel].name : null, "Ponechat", false, list);
+    }
+    show();
+    showWhole(vars.reduce(function (a, v) { return a.concat(v.plan.pts); }, []), 0);
+    clearTimeout(nav.swapT); nav.swapT = setTimeout(function () { if (detour === d0 && !d0.sel) $("tr-no").click(); }, 25000); // bez volby se samo zavře
   }
   function acceptDetour() {
     var d = detour; detour = null; $("tr-ask").hidden = true; clearPreview();
     if (!d || !d.r || state.plan !== d.plan) { toast("Trasa se mezitím změnila, zkus to znovu."); return; }
     var oldHz = state.plan.hz, oldTr = state.plan.tr;
     state.exclude = d.excl; state.legs = d.r.legs; state.legStops = d.r.legStops; state.plan = d.r.plan;
-    if (nav.active) { takeNewPlan(nav.curPos, oldHz, oldTr); toast("Jedeš objížďkou."); showWhole(state.plan.pts.slice(Math.max(0, nav.lastIdx)), 6000); }
+    var nm = d.vars && d.vars.length > 1 ? " (" + d.r.name.toLowerCase() + ")" : "";
+    if (nav.active) { takeNewPlan(nav.curPos, oldHz, oldTr); toast("Jedeš objížďkou" + nm + "."); showWhole(state.plan.pts.slice(Math.max(0, nav.lastIdx)), 6000); }
     else { state.showAlts = true; render(true); toast("Trasa vede objížďkou."); }
   }
   // při jízdě: omezení do 30 km před námi → spočítat objížďku a zeptat se (sama se nikdy nepřepočítá)
@@ -3035,7 +3161,7 @@ function startApp() {
   }
   $("tr-yes").addEventListener("click", acceptDetour);
   $("tr-no").addEventListener("click", function () {
-    var wasOffer = detour && detour.r;
+    var wasOffer = detour && detour.r && !detour.swap;
     detour = null; $("tr-ask").hidden = true; nav.trPending = null; clearPreview();
     if (nav.active) { nav.follow = true; $("recenter").hidden = true; }
     if (wasOffer) toast("Dobře, zůstáváš na trase.");
@@ -3674,7 +3800,7 @@ function startApp() {
     var excl = trimExcl(state.exclude.concat(polys)), p = nav.curPos;
     // bez směru jízdy, aby šlo i otočit se
     return { plan: plan, excl: excl, p: p, remDist: cum[cum.length - 1] - nav.along, remTime: timeLeft(plan, nav.along),
-      r: findRoute({ dry: true, fast: true, exclude: excl, from: { lat: p[0], lon: p[1] }, restIdx: restIdx }) };
+      r: detourVariants({ dry: true, fast: true, exclude: excl, from: { lat: p[0], lon: p[1] }, restIdx: restIdx }, []) };
   }
   var blkPrep = null;
   function blockAhead(dist) {
@@ -3687,7 +3813,8 @@ function startApp() {
     say("Hledám objížďku.", true);
     toast("Hledám objížďku…", 8000);
     nav.rerouting = true; nav.lastReroute = Date.now();
-    pr.r.then(function (r) {
+    pr.r.then(function (vars) {
+      var r = vars && vars[0];
       nav.rerouting = false;
       if (!nav.active) return;
       if (!r || state.plan !== pr.plan) {
@@ -3704,6 +3831,7 @@ function startApp() {
       showWhole(state.plan.pts.slice(Math.max(0, nav.lastIdx)), 6000); // ukázat objížďku na mapě
       $("blk-undo").hidden = false;
       clearTimeout(nav.undoT); nav.undoT = setTimeout(function () { $("blk-undo").hidden = true; }, 600000);
+      if (vars.length > 1) setTimeout(function () { if (nav.active && state.plan === np) offerSwap(vars, np); }, 2500);
     });
   }
   // Valhalla bere zakázané oblasti s obvodem celkem do ~10 km → nejstarší vyhodit

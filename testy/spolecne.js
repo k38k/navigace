@@ -14,7 +14,9 @@ exports.start = async (fn, opt = {}) => {
     geolocation: { latitude: 49.4314, longitude: 15.2234, accuracy: 10 }, permissions: ["geolocation"] });
   await ctx.route(/overpass|maps\.mail\.ru|kumi\.systems|private\.coffee/, r => r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: '{"elements":[]}' }));
   if (opt.init) await ctx.addInitScript(opt.init);
+  if (opt.falesna) await ctx.route(/valhalla[12]?\.openstreetmap\.de/, require("./falesna-valhalla").falesnaValhalla); // bez veřejného serveru s trasami
   const p = await ctx.newPage(); const errs = []; p.on("pageerror", e => errs.push(e.message));
+  p.on("console", m => { if (m.type() === "error" && !/Failed to load resource|net::|CORS|overpass|nominatim|photon/i.test(m.text())) errs.push("konzole: " + m.text().slice(0, 160)); });
   const sugg = async () => (await p.locator(".suggest:not([hidden]) li").allInnerTexts()).map(x => x.replace(/\n/g, " – "));
   const typ = async (sel, text) => { const i = p.locator(sel); await i.click(); await i.fill(""); await i.pressSequentially(text, { delay: 60 }); };
   await p.goto(APP);
