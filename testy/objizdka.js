@@ -24,6 +24,9 @@ start(async ({ p, ctx, check, OUT, typ }) => {
   check("nabídne víc variant objížďky", rows.length >= 2, rows.map(x => x.replace(/\n/g, " ")).join(" | "));
   check("objížďka se vrací na trasu hned za kolonou (průjezdní bod)", require("./falesna-valhalla").pocet.navrat >= 2, "dotazů s návratem: " + require("./falesna-valhalla").pocet.navrat);
   check("v okně jen rozdíl času a km (+/−)", rows.every(x => /[+−±]\s?\d+ min/.test(x) && /km/.test(x)), rows.join(" | "));
+  const zac = await p.evaluate(() => { const m = window.__t.map, f = m.querySourceFeatures("prev").filter(x => x.properties.sel === 1)[0], car = window.__t.nav().curPos;
+    if (!f) return null; const c = f.geometry.coordinates[0]; return Math.round(Math.hypot((c[1] - car[0]) * 111320, (c[0] - car[1]) * 111320 * Math.cos(car[0] * Math.PI / 180))); });
+  check("barevně jen kus objížďky (ne celá trasa od auta)", zac > 1000, "začátek barevné čáry " + zac + " m od auta");
   check("první je nejrychlejší a je vybraná", /Nejrychlejší/.test(rows[0] || "") && await p.locator("#tr-ask button.vrow.on").count() === 1);
   const h = await p.evaluate(() => { const r = document.getElementById("tr-ask").getBoundingClientRect(); return { vyska: Math.round(r.height), podil: Math.round(r.height / innerHeight * 100) + " %" }; });
   check("okno zůstane menší než polovina obrazovky", parseInt(h.podil) < 50, JSON.stringify(h));

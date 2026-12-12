@@ -3019,7 +3019,9 @@ function startApp() {
         return Promise.all(extra.map(full)).then(function (more) { return base.concat.apply(base, more); });
       });
     }
+    var orig = state.plan;
     return got.then(function (all) {
+      if (orig) all.forEach(function (v) { v.loc = divergent(v, orig); });
       all = all.filter(function (v) {
         return !items.length || !items.every(function (t) { return stillOn(v.plan, t); }); // musí se omezení vyhnout
       });
@@ -3073,9 +3075,15 @@ function startApp() {
     return wrap;
   }
   // část objížďky po návrat na trasu (kvůli přiblížení mapy jen na to místo)
-  function localPts(v) {
-    var pts = v.plan.pts; if (!v.back) return pts;
-    var s = nearestOn(v.plan, [v.back.lat, v.back.lon]); return s.d < 60 ? pts.slice(0, Math.min(pts.length, s.i + 2)) : pts;
+  function localPts(v) { return v.loc || v.plan.pts; }
+  // jen ten kus, kde objížďka vede jinudy než původní trasa (od sjezdu po návrat) – zbytek trasy se nebarví
+  function divergent(v, orig) {
+    var pts = v.plan.pts, n = pts.length, step = Math.max(1, Math.floor(n / 600)), a = -1, b = -1;
+    for (var i = 0; i < n; i += step) { if (nearestOn(orig, pts[i]).d > 40) { if (a < 0) a = i; b = i; } }
+    if (a < 0) return pts;
+    a = Math.max(0, a - step - 1); b = Math.min(n - 1, b + step + 1);
+    if (v.back) { var s = nearestOn(v.plan, [v.back.lat, v.back.lon]); if (s.d < 60 && s.i + 2 > b) b = Math.min(n - 1, s.i + 2); }
+    return pts.slice(a, b + 1);
   }
   function diffTag(v, remTime, delay) {
     var dt = v.plan.time - remTime - delay, min = Math.round(Math.abs(dt) / 60);
