@@ -162,6 +162,7 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 9. 12. 2026 | Hledání firem (registr ČSÚ + obchody, sklady, závody, pumpy z mapy); hlídání protisměru bez planých poplachů (body ve stání, nepřesné GPS a skoky se nepočítají, přísnější vyhodnocení, jízda po naplánované trase správným směrem = bez poplachu); poplach se zaznamená na server pro kontrolu |
 | 12. 12. 2026 | ☰ Menu přes celou obrazovku (vozidlo, zvuk a jas, vzhled a doprava, hlas) – velké modré tlačítko dole v panelu a „Menu“ nahoře; uložené vozidlo a klíč TomTom ukážou místo „Uložit“ tlačítko „Upravit“; „Nová trasa“ přejmenována na „Smazat trasu“; hledání poboček firem („izomat jihlava“, „modus česká lípa“) z živnostenského rejstříku |
 | 12. 12. 2026 | Objížďka nabízí až **3 varianty** – nejrychlejší (fialová), nejkratší (zelená), jiná cesta (oranžová), všechny podle rozměrů vozidla; výběr řádkem v okně nebo ťuknutím na čáru v mapě, hlas je přečte; „Silnice je zavřená“ jede hned nejrychlejší a ostatní nabídne |
+| 12. 12. 2026 | Objížďka **jen kolem místa** (uživatel nechtěl objížďky přes Prahu): vrací se na trasu 400 m za omezením (nejrychlejší + nejkratší, i po menších silnicích) a „jiná cesta“ 4 km za ním; v okně jen +/− minut a km; na mapě „↩ zpět na trasu“, hlas „Jsi zpátky na trase“; tlačítko Menu v hlavičce zrušeno |
 ---
 
 ## Ověřeno při finální kontrole (3. 12. 2026)

@@ -27,7 +27,7 @@ function side(a, b, off, t = 0.5) {
   const m = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], dy = (b[0] - a[0]) * 111320, dx = (b[1] - a[1]) * 111320 * Math.cos(rad(m[0])), L = Math.hypot(dx, dy) || 1;
   return [m[0] + (dx / L) * off / 111320, m[1] - (dy / L) * off / (111320 * Math.cos(rad(m[0])))];
 }
-exports.pocet = { route: 0, trace: 0 };
+exports.pocet = { route: 0, trace: 0, navrat: 0 };
 exports.falesnaValhalla = async (route) => {
   const req = route.request(), url = req.url(), body = JSON.parse(req.postData() || "{}");
   const ok = j => route.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify(j) });
@@ -41,10 +41,17 @@ exports.falesnaValhalla = async (route) => {
   if (!/\/route/.test(url)) return ok({});
   if (body.format === "osrm") return ok({ routes: [] });
   exports.pocet.route++;
-  const a = [body.locations[0].lat, body.locations[0].lon], b = [body.locations[1].lat, body.locations[1].lon];
+  const L0 = body.locations, a = [L0[0].lat, L0[0].lon], b = [L0[L0.length - 1].lat, L0[L0.length - 1].lon];
+  exports.posledni = body;
   const shortest = !!(body.costing_options && body.costing_options.auto && body.costing_options.auto.shortest);
   const obj = body.exclude_polygons && body.exclude_polygons.length;
   let trips;
+  if (L0.length > 2) exports.pocet.navrat++;
+  if (L0.length > 2) { // objížďka s návratem na trasu přes průjezdní bod
+    const v = [L0[1].lat, L0[1].lon];
+    trips = [shortest ? trip([a, side(a, v, -1200), v, b], 13, "III/1311") : trip([a, side(a, v, 2500), v, b], 24, "II/131")];
+    return ok({ trip: trips[0] });
+  }
   if (!obj) trips = [trip([a, b], 25, "I/34"), trip([a, side(a, b, 3000), b], 22, "II/112")];
   else if (shortest) trips = [trip([a, side(a, b, -1500), b], 12, "III/1311")];
   else trips = [trip([a, side(a, b, 5000), b], 26, "I/38"), trip([a, side(a, b, -6500), b], 24, "II/131"), trip([a, side(a, b, 8000), b], 22, "II/602")];

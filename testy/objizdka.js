@@ -22,6 +22,8 @@ start(async ({ p, ctx, check, OUT, typ }) => {
   await p.waitForTimeout(1500);
   const rows = await p.locator("#tr-ask button.vrow").allInnerTexts();
   check("nabídne víc variant objížďky", rows.length >= 2, rows.map(x => x.replace(/\n/g, " ")).join(" | "));
+  check("objížďka se vrací na trasu hned za kolonou (průjezdní bod)", require("./falesna-valhalla").pocet.navrat >= 2, "dotazů s návratem: " + require("./falesna-valhalla").pocet.navrat);
+  check("v okně jen rozdíl času a km (+/−)", rows.every(x => /[+−±]\s?\d+ min/.test(x) && /km/.test(x)), rows.join(" | "));
   check("první je nejrychlejší a je vybraná", /Nejrychlejší/.test(rows[0] || "") && await p.locator("#tr-ask button.vrow.on").count() === 1);
   const h = await p.evaluate(() => { const r = document.getElementById("tr-ask").getBoundingClientRect(); return { vyska: Math.round(r.height), podil: Math.round(r.height / innerHeight * 100) + " %" }; });
   check("okno zůstane menší než polovina obrazovky", parseInt(h.podil) < 50, JSON.stringify(h));
