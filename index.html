@@ -459,13 +459,14 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
 #tr-ask .cmp2 span { display: inline; font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 5px; }
 /* varianty objížďky: řádky na ťuknutí */
 #tr-ask .vlist { display: grid; gap: 5px; }
-#tr-ask .vrow { display: grid; grid-template-columns: 6px 1fr auto auto; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 4px 10px 4px 6px;
+#tr-ask .vrow { display: grid; grid-template-columns: 6px 1fr auto 88px; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 4px 10px 4px 6px;
   border: 2px solid transparent; border-radius: 10px; background: var(--panel-2); color: var(--fg); text-align: left; font: inherit; cursor: pointer; }
 #tr-ask .vrow.ref { min-height: 34px; background: transparent; cursor: default; padding-top: 0; padding-bottom: 0; }
 #tr-ask .vrow > i { align-self: stretch; border-radius: 3px; }
 #tr-ask .vrow .vn { font: 700 15px/1.15 var(--font-display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #tr-ask .vrow.ref .vn { color: var(--muted); font-weight: 600; }
 #tr-ask .vrow b { font: 800 19px/1 var(--font-display); color: var(--fg); }
+#tr-ask .vrow b.km { text-align: right; }
 #tr-ask .vrow b.good { color: #15803d; } #tr-ask .vrow b.bad { color: #b91c1c; } #tr-ask .vrow b.same { color: var(--muted); }
 #tr-ask .vrow .vk { font-size: 13px; font-weight: 600; color: var(--muted); text-align: right; min-width: 64px; display: grid; }
 #tr-ask .vrow .vk em { font-style: normal; font-weight: 800; font-size: 13px; }
@@ -1981,7 +1982,10 @@ function startApp() {
       alternates: 3, units: "kilometers", language: "cs-CZ"
     };
     // objížďka: projet bodem za omezením (návrat na původní trasu), správným směrem
-    if (a.via) { body.locations.splice(1, 0, { lat: a.via.lat, lon: a.via.lon, type: "through", heading: a.via.heading, heading_tolerance: 45 }); delete body.alternates; }
+    if (a.via) {
+      [].concat(a.via).reverse().forEach(function (v) { var l = { lat: v.lat, lon: v.lon, type: "through" }; if (v.heading != null) { l.heading = v.heading; l.heading_tolerance = 45; } body.locations.splice(1, 0, l); });
+      delete body.alternates;
+    }
     if (excl && excl.length) body.exclude_polygons = excl;
     var av = avoidFor(c); if (av.length) body.exclude_locations = av;
     // bod uprostřed města (pěší zóna): zkusit ho přichytit na silnici aspoň III. třídy
@@ -2989,10 +2993,34 @@ function startApp() {
   // objížďky kolem omezení – vždy s rozměry vozidla, klidně i po menších silnicích, s návratem na trasu hned za místem:
   // nejrychlejší a nejkratší návrat kousek za omezením + jiná cesta s návratem o kus dál
   function detourVariants(opts, items, span) {
-    var bk = span && state.plan ? rejoinPts(state.plan, span) : [];
-    var jobs = bk.length ? [{ via: bk[0] }, { via: bk[0], shortest: true }, bk[1] ? { via: bk[1] } : {}] : [{}, { shortest: true }];
-    return Promise.all(jobs.map(function (j) { return findRoute(Object.assign({}, opts, j)).then(function (r) { return variantsOf(r).map(function (v) { v.back = j.via ? j.via.pt : null; return v; }); }); })).then(function (rs) {
-      var all = [].concat.apply([], rs).filter(function (v) {
+    var bk = span && state.plan ? rejoinPts(state.plan, span) : [], B = bk[0];
+    function full(j) { return findRoute(Object.assign({}, opts, j)).then(function (r) { return variantsOf(r).map(function (v) { v.back = j.via ? [].concat(j.via.pt).pop() : null; return v; }); }); }
+    var got;
+    if (!B) got = Promise.all([full({}), full({ shortest: true })]).then(function (rs) { return rs[0].concat(rs[1]); });
+    else {
+      // jiné cesty kolem místa: Valhalla nabídne alternativy jen pro dva body, proto „sonda“ odsud k bodu návratu
+      var c = costing(), from = opts.from || state.stops[(state.legStops || [])[B.leg]];
+      var probe = !from ? Promise.resolve([]) : post("/route", (function () {
+        var b = { locations: [{ lat: from.lat, lon: from.lon }, { lat: B.pt.lat, lon: B.pt.lon, heading: B.pt.heading, heading_tolerance: 45 }], costing: c.name, costing_options: co(c), alternates: 3, units: "kilometers" };
+        if (opts.exclude && opts.exclude.length) b.exclude_polygons = opts.exclude;
+        var av = avoidFor(c); if (av.length) b.exclude_locations = av;
+        return b;
+      })()).then(function (j) { return [j.trip].concat((j.alternates || []).map(function (x) { return x.trip; })).map(function (t) { return decode(t.legs[0].shape); }); }, function () { return []; });
+      got = Promise.all([full({ via: B }), full({ via: B, shortest: true }), probe]).then(function (rs) {
+        var base = rs[0].concat(rs[1]), ref = base.map(function (v) { return v.plan; }), extra = [];
+        // z každé jiné cesty bod nejdál od už nalezených → plná trasa přes něj a zpět na trasu
+        rs[2].forEach(function (pts) {
+          if (extra.length >= 2 || !ref.length) return;
+          var m = null, md = 0, step = Math.max(1, Math.floor(pts.length / 80));
+          for (var i = 0; i < pts.length; i += step) { var d = Math.min.apply(null, ref.map(function (pl) { return nearestOn(pl, pts[i]).d; })); if (d > md) { md = d; m = pts[i]; } }
+          if (m && md > 250) { extra.push({ via: { leg: B.leg, pt: [{ lat: m[0], lon: m[1] }, B.pt] } }); ref.push({ pts: pts, cum: pts.reduce(function (a, q, k) { a.push(k ? a[k - 1] + hav(pts[k - 1], q) : 0); return a; }, []) }); }
+        });
+        if (!extra.length && bk[1]) extra.push({ via: bk[1] });
+        return Promise.all(extra.map(full)).then(function (more) { return base.concat.apply(base, more); });
+      });
+    }
+    return got.then(function (all) {
+      all = all.filter(function (v) {
         return !items.length || !items.every(function (t) { return stillOn(v.plan, t); }); // musí se omezení vyhnout
       });
       if (!all.length) return [];
@@ -3000,13 +3028,14 @@ function startApp() {
       var S = all.slice().sort(function (a, b) { return a.plan.length - b.plan.length; })[0];
       var out = [Object.assign(F, { kind: "fast" })];
       if (S !== F && !sameWay(S, F) && F.plan.length - S.plan.length >= 0.3) out.push(Object.assign(S, { kind: "short" }));
-      var O = all.filter(function (v) { return out.indexOf(v) < 0 && !out.some(function (x) { return sameWay(v, x); }) && v.plan.time <= F.plan.time * 1.5 + 600; })
-        .sort(function (a, b) { return a.plan.time - b.plan.time; })[0];
-      if (O) out.push(Object.assign(O, { kind: "other" }));
+      all.filter(function (v) { return out.indexOf(v) < 0 && v.plan.time <= F.plan.time * 1.5 + 600; })
+        .sort(function (a, b) { return a.plan.time - b.plan.time; })
+        .forEach(function (v) { if (out.length < 3 && !out.some(function (x) { return sameWay(v, x); })) out.push(Object.assign(v, { kind: "other" })); });
       if (out.length === 1) out[0].kind = "one";
+      var n = 0;
       out.forEach(function (v) {
-        v.col = VAR_COL[v.kind];
-        v.name = v.kind === "fast" ? (out.some(function (x) { return x.kind === "short"; }) ? "Nejrychlejší" : "Nejrychlejší i nejkratší") : v.kind === "short" ? "Nejkratší" : v.kind === "other" ? "Jiná cesta" : "Objížďka";
+        v.col = v.kind === "other" && n++ ? "#0891b2" : VAR_COL[v.kind];
+        v.name = v.kind === "fast" ? (out.some(function (x) { return x.kind === "short"; }) ? "Nejrychlejší" : "Nejrychlejší i nejkratší") : v.kind === "short" ? "Nejkratší" : v.kind === "other" ? (n > 1 ? "Jiná cesta 2" : "Jiná cesta") : "Objížďka";
       });
       return out;
     });
@@ -3018,7 +3047,7 @@ function startApp() {
     var best = null, bd = Infinity; // víc čar u sebe → ta nejbližší k prstu
     fs.forEach(function (x) {
       var vi = x.properties && x.properties.vi, v = vi != null && detour.vars[vi]; if (!v) return;
-      var pts = v.plan.pts, step = Math.max(1, Math.floor(pts.length / 400));
+      var pts = localPts(v), step = Math.max(1, Math.floor(pts.length / 400));
       for (var i = 0; i < pts.length; i += step) { var q = map.project(ll(pts[i])), d = Math.hypot(q.x - pt.x, q.y - pt.y); if (d < bd) { bd = d; best = vi; } }
     });
     if (best == null) return false;
@@ -3036,7 +3065,7 @@ function startApp() {
       b.appendChild(el("span", "vn", v.name));
       var dm = v.plan.length * 1000 - remDist, dt = v.plan.time - origT, min = Math.round(Math.abs(dt) / 60);
       b.appendChild(el("b", min < 2 ? "same" : dt < 0 ? "good" : "bad", min < 2 ? "± 0 min" : (dt < 0 ? "−" : "+") + min + " min"));
-      b.appendChild(el("span", "vk", fmtDiffKm(dm).replace("stejně km", "± 0 km")));
+      b.appendChild(el("b", "km " + (Math.abs(dm) < 300 ? "same" : dm < 0 ? "good" : "bad"), fmtDiffKm(dm).replace("stejně km", "± 0 km")));
       b.title = sayDiff(dm, dt);
       b.addEventListener("click", function () { onPick(i); });
       wrap.appendChild(b);
@@ -3055,8 +3084,8 @@ function startApp() {
   // varianty na mapě: vybraná silně, ostatní slaběji, každá s cedulkou času
   function drawVariants(vars, sel, plan, orig, origLabel, remTime, delay) {
     var feats = [];
-    vars.forEach(function (v, i) { if (i !== sel) feats.push({ type: "Feature", properties: { col: v.col, sel: 0, vi: i }, geometry: { type: "LineString", coordinates: v.plan.pts.map(ll) } }); });
-    var vs = vars[sel]; feats.push({ type: "Feature", properties: { col: vs.col, sel: 1, vi: sel }, geometry: { type: "LineString", coordinates: vs.plan.pts.map(ll) } });
+    vars.forEach(function (v, i) { if (i !== sel) feats.push({ type: "Feature", properties: { col: v.col, sel: 0, vi: i }, geometry: { type: "LineString", coordinates: localPts(v).map(ll) } }); });
+    var vs = vars[sel]; feats.push({ type: "Feature", properties: { col: vs.col, sel: 1, vi: sel }, geometry: { type: "LineString", coordinates: localPts(vs).map(ll) } });
     setSrc("prev", { type: "FeatureCollection", features: feats });
     var tags = [{ t: (vars.length > 1 ? vs.name.replace(" i nejkratší", "") + " " : "Objížďka ") + diffTag(vs, remTime, delay), bg: vs.col, at: farPoint(localPts(vs), plan), a: "bottom" }];
     if (vs.back) tags.push({ t: "↩ zpět na trasu", c: "dt", bg: vs.col, at: [vs.back.lat, vs.back.lon], a: "top" });

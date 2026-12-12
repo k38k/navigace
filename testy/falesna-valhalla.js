@@ -48,6 +48,7 @@ exports.falesnaValhalla = async (route) => {
   let trips;
   if (L0.length > 2) exports.pocet.navrat++;
   if (L0.length > 2) { // objížďka s návratem na trasu přes průjezdní bod
+    if (L0.length > 3) return ok({ trip: trip(L0.map(l => [l.lat, l.lon]), 23, "II/602") });
     const v = [L0[1].lat, L0[1].lon];
     trips = [shortest ? trip([a, side(a, v, -1200), v, b], 13, "III/1311") : trip([a, side(a, v, 2500), v, b], 24, "II/131")];
     return ok({ trip: trips[0] });
