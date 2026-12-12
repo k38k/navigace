@@ -2987,17 +2987,28 @@ function startApp() {
   function rejoinPts(plan, span) {
     var li = 0; while (li < plan.legEnds.length - 1 && plan.cum[plan.legEnds[li]] < span.end) li++;
     var legEnd = plan.cum[plan.legEnds[li]], out = [];
-    [400, 4000].forEach(function (d) { var a = span.end + d; if (a < legEnd - 300) out.push({ leg: li - span.legBase, pt: alongPt(plan, a) }); });
+    [400, 2500, 6000, 12000, 20000].forEach(function (d) { var a = span.end + d; if (a < legEnd - 300) out.push({ leg: li - span.legBase, pt: alongPt(plan, a) }); });
     return out;
   }
   // objížďky kolem omezení – vždy s rozměry vozidla, klidně i po menších silnicích, s návratem na trasu hned za místem:
   // nejrychlejší a nejkratší návrat kousek za omezením + jiná cesta s návratem o kus dál
   function detourVariants(opts, items, span) {
-    var bk = span && state.plan ? rejoinPts(state.plan, span) : [], B = bk[0];
+    var bk = span && state.plan ? rejoinPts(state.plan, span) : [];
     function full(j) { return findRoute(Object.assign({}, opts, j)).then(function (r) { return variantsOf(r).map(function (v) { v.back = j.via ? [].concat(j.via.pt).pop() : null; return v; }); }); }
-    var got;
-    if (!B) got = Promise.all([full({}), full({ shortest: true })]).then(function (rs) { return rs[0].concat(rs[1]); });
-    else {
+    if (!bk.length) return pickVariants(Promise.all([full({}), full({ shortest: true })]).then(function (rs) { return rs[0].concat(rs[1]); }), items);
+    // na dálnici server zakáže celý úsek až k dalšímu sjezdu → bod návratu hledat postupně dál, dokud tam cesta vede
+    function first(k) {
+      if (k >= bk.length) return full({}).then(function (vs) { return { vs: vs, k: k }; }); // bez návratu: rovnou do cíle
+      return full({ via: bk[k] }).then(function (vs) { return vs.length && vs.some(function (v) { return !items.length || !items.every(function (t) { return stillOn(v.plan, t); }); }) ? { vs: vs, k: k } : first(k + 1); });
+    }
+    return pickVariants(first(0).then(function (f) {
+      var B = bk[f.k];
+      if (!B) return Promise.all([Promise.resolve(f.vs), full({ shortest: true })]).then(function (rs) { return rs[0].concat(rs[1]); });
+      bk = bk.slice(f.k);
+      return more(B, f.vs);
+    }), items);
+    function more(B, fastVs) {
+      var got;
       // jiné cesty kolem místa: Valhalla nabídne alternativy jen pro dva body, proto „sonda“ odsud k bodu návratu
       var c = costing(), from = opts.from || state.stops[(state.legStops || [])[B.leg]];
       var probe = !from ? Promise.resolve([]) : post("/route", (function () {
@@ -3006,7 +3017,7 @@ function startApp() {
         var av = avoidFor(c); if (av.length) b.exclude_locations = av;
         return b;
       })()).then(function (j) { return [j.trip].concat((j.alternates || []).map(function (x) { return x.trip; })).map(function (t) { return decode(t.legs[0].shape); }); }, function () { return []; });
-      got = Promise.all([full({ via: B }), full({ via: B, shortest: true }), probe]).then(function (rs) {
+      got = Promise.all([Promise.resolve(fastVs), full({ via: B, shortest: true }), probe]).then(function (rs) {
         var base = rs[0].concat(rs[1]), ref = base.map(function (v) { return v.plan; }), extra = [];
         // z každé jiné cesty bod nejdál od už nalezených → plná trasa přes něj a zpět na trasu
         rs[2].forEach(function (pts) {
@@ -3018,7 +3029,10 @@ function startApp() {
         if (!extra.length && bk[1]) extra.push({ via: bk[1] });
         return Promise.all(extra.map(full)).then(function (more) { return base.concat.apply(base, more); });
       });
+      return got;
     }
+  }
+  function pickVariants(got, items) {
     var orig = state.plan;
     return got.then(function (all) {
       if (orig) all.forEach(function (v) { v.loc = divergent(v, orig); });
