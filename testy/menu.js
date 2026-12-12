@@ -29,7 +29,7 @@ start(async ({ p, check, OUT }) => {
   check("po reloadu vozidlo uložené a zamčené", (await p.locator("#profile option:checked").innerText()) === "Moje Iveco" && await p.locator("#pedit").isVisible() && (await p.inputValue("#h")) === "2.9");
   check("po reloadu klíč zamčený", !(await p.locator("#tt-edit").evaluate(e => e.hidden)) && (await p.locator("#tt-save").evaluate(e => e.hidden)) && (await p.inputValue("#tt-key")) === "TESTKLIC123");
   await p.click("#menu-close"); await p.waitForTimeout(300);
-  await p.click("#menu-btn"); await p.waitForTimeout(300);
+  await p.click("#menu-open"); await p.waitForTimeout(300);
   check("Menu v hlavičce otevře menu", await p.locator("#menu").isVisible()); await p.click("#menu-close");
   await p.evaluate(() => { window.__t.state.stops[1] = { lat: 49.4, lon: 15.59, label: "Jihlava" }; });
   await p.click("#new-route"); await p.waitForTimeout(400);

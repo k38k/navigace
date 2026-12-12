@@ -32,7 +32,7 @@ start(async ({ p, check, OUT, sugg, typ }) => {
   await p.click("#help-btn"); await p.waitForTimeout(300);
   await p.goBack({ waitUntil: "commit" }).catch(() => {}); await p.waitForTimeout(600);
   check("Zpět zavře nápovědu", p.url().startsWith("file:") && await p.locator("#help").isHidden());
-  await p.click("#menu-btn"); await p.waitForTimeout(300);
+  await p.click("#menu-open"); await p.waitForTimeout(300);
   await p.goBack({ waitUntil: "commit" }).catch(() => {}); await p.waitForTimeout(600);
   check("Zpět zavře menu", p.url().startsWith("file:") && await p.locator("#menu").isHidden());
 

@@ -365,9 +365,6 @@ details.bt-help { background: var(--panel); }
 .menubig .mt b { font: 800 20px/1.1 var(--font-display); }
 .menubig .mt small { font-size: 14px; opacity: .9; }
 .menubig .ma { font-size: 30px; line-height: 1; opacity: .8; }
-.menubtn { flex: none; height: 40px; padding: 0 12px; border-radius: 20px; border: 2px solid var(--accent); background: var(--panel); color: var(--accent); font: 800 16px/1 var(--font-display); display: inline-flex; align-items: center; gap: 6px; }
-.menubtn span { font-size: 20px; }
-@media (max-width: 520px) { .head h1 { display: none; } }
 .inp.ro { background: var(--panel-2); border-color: transparent; }
 .locked .inp:disabled { opacity: 1; color: var(--fg); background: var(--panel-2); border-color: transparent; -webkit-text-fill-color: var(--fg); }
 /* ztmavení obrazovky (jas) – nad vším, ale propouští dotyky */
@@ -581,7 +578,6 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
       <span class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 4 21l8-4 8 4z"/></svg></span>
       <h1>Navigace</h1>
       <button class="chip" id="veh-chip" title="Vozidlo"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span id="veh-chip-t">Vozidlo</span></button>
-      <button class="menubtn" id="menu-btn" title="Menu" aria-label="Menu – vozidlo, zvuk, vzhled, hlas"><span>☰</span>Menu</button>
       <button class="helpbtn" id="help-btn" title="Nápověda" aria-label="Nápověda">?</button>
     </div>
 
@@ -1776,7 +1772,6 @@ function startApp() {
     if (sec) { $(sec).open = true; setTimeout(function () { $(sec).scrollIntoView({ block: "start" }); }, 30); }
   }
   function closeMenu() { $("menu").hidden = true; vehLock(true); ttLock(true); }
-  $("menu-btn").addEventListener("click", function () { openMenu(); });
   $("menu-open").addEventListener("click", function () { openMenu(); });
   $("menu-close").addEventListener("click", closeMenu);
   $("veh-chip").addEventListener("click", function () { openMenu("veh-box"); });
