@@ -83,3 +83,4 @@ TomTom Routing (traffic, cs-CZ, lanes) funguje s klíčem uživatele, ale neumí
 - Jízda nanečisto: `__t.startNav(true)`, posun přes `__t.nav().simAlong`.
 - Z `file:` Overpass hází CORS chyby; to je jen kvůli testu z disku, na webu funguje.
 - Před pushem: `node --check` na vytažený `<script>` a test v prohlížeči (mobil 390×844 i počítač 1280×800).
+- Čas do cíle (13. 12. 2026): `adjustTimes(trip)` po `classify` přepočítá `maneuver.time` (originál `vtime`) a `summary.time` (originál `summary.vtime`) – každý bod tvaru: min(průměrná rychlost pokynu z Valhally, `spdCfg[třída]`); `spdCfg` v localStorage `navigace-rychlost` (výchozí 100/80/70/60, uživatel tak jezdí), pole `#spd-*` ve `#veh-box` (nezamykají se), `spdInit()` volané před `window.__t`. Bez tříd silnic (classify nedoběhne) zůstává čas z Valhally. `top_speed` do routování záměrně nepřidán (neměnit volbu trasy).

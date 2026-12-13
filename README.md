@@ -163,6 +163,7 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 12. 12. 2026 | ☰ Menu přes celou obrazovku (vozidlo, zvuk a jas, vzhled a doprava, hlas) – velké modré tlačítko dole v panelu a „Menu“ nahoře; uložené vozidlo a klíč TomTom ukážou místo „Uložit“ tlačítko „Upravit“; „Nová trasa“ přejmenována na „Smazat trasu“; hledání poboček firem („izomat jihlava“, „modus česká lípa“) z živnostenského rejstříku |
 | 12. 12. 2026 | Objížďka nabízí až **3 varianty** – nejrychlejší (fialová), nejkratší (zelená), jiná cesta (oranžová), všechny podle rozměrů vozidla; výběr řádkem v okně nebo ťuknutím na čáru v mapě, hlas je přečte; „Silnice je zavřená“ jede hned nejrychlejší a ostatní nabídne |
 | 12. 12. 2026 | Objížďka **jen kolem místa** (uživatel nechtěl objížďky přes Prahu): vrací se na trasu 400 m za omezením (nejrychlejší + nejkratší, i po menších silnicích) a „jiná cesta“ 4 km za ním; v okně jen +/− minut a km; na mapě „↩ zpět na trasu“, hlas „Jsi zpátky na trase“; tlačítko Menu v hlavičce zrušeno |
+| 13. 12. 2026 | **Čas do cíle podle mých rychlostí:** Menu → Vozidlo → „Jak rychle jezdím“ (výchozí dálnice max 100, I. tř. 80, II. tř. 70, III. tř. 60 km/h); čas každého úseku = rychlost z mapy, ale nejvýš ta moje (obce a křižovatky zůstávají pomalejší) |
 ---
 
 ## Ověřeno při finální kontrole (3. 12. 2026)
