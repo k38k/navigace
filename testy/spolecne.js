@@ -11,7 +11,7 @@ exports.start = async (fn, opt = {}) => {
   const b = await chromium.launch({ executablePath: R + "/usr/lib/chromium/chromium", args: ["--no-sandbox", "--use-gl=swiftshader", "--enable-unsafe-swiftshader"],
     env: { ...process.env, LD_LIBRARY_PATH: [R + "/usr/lib/aarch64-linux-gnu/pulseaudio", R + "/usr/lib/aarch64-linux-gnu", R + "/lib/aarch64-linux-gnu", R + "/usr/lib/chromium", R + "/usr/lib/aarch64-linux-gnu/nss"].join(":"), FONTCONFIG_PATH: R + "/etc/fonts" } });
   const ctx = await b.newContext({ viewport: opt.viewport || { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: !opt.viewport, hasTouch: !opt.viewport, locale: "cs-CZ", timezoneId: "Europe/Prague",
-    geolocation: { latitude: 49.4314, longitude: 15.2234, accuracy: 10 }, permissions: ["geolocation"] });
+    geolocation: opt.geo || { latitude: 49.4314, longitude: 15.2234, accuracy: 10 }, permissions: ["geolocation"] });
   await ctx.route(/overpass|maps\.mail\.ru|kumi\.systems|private\.coffee/, r => r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: '{"elements":[]}' }));
   if (opt.init) await ctx.addInitScript(opt.init);
   if (opt.falesna) await ctx.route(/valhalla[12]?\.openstreetmap\.de/, require("./falesna-valhalla").falesnaValhalla); // bez veřejného serveru s trasami

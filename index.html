@@ -2545,7 +2545,7 @@ function startApp() {
           var pos = [pts[j][0] + (pts[j + 1][0] - pts[j][0]) * t, pts[j][1] + (pts[j + 1][1] - pts[j][1]) * t];
           if (items.some(function (x) { return Math.abs(x.along - along) < 15; })) { i = G.length; break; }
           var lim = null;
-          limits.forEach(function (l) { if (Math.abs(l.along - along) < 60 && (!lim || l.h != null)) lim = l; });
+          limits.forEach(function (l) { if (Math.abs(l.along - along) < 60 && (!lim || (l.h != null && (lim.h == null || l.h < lim.h)))) lim = l; });
           if (lim) lim.used = true;
           items.push({ along: along, pos: pos, kind: "bridge", over: overLabel(tg), name: tg.name || "",
             h: lim && lim.h != null ? lim.h : null, none: !!(lim && lim.none), wd: lim ? lim.wd : null });
@@ -2598,8 +2598,10 @@ function startApp() {
       return { type: "Feature", properties: { cls: hzClass(it, vh), t: it.kind === "weight" ? n(it.w) + "t" : it.h != null ? n(it.h) : it.wd != null ? "↔" + n(it.wd) : "?", i: idx }, geometry: { type: "Point", coordinates: ll(it.pos) } };
     }) };
   }
+  // při plánování jen to, co je pro vozidlo opravdu důležité (nevejde se / těsně / tonáž); celý seznam mostů uživatel nechce
+  function hzImportant(x) { return x.kind === "weight" || hzClass(x, vehHeight()) === "low" || hzClass(x, vehHeight()) === "tight"; }
   function drawHazards() {
-    mapReady.then(function () { setSrc("hz", hzFeatures(state.plan && state.plan.hz, vehHeight())); });
+    mapReady.then(function () { var hz = state.plan && state.plan.hz; setSrc("hz", hzFeatures(hz && !nav.active ? hz.filter(hzImportant) : hz, vehHeight())); });
   }
   function renderHazards() {
     var box = $("hz-box"); if (!box) return;
@@ -2608,30 +2610,24 @@ function startApp() {
     var vh = vehHeight();
     var sum = el("div", "hz-sum"), ic = el("span", "hz-ico", "↕"), txt = el("div");
     sum.appendChild(ic); sum.appendChild(txt);
-    if (plan.hzState === "loading") {
-      txt.appendChild(el("b", null, "Kontroluji podjezdy a mosty na trase…"));
-      txt.appendChild(el("span", null, "Obvykle do minuty, při přetížení serverů až 2 minuty. Navigaci můžeš spustit i mezitím."));
-      box.appendChild(sum); return;
-    }
+    if (plan.hzState === "loading") return; // kontrola běží potichu, ozve se jen když najde něco důležitého
     if (plan.hzState === "error") {
       txt.appendChild(el("b", null, "Kontrola podjezdů se nepovedla"));
       txt.appendChild(el("span", null, "Výšky podjezdů se teď nepodařilo načíst (slabý signál?). Na podjezdy dávej pozor podle značek. "));
       var again = el("button", "link", "Zkusit znovu"); again.addEventListener("click", function () { checkHazards(); }); txt.appendChild(again);
       box.appendChild(sum); return;
     }
-    var all = plan.hz || [], wts = all.filter(function (x) { return x.kind === "weight"; });
+    var all = (plan.hz || []).filter(hzImportant), wts = all.filter(function (x) { return x.kind === "weight"; });
+    if (!all.length) return; // nic, co by vozidlo omezovalo → žádný seznam mostů
     var items = all.filter(function (x) { return x.kind !== "weight" && x.kind !== "width"; });
     var wds = all.filter(function (x) { return x.wd != null; }), wlow = wds.filter(function (x) { return wClass(x.wd) === "low"; });
     var known = items.filter(function (x) { return x.h != null; }), unk = items.filter(function (x) { return x.h == null && !x.none; });
     var low = items.filter(function (x) { return hzClass(x, vh) === "low"; }), tight = items.filter(function (x) { return hzClass(x, vh) === "tight"; });
     var minH = known.length ? Math.min.apply(null, known.map(function (x) { return x.h; })) : null;
     var cnt = items.length, word = cnt === 1 ? " podjezd nebo omezení výšky" : cnt < 5 ? " podjezdy a omezení výšky" : " podjezdů a omezení výšky";
-    txt.appendChild(el("b", null, cnt ? cnt + word + " na trase" : "Na trase nejsou žádné známé podjezdy"));
+    txt.appendChild(el("b", null, "Pozor na trase"));
     var parts = [];
-    if (known.length) parts.push("výška známá u " + known.length + (minH != null ? " (nejnižší " + n(minH) + " m)" : ""));
     var nolim = items.filter(function (x) { return x.h == null && x.none; });
-    if (nolim.length) parts.push(nolim.length + " bez výškového omezení");
-    if (unk.length) parts.push(unk.length + " bez údaje o výšce – tam dávej pozor na značky");
     if (low.length) parts.push(low.length + "× NIŽŠÍ než tvoje vozidlo!");
     else if (tight.length) parts.push(tight.length + "× těsně (méně než 40 cm rezervy)");
     if (wts.length) parts.push(wts.length + "× omezení hmotnosti pod " + n(vehWeight()) + " t – POZOR!");
@@ -2641,7 +2637,7 @@ function startApp() {
     box.appendChild(sum);
     items = all;
     if (!items.length) return;
-    var det = el("details", "box"), sm = el("summary", null, "Seznam podjezdů"); sm.appendChild(el("span", "sum-r", String(items.length)));
+    var det = el("details", "box"), sm = el("summary", null, "Kde to je"); sm.appendChild(el("span", "sum-r", String(items.length)));
     det.appendChild(sm);
     var inner = el("div", "inner"), ol = el("ol", "hz");
     items.forEach(function (it) {
@@ -3474,6 +3470,7 @@ function startApp() {
       rerouting: false, lastReroute: 0, simAlong: 0, simX: 3, arrived: false, along: 0, lastDraw: null, curPos: state.plan.pts[0], trAsked: {} };
     document.body.classList.add("nav"); map.resize();
     ["banner", "navbar", "navside", "as-btn"].forEach(function (id) { $(id).hidden = false; });
+    setTimeout(drawHazards, 0); // za jízdy všechny podjezdy na mapě
     $("b-lanes").hidden = true; $("tr-ask").hidden = true;
     var dst = state.stops.filter(Boolean).pop();
     $("n-sub").textContent = dst ? "Cíl: " + dst.label : "";
@@ -3553,7 +3550,7 @@ function startApp() {
     try { if (wakeLock) wakeLock.release(); } catch (e) {}
     wakeLock = null;
     document.body.classList.remove("nav"); map.resize();
-    ["banner", "navbar", "navside", "recenter", "b-haz", "b-tr", "hz-big", "hzstop", "info", "b-lanes", "tr-ask", "wrongway", "blk", "blk-undo", "as-btn"].forEach(function (id) { $(id).hidden = true; }); as24Close();
+    ["banner", "navbar", "navside", "recenter", "b-haz", "b-tr", "hz-big", "hzstop", "info", "b-lanes", "tr-ask", "wrongway", "blk", "blk-undo", "as-btn"].forEach(function (id) { $(id).hidden = true; }); as24Close(); setTimeout(drawHazards, 0);
     if (puck) puck.remove();
     syncMarkers();
     map.easeTo({ pitch: 0, bearing: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 400 });
