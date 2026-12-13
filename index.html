@@ -435,6 +435,30 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
 #b-lanes svg { width: 44px; height: 44px; stroke-width: 2.6; }
 #b-then { border-radius: 0 0 18px 18px; }
 /* dotaz na přepočet kvůli dopravě – kompaktní, ať je vidět mapa s objížďkou (zmenšeno 9. 12. 2026) */
+#as-btn {
+  position: fixed; z-index: 21; right: max(12px, env(safe-area-inset-right, 0px)); top: 42%; width: 62px; height: 62px; border-radius: 50%; border: 3px solid #fff;
+  background: #ff6a00; color: #fff; font: 800 13px/1 var(--font-display); box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0;
+}
+#as-btn span { font-size: 20px; line-height: 1; }
+#as-panel {
+  position: fixed; z-index: 31; left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px));
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px)); max-width: 520px; margin: 0 auto; max-height: 62vh;
+  background: var(--panel); border-radius: 16px; box-shadow: var(--shadow); padding: 10px 12px; border-left: 6px solid #ff6a00;
+  display: flex; flex-direction: column; gap: 7px;
+}
+#as-t { font: 800 19px/1.2 var(--font-display); }
+#as-panel .sub { margin: -4px 0 0; color: var(--muted); font-size: 13px; }
+#as-list { overflow-y: auto; display: grid; gap: 6px; min-height: 0; }
+.as-row { display: grid; grid-template-columns: 40px 1fr auto; gap: 8px; align-items: center; width: 100%; text-align: left; padding: 7px 10px 7px 7px;
+  border-radius: 12px; border: 2px solid transparent; background: var(--panel-2); color: var(--fg); font: inherit; }
+.as-row.on { border-color: #ff6a00; background: var(--panel); }
+.as-row i { width: 38px; height: 30px; border-radius: 8px; background: #ff6a00; color: #fff; font: 800 11px/30px var(--font-display); text-align: center; font-style: normal; }
+.as-row b { font: 700 15px/1.2 var(--font-display); display: block; }
+.as-row small { color: var(--muted); font-size: 12.5px; display: block; }
+.as-row .za { font: 800 19px/1 var(--font-display); text-align: right; white-space: nowrap; }
+.as-row .za small { font-weight: 600; margin-top: 3px; }
+.as-mk { background: #ff6a00; color: #fff; font: 800 12px/1 var(--font-display); padding: 5px 6px; border-radius: 8px; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); cursor: pointer; }
+.as-mk.on { background: #16a34a; transform: scale(1.2); z-index: 2; }
 #tr-ask {
   position: fixed; z-index: 30; left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px));
   bottom: calc(92px + env(safe-area-inset-bottom, 0px)); max-width: 520px; margin: 0 auto;
@@ -519,6 +543,8 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
 #info p.v { font-weight: 800; }
 #info p.v.low { color: #d32f2f; }
 #info .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#as-panel .row2 { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+#as-panel .row2:has(#as-go[hidden]) { grid-template-columns: 1fr; }
 #info .row2:has(#info-det[hidden]) { grid-template-columns: 1fr; }
 #info .btn { min-height: 62px; font-size: 20px; }
 .tr-list { list-style: none; margin: 0; padding: 0; }
@@ -808,6 +834,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
       <li><b>Nahoře</b> je další pokyn: vzdálenost, šipka nebo kruhový objezd s číslem výjezdu a jízdní pruhy (zelené na dálnici, modré jinde). <b>Pruh v bílém rámečku</b> = v tomhle pruhu se drž. Na dálnici se 300 m předem ukáže i sloučení nebo přibývající pruh.</li>
       <li><b>Vlevo</b> je rychlost, kolik zbývá do cíle a čas příjezdu.</li>
       <li><b>Dole</b> tlačítka: <b>mapa</b> = celá zbývající trasa (zpět tlačítkem Vycentrovat), <b>⚠</b> = silnice je zavřená (hned najde objížďku), <b>reproduktor</b> = ztlumit hlas, <b>Ukončit</b>.</li>
+      <li><b>⛽ AS24</b> (oranžové kulaté tlačítko vpravo, při plánování „⛽ Karta AS24 na trase“) = stanice, kde vezmou <b>kartu AS24</b> (vlastní stanice AS 24 a partnerské benzinky – většinou ORLEN), do 2 km od trasy před tebou, seřazené podle vzdálenosti. U dálnice jen ty na tvé straně. Ťukni na stanici a na <b>Zajet tam</b> – přidá se jako zastávka a trasa se přepočítá. Seznam stanic se bere od AS24 a obnovuje se každý týden.</li>
       <li>Když sjedeš z trasy, navigace ji sama přepočítá.</li>
       <li>Ťukni na <b>„!“ v mapě</b> (kolona, oprava) nebo na značku mostu a ukáže se, co tam je a proč.</li>
     </ul>
@@ -892,6 +919,13 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
   <button class="btn sec" id="blk-no">Zrušit</button>
 </div>
 <button id="blk-undo" hidden>↶ Vrátit původní trasu</button>
+<button id="as-btn" hidden title="Stanice AS24 na trase" aria-label="Stanice, kde vezmou kartu AS24"><span>⛽</span>AS24</button>
+<div id="as-panel" hidden role="dialog" aria-labelledby="as-t">
+  <b id="as-t">⛽ Karta AS24 na trase</b>
+  <p id="as-sub" class="sub"></p>
+  <div id="as-list"></div>
+  <div class="row2"><button class="btn sec" id="as-no">Zavřít</button><button class="btn pri" id="as-go" hidden>Zajet tam</button></div>
+</div>
 <div id="inst" hidden role="dialog" aria-labelledby="inst-t">
   <img src="icon-192.png" alt="">
   <div class="it"><b id="inst-t">Nainstalovat Navigaci</b><span id="inst-x">Přidá se na plochu jako aplikace – otevře se jedním ťuknutím, přes celou obrazovku.</span></div>
@@ -3369,6 +3403,8 @@ function startApp() {
     var sim = el("button", "btn sec", "Jízda nanečisto"); sim.title = "Projede trasu bez GPS, ať slyšíš pokyny";
     sim.addEventListener("click", function () { startNav(true); });
     goRow.appendChild(go); goRow.appendChild(sim); out.appendChild(goRow);
+    var asb = el("button", "btn sec", "⛽ Karta AS24 na trase"); asb.style.cssText = "width:100%;border-left:6px solid #ff6a00";
+    asb.addEventListener("click", function () { as24Open(); }); out.appendChild(asb);
 
     var c = costing();
     if (!c.car) {
@@ -3437,7 +3473,7 @@ function startApp() {
     nav = { active: true, sim: sim, lastIdx: 0, off: 0, spoken: { "0n": true, "0f": true }, k: -1, speed: 0, follow: true, lastFix: null,
       rerouting: false, lastReroute: 0, simAlong: 0, simX: 3, arrived: false, along: 0, lastDraw: null, curPos: state.plan.pts[0], trAsked: {} };
     document.body.classList.add("nav"); map.resize();
-    ["banner", "navbar", "navside"].forEach(function (id) { $(id).hidden = false; });
+    ["banner", "navbar", "navside", "as-btn"].forEach(function (id) { $(id).hidden = false; });
     $("b-lanes").hidden = true; $("tr-ask").hidden = true;
     var dst = state.stops.filter(Boolean).pop();
     $("n-sub").textContent = dst ? "Cíl: " + dst.label : "";
@@ -3517,7 +3553,7 @@ function startApp() {
     try { if (wakeLock) wakeLock.release(); } catch (e) {}
     wakeLock = null;
     document.body.classList.remove("nav"); map.resize();
-    ["banner", "navbar", "navside", "recenter", "b-haz", "b-tr", "hz-big", "hzstop", "info", "b-lanes", "tr-ask", "wrongway", "blk", "blk-undo"].forEach(function (id) { $(id).hidden = true; });
+    ["banner", "navbar", "navside", "recenter", "b-haz", "b-tr", "hz-big", "hzstop", "info", "b-lanes", "tr-ask", "wrongway", "blk", "blk-undo", "as-btn"].forEach(function (id) { $(id).hidden = true; }); as24Close();
     if (puck) puck.remove();
     syncMarkers();
     map.easeTo({ pitch: 0, bearing: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 400 });
@@ -4004,6 +4040,107 @@ function startApp() {
     });
   }
   // nová trasa za jízdy: přenést známé podjezdy, dopravu zkontrolovat znovu, navigaci začít od aktuálního místa
+  // ---------- stanice, kde vezmou kartu AS24 (seznam z AS24 přes vlastní server, obnova týdně) ----------
+  var as24 = { plan: null, list: null, near: [], sel: 0, mk: [] };
+  function as24Load(plan) {
+    if (as24.plan === plan && as24.list) return Promise.resolve(as24.list);
+    var s = 90, w = 180, nn = -90, e = -180;
+    plan.pts.forEach(function (p) { s = Math.min(s, p[0]); nn = Math.max(nn, p[0]); w = Math.min(w, p[1]); e = Math.max(e, p[1]); });
+    var u = HLEDANI + "as24?s=" + (s - 0.03).toFixed(4) + "&w=" + (w - 0.05).toFixed(4) + "&n=" + (nn + 0.03).toFixed(4) + "&e=" + (e + 0.05).toFixed(4);
+    return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) { as24.plan = plan; as24.list = j.stanice || []; return as24.list; });
+  }
+  // stanice do 2 km od trasy před námi; u dálnice jen ty na naší straně (v Česku se jezdí vpravo)
+  function as24Near(plan, list) {
+    var from = nav.active ? nav.along - 50 : -1, k = Math.cos(rad(plan.pts[0][0])), out = [];
+    list.forEach(function (st) {
+      var q = [st.lat, st.lon], sn = nearestOn(plan, q);
+      if (state.stops.some(function (x) { return x && hav([x.lat, x.lon], q) < 400; })) return; // už je zastávkou (i dvojče na druhé straně dálnice)
+      if (!(sn.d < 2000) || sn.along < from) return;
+      if (sn.d < 300) {
+        var sg = segAt(plan, sn.i);
+        if (sg && (sg.g === "motorway" || sg.main)) { // dálnice i silnice pro motorová vozidla (začátek D1 u Prahy)
+          var a = plan.pts[sn.i], b = plan.pts[sn.i + 1];
+          var cr = ((b[1] - a[1]) * k) * (q[0] - a[0]) - (b[0] - a[0]) * ((q[1] - a[1]) * k);
+          if (cr > 0) return; // vlevo = druhá strana dálnice
+        }
+      }
+      out.push(Object.assign({}, st, { d: sn.d, along: sn.along }));
+    });
+    return out.sort(function (a, b) { return a.along - b.along; });
+  }
+  function as24Name(st) { return (st.z || "AS24") + " " + (st.o || ""); }
+  function as24Clear() { as24.mk.forEach(function (m) { m.remove(); }); as24.mk = []; }
+  function as24Close() { $("as-panel").hidden = true; as24Clear(); if (nav.active) { nav.follow = true; $("recenter").hidden = true; } }
+  function as24Render() {
+    var list = $("as-list"), near = as24.near; list.textContent = ""; as24Clear();
+    var from = nav.active ? nav.along : 0;
+    near.forEach(function (st, i) {
+      var b = el("button", "as-row" + (i === as24.sel ? " on" : "")); b.type = "button";
+      b.appendChild(el("i", null, st.z === "AS 24" ? "AS 24" : "AS24"));
+      var mid = el("div"); mid.appendChild(el("b", null, as24Name(st)));
+      mid.appendChild(el("small", null, (st.d < 300 ? "u trasy" : fmtDist(Math.round(st.d / 50) * 50) + " od trasy") + " · nafta" + (st.p.indexOf("10") >= 0 ? " · AdBlue" : "")));
+      b.appendChild(mid);
+      var za = el("div", "za", fmtKm(Math.max(0, st.along - from) / 1000));
+      za.appendChild(el("small", null, "+" + Math.max(1, Math.round((2 * st.d / 11 + (st.d < 300 ? 0 : 60)) / 60)) + " min"));
+      b.appendChild(za);
+      b.addEventListener("click", function () { as24.sel = i; as24Render(); as24Show(); });
+      list.appendChild(b);
+      var mk = el("div", "as-mk" + (i === as24.sel ? " on" : ""), "AS24");
+      mk.addEventListener("click", function (ev) { ev.stopPropagation(); as24.sel = i; as24Render(); });
+      as24.mk.push(new maplibregl.Marker({ element: mk }).setLngLat([st.lon, st.lat]).addTo(map));
+    });
+    $("as-go").hidden = !near.length;
+    var on = list.querySelector(".on"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest" });
+  }
+  // mapa: vybraná stanice a kus trasy k ní
+  function as24Show() {
+    var st = as24.near[as24.sel]; if (!st) return;
+    var pts = [[st.lat, st.lon]];
+    if (nav.active && nav.curPos && st.along - nav.along < 30000) pts.push(nav.curPos);
+    var b = new maplibregl.LngLatBounds(); pts.forEach(function (q) { b.extend(ll(q)); });
+    if (nav.active) { nav.follow = false; $("recenter").hidden = false; map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 }); }
+    var bot = window.innerHeight - $("as-panel").getBoundingClientRect().top + 20, top = nav.active ? $("banner").getBoundingClientRect().bottom + 20 : 40;
+    map.fitBounds(b, { padding: { top: top, bottom: Math.max(bot, 60), left: 50, right: 90 }, maxZoom: 13, bearing: 0, pitch: 0, duration: 600 });
+  }
+  function as24Open() {
+    var plan = state.plan; if (!plan) { toast("Nejdřív zadej, kam jedeš."); return; }
+    $("as-panel").hidden = false; $("as-list").textContent = ""; $("as-go").hidden = true;
+    $("as-sub").textContent = "Hledám stanice…";
+    as24Load(plan).then(function (list) {
+      if (state.plan !== plan || $("as-panel").hidden) return;
+      as24.near = as24Near(plan, list); as24.sel = 0;
+      $("as-sub").textContent = as24.near.length ? as24.near.length + (as24.near.length < 5 ? " stanice" : " stanic") + " do 2 km od trasy" + (nav.active ? " před tebou" : "") + " · podle vzdálenosti"
+        : "Do 2 km od trasy" + (nav.active ? " před tebou" : "") + " není žádná stanice s kartou AS24.";
+      as24Render(); as24Show();
+    }).catch(function () { $("as-sub").textContent = "Seznam stanic se teď nepodařilo načíst (slabý signál?). Zkus to za chvíli."; });
+  }
+  // vybraná stanice jako zastávka před dalším bodem trasy
+  function as24Go() {
+    var st = as24.near[as24.sel], plan = state.plan; if (!st || !plan) return;
+    if (state.stops.length >= 10) { toast("Víc než 10 bodů (A–J) nejde."); return; }
+    var li = 0; while (li < plan.legEnds.length - 1 && plan.cum[plan.legEnds[li]] < st.along) li++;
+    var ls = state.legStops || [], k = ls[li + 1];
+    if (k == null || k < 0) k = state.stops.length - 1;
+    as24Close();
+    state.stops.splice(k, 0, { lat: st.lat, lon: st.lon, label: "⛽ " + as24Name(st) });
+    renderStops(); saveStops(); syncMarkers();
+    if (!nav.active) { autoRoute(); toast("Zastávka: " + as24Name(st)); return; }
+    var legIdx = 0; while (legIdx < plan.legEnds.length - 1 && plan.legEnds[legIdx] < nav.lastIdx) legIdx++;
+    var rest = ls.slice(legIdx + 1).filter(function (i) { return i >= 0; }).map(function (i) { return i >= k ? i + 1 : i; });
+    rest.push(k); rest.sort(function (a, b) { return a - b; });
+    rest = rest.filter(function (i, j) { return state.stops[i] && rest.indexOf(i) === j; });
+    var p = nav.curPos, hd = nav.prevPos ? Math.round(bearing(nav.prevPos, p)) : null, oldHz = plan.hz || [], oldTr = plan.tr;
+    nav.rerouting = true; nav.lastReroute = Date.now();
+    say("Jedu k čerpací stanici " + as24Name(st) + ".", true);
+    findRoute({ silent: true, fast: true, from: { lat: p[0], lon: p[1], heading: hd }, restIdx: rest }).then(function (ok) {
+      nav.rerouting = false;
+      if (!ok || !nav.active) return;
+      takeNewPlan(p, oldHz, oldTr); toast("⛽ Zastávka: " + as24Name(st));
+    });
+  }
+  $("as-btn").addEventListener("click", function () { if ($("as-panel").hidden) as24Open(); else as24Close(); });
+  $("as-no").addEventListener("click", as24Close);
+  $("as-go").addEventListener("click", as24Go);
   // místo, kde se objížďka vrací na původní trasu – tam navigace řekne „Jsi zpátky na trase“
   function markBack(v) {
     var np = state.plan; if (!np || !v || !v.back) return;
@@ -4070,8 +4207,8 @@ function startApp() {
   ["pointerdown", "keydown"].forEach(function (ev) { document.addEventListener(ev, function () { armBack(true); }, true); });
   function closeTop() {
     if (micStop()) return true;
-    var ok = { hzstop: "hs-ok", wrongway: "ww-ok", tr_ask: "tr-no", blk: "blk-no", info: "info-ok", help: "help-close", menu: "menu-close" };
-    var order = ["hzstop", "wrongway", "help", "menu", "info", "blk", "tr-ask", "inst", "map-fix"];
+    var ok = { hzstop: "hs-ok", wrongway: "ww-ok", tr_ask: "tr-no", blk: "blk-no", info: "info-ok", help: "help-close", menu: "menu-close", as_panel: "as-no" };
+    var order = ["hzstop", "wrongway", "help", "menu", "info", "blk", "tr-ask", "as-panel", "inst", "map-fix"];
     for (var i = 0; i < order.length; i++) {
       var e = $(order[i]); if (!e || e.hidden) continue;
       var b = $(ok[order[i].replace("-", "_")]);
@@ -4100,7 +4237,7 @@ function startApp() {
 
   // ---------- start ----------
   spdInit();
-  if (location.protocol === "file:") window.__t = { state: state, map: map, startNav: startNav, stopNav: stopNav, nav: function () { return nav; }, wrongWayCheck: wrongWayCheck, wwResult: wwResult, wwAdd: wwAdd, blockAhead: blockAhead, avoid: function () { return lowAvoid; } }; // jen pro testy z disku
+  if (location.protocol === "file:") window.__t = { state: state, map: map, startNav: startNav, stopNav: stopNav, nav: function () { return nav; }, wrongWayCheck: wrongWayCheck, wwResult: wwResult, wwAdd: wwAdd, blockAhead: blockAhead, nearestOn: nearestOn, avoid: function () { return lowAvoid; } }; // jen pro testy z disku
   renderProfiles();
   applyRouteOpts();
   renderStops();

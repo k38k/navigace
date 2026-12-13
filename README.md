@@ -165,6 +165,7 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 12. 12. 2026 | Objížďka **jen kolem místa** (uživatel nechtěl objížďky přes Prahu): vrací se na trasu 400 m za omezením (nejrychlejší + nejkratší, i po menších silnicích) a „jiná cesta“ 4 km za ním; v okně jen +/− minut a km; na mapě „↩ zpět na trasu“, hlas „Jsi zpátky na trase“; tlačítko Menu v hlavičce zrušeno |
 | 13. 12. 2026 | **Čas do cíle podle mých rychlostí:** Menu → Vozidlo → „Jak rychle jezdím“ (výchozí dálnice max 100, I. tř. 80, II. tř. 70, III. tř. 60 km/h); čas každého úseku = rychlost z mapy, ale nejvýš ta moje (obce a křižovatky zůstávají pomalejší) |
 | 13. 12. 2026 | **Výšky podjezdů z vlastního serveru** (`k38k.pinas.cz/hledani/podjezdy`, mapa ČR z OpenStreetMap, obnova měsíčně) místo přetížených veřejných serverů Overpass – konec hlášky „Kontrola podjezdů se nepovedla“; Overpass zůstal jen jako záloha (a pro zahraničí) |
+| 13. 12. 2026 | **⛽ Karta AS24 na trase:** stanice, kde berou kartu AS24 (seznam z mapy stanic AS24 přes vlastní server, obnova týdně; 225 v ČR, hlavně ORLEN), do 2 km od trasy před tebou, u dálnice jen na tvé straně; „Zajet tam“ přidá zastávku (i za jízdy). Tlačítko vpravo za jízdy, při plánování pod „Spustit navigaci“ |
 ---
 
 ## Ověřeno při finální kontrole (3. 12. 2026)
