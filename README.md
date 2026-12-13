@@ -98,7 +98,7 @@ Klíč se ukládá jen v zařízení. Na novém telefonu nebo počítači ho mus
 
 - **Když mapa zmizí** (telefon jí sebere grafickou paměť, třeba po přepnutí do jiné aplikace), navigace ji sama znovu načte. Když se to nepovede, ukáže velké tlačítko **„Obnovit mapu“**, které vrátí trasu i běžící navigaci. V telefonu jsou kvůli úspoře paměti vypnuté 3D budovy.
 - **Server s trasami** je zdarma a občas je přetížený. Navigace to při výpadku sama zkusí ještě dvakrát, a když to nejde, ukáže „Zkusit znovu“.
-- **Výšky podjezdů** se berou z volných serverů OpenStreetMap, které bývají přetížené. Když neodpovídají, navigace to po nejvýš asi 2 minutách vzdá a nabídne „Zkusit znovu“. Výšky zapsané v mapě ale zohledňuje už samotný výpočet trasy.
+- **Výšky podjezdů** se berou z vlastního serveru (mapa ČR z OpenStreetMap, obnova jednou měsíčně; v zahraničí nic nenajde – tam záloha na volné servery). Dřív z volných serverů OpenStreetMap, které bývají přetížené. Když neodpovídají, navigace to po nejvýš asi 2 minutách vzdá a nabídne „Zkusit znovu“. Výšky zapsané v mapě ale zohledňuje už samotný výpočet trasy.
 - **Jízdní pruhy** se ukážou jen u křižovatek, kde jsou zapsané v mapě.
 - **Trasu počítá volná mapa (OpenStreetMap)**, ne TomTom. TomTom by uměl počítat trasu rovnou s provozem, ale neumí vynechat silnice II. a III. třídy. Proto zatím jen hlásí provoz. Kdyby to bylo potřeba, dá se přidat přepínač.
 - Hlasové pokyny jsou jen tak dobré, jak dobrý český hlas má zařízení.
@@ -164,6 +164,7 @@ Claude si přečte tenhle soubor a soubor `CLAUDE.md` s technickými poznámkami
 | 12. 12. 2026 | Objížďka nabízí až **3 varianty** – nejrychlejší (fialová), nejkratší (zelená), jiná cesta (oranžová), všechny podle rozměrů vozidla; výběr řádkem v okně nebo ťuknutím na čáru v mapě, hlas je přečte; „Silnice je zavřená“ jede hned nejrychlejší a ostatní nabídne |
 | 12. 12. 2026 | Objížďka **jen kolem místa** (uživatel nechtěl objížďky přes Prahu): vrací se na trasu 400 m za omezením (nejrychlejší + nejkratší, i po menších silnicích) a „jiná cesta“ 4 km za ním; v okně jen +/− minut a km; na mapě „↩ zpět na trasu“, hlas „Jsi zpátky na trase“; tlačítko Menu v hlavičce zrušeno |
 | 13. 12. 2026 | **Čas do cíle podle mých rychlostí:** Menu → Vozidlo → „Jak rychle jezdím“ (výchozí dálnice max 100, I. tř. 80, II. tř. 70, III. tř. 60 km/h); čas každého úseku = rychlost z mapy, ale nejvýš ta moje (obce a křižovatky zůstávají pomalejší) |
+| 13. 12. 2026 | **Výšky podjezdů z vlastního serveru** (`k38k.pinas.cz/hledani/podjezdy`, mapa ČR z OpenStreetMap, obnova měsíčně) místo přetížených veřejných serverů Overpass – konec hlášky „Kontrola podjezdů se nepovedla“; Overpass zůstal jen jako záloha (a pro zahraničí) |
 ---
 
 ## Ověřeno při finální kontrole (3. 12. 2026)
