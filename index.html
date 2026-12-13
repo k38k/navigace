@@ -336,6 +336,8 @@ svg.rb text { font: 900 10px var(--font-display); fill: #1f4fa3; stroke: none; }
 }
 #speed b { font: 800 26px var(--font-display); font-variant-numeric: tabular-nums; display: block; }
 #speed small { font-size: 10px; color: var(--muted); }
+/* otevřené okno AS24 / objížďky: Vycentrovat by bylo pod ním, zavření okna mapu vycentruje samo */
+body:has(#as-panel:not([hidden])) #recenter, body:has(#tr-ask:not([hidden])) #recenter { display: none; }
 #recenter {
   position: fixed; z-index: 20; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(100px + env(safe-area-inset-bottom, 0px));
   border: 0; border-radius: 30px; padding: 16px 20px; min-height: 60px; background: var(--panel); box-shadow: var(--shadow); font-weight: 700; font-size: 16px; display: flex; gap: 8px; align-items: center;
@@ -442,7 +444,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
 #as-btn span { font-size: 20px; line-height: 1; }
 #as-panel {
   position: fixed; z-index: 31; left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px));
-  bottom: calc(92px + env(safe-area-inset-bottom, 0px)); max-width: 520px; margin: 0 auto; max-height: 62vh;
+  bottom: calc(102px + env(safe-area-inset-bottom, 0px)); max-width: 520px; margin: 0 auto; max-height: 62vh;
   background: var(--panel); border-radius: 16px; box-shadow: var(--shadow); padding: 10px 12px; border-left: 6px solid #ff6a00;
   display: flex; flex-direction: column; gap: 7px;
 }
@@ -461,7 +463,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
 .as-mk.on { background: #16a34a; transform: scale(1.2); z-index: 2; }
 #tr-ask {
   position: fixed; z-index: 30; left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px));
-  bottom: calc(92px + env(safe-area-inset-bottom, 0px)); max-width: 520px; margin: 0 auto;
+  bottom: calc(102px + env(safe-area-inset-bottom, 0px)); max-width: 520px; margin: 0 auto;
   background: var(--panel); border-radius: 16px; box-shadow: var(--shadow); padding: 10px 12px; border-left: 6px solid #f59e0b;
   display: flex; flex-direction: column; gap: 7px;
 }
@@ -556,6 +558,8 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
 .tr-list .d { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .all-routes { align-self: flex-start; }
 @media (max-height: 560px) {
+  /* telefon na šířku: okna AS24 a objížďky smí přes horní pruh, ale ne pod spodní lištu a ne mimo obrazovku (13. 12. 2026) */
+  #as-panel, #tr-ask { max-height: calc(100vh - 112px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; }
   #navside { top: auto; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: none; width: 84px; gap: 6px; }
   .ns { padding: 5px 4px; } .ns b { font-size: 17px; }
   #speed { width: 58px; height: 58px; } #speed b { font-size: 21px; }
@@ -707,7 +711,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
           </details>
           <div class="spd-box">
             <b>Jak rychle jezdím</b> <span class="hint">– podle toho se počítá čas do cíle a příjezd</span>
-            <div class="spd" id="spd">
+            <div class="spd">
               <div><label class="lbl" for="spd-motorway">Dálnice</label><div class="unit"><input class="inp" id="spd-motorway" type="number" inputmode="numeric" min="40" max="150" step="5"><span>km/h</span></div></div>
               <div><label class="lbl" for="spd-primary">I. třída</label><div class="unit"><input class="inp" id="spd-primary" type="number" inputmode="numeric" min="30" max="130" step="5"><span>km/h</span></div></div>
               <div><label class="lbl" for="spd-secondary">II. třída</label><div class="unit"><input class="inp" id="spd-secondary" type="number" inputmode="numeric" min="30" max="110" step="5"><span>km/h</span></div></div>
@@ -3466,6 +3470,8 @@ function startApp() {
     if (!state.plan) return;
     if (!sim && !navigator.geolocation) { toast("Tohle zařízení nezná polohu."); return; }
     if (synth) { var u = new SpeechSynthesisUtterance(" "); u.volume = 0; synth.speak(u); } // odemkne řeč (iPhone)
+    // pojistka: kdyby jízda už běžela, staré časovače a GPS vypnout, ať neběží dvakrát vedle sebe
+    if (nav) { [nav.timer, nav.predT, nav.gpsT].forEach(function (t) { if (t) clearInterval(t); }); if (nav.watch != null) navigator.geolocation.clearWatch(nav.watch); clearTimeout(nav.backT); }
     nav = { active: true, sim: sim, lastIdx: 0, off: 0, spoken: { "0n": true, "0f": true }, k: -1, speed: 0, follow: true, lastFix: null,
       rerouting: false, lastReroute: 0, simAlong: 0, simX: 3, arrived: false, along: 0, lastDraw: null, curPos: state.plan.pts[0], trAsked: {} };
     document.body.classList.add("nav"); map.resize();
