@@ -10,7 +10,12 @@ start(async ({ p, check, OUT }) => {
   await p.screenshot({ path: OUT + "/menu-1.png" });
   await p.click("#menu-home .tile[data-sec=veh-box]"); await p.waitForTimeout(300);
   await p.selectOption("#profile", "van"); await p.waitForTimeout(300);
-  check("předvolba dodávky jde upravit", !(await p.locator("#h").isDisabled()));
+  check("rozměry jsou zamčené (nejde je přepsat omylem)", await p.locator("#h").isDisabled() && await p.locator("#pedit").isVisible() && !(await p.locator("#psave").isVisible()));
+  await p.click("#pedit"); await p.waitForTimeout(200);
+  check("Upravit odemkne a ukáže Uložit a Zrušit", !(await p.locator("#h").isDisabled()) && await p.locator("#psave").isVisible() && await p.locator("#pcancel").isVisible());
+  await p.fill("#h", "3.3"); await p.dispatchEvent("#h", "change"); await p.click("#pcancel"); await p.waitForTimeout(300);
+  check("Zrušit změny vrátí původní výšku a zamkne", (await p.inputValue("#h")) === "2.8" && await p.locator("#h").isDisabled());
+  await p.click("#pedit"); await p.waitForTimeout(200);
   await p.fill("#h", "2.9"); await p.dispatchEvent("#h", "change"); await p.waitForTimeout(300);
   check("po změně výšky lze psát dál", !(await p.locator("#w").isDisabled()) && await p.locator("#psave").isVisible());
   await p.fill("#pname", "Moje Iveco"); await p.click("#psave"); await p.waitForTimeout(400);

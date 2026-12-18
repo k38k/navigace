@@ -3,8 +3,8 @@
 const { start } = require("./spolecne");
 start(async ({ p, check, OUT, typ }) => {
   await p.click("#veh-chip"); await p.waitForTimeout(500);
-  await p.selectOption("#profile", "van"); await p.fill("#h", "3.7"); await p.dispatchEvent("#h", "change");
-  await p.waitForTimeout(500); await p.click("#menu-close");
+  await p.selectOption("#profile", "van"); await p.click("#pedit"); await p.fill("#h", "3.7"); await p.dispatchEvent("#h", "change");
+  await p.fill("#pname", "Test 3,7"); await p.click("#psave"); await p.waitForTimeout(500); await p.click("#menu-close");
   const cil = "#stops .stop:last-child input";
   await typ(cil, "Harrachov"); await p.waitForTimeout(1800); await p.keyboard.press("Enter");
   await p.waitForSelector("#out .summary", { timeout: 90000 }).catch(() => {});

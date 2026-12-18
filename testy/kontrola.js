@@ -21,9 +21,10 @@ start(async ({ p, check, OUT, sugg, typ }) => {
   console.log("2) Vozidlo a menu");
   await p.click("#veh-chip"); await p.waitForTimeout(500);
   check("vozidlo se otevře v menu", await p.locator("#menu").isVisible() && await p.locator("#h").isVisible());
-  await p.selectOption("#profile", "van"); await p.fill("#h", "3.1"); await p.dispatchEvent("#h", "change"); await p.waitForTimeout(300);
-  await p.fill("#w", "2.2"); await p.dispatchEvent("#w", "change"); await p.waitForTimeout(1500);
-  await p.click("#menu-close"); await p.reload(); await p.waitForTimeout(4000);
+  await p.selectOption("#profile", "van"); await p.click("#pedit"); await p.fill("#h", "3.1"); await p.dispatchEvent("#h", "change"); await p.waitForTimeout(300);
+  await p.fill("#w", "2.2"); await p.dispatchEvent("#w", "change"); await p.waitForTimeout(300);
+  p.once("dialog", d => d.accept()); // „Uložit změny vozidla?“ → Ano
+  await p.click("#menu-close"); await p.waitForTimeout(800); await p.reload(); await p.waitForTimeout(4000);
   const dims = await p.evaluate(() => [document.getElementById("profile").selectedOptions[0].text, document.getElementById("h").value, document.getElementById("w").value].join(" / "));
   check("rozměry zůstanou po zavření", dims === "Moje dodávka / 3.1 / 2.2", dims);
   check("cíl zůstane po zavření", /Jihlava/.test(await p.inputValue(cil)), await p.inputValue(cil));

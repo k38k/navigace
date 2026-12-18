@@ -369,11 +369,24 @@ details.bt-help { background: var(--panel); }
    všechno ostatní v Menu (velké dlaždice) */
 .menubtn { flex: none; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px 0 12px; border: 0; border-radius: 22px; background: var(--accent); color: #fff; font: 800 17px/1 var(--font-display); box-shadow: var(--shadow); cursor: pointer; }
 .menubtn span { font-size: 22px; line-height: 1; }
+#quick { position: fixed; z-index: 30; right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(100px + env(safe-area-inset-bottom, 0px)); width: min(330px, calc(100% - 24px));
+  background: var(--panel); color: var(--fg); border-radius: 18px; box-shadow: var(--shadow); padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+#quick #q-mute { min-height: 52px; font-size: 17px; }
+#quick .qrow { display: grid; grid-template-columns: 1fr 58px 64px 58px; gap: 8px; align-items: center; font-weight: 700; font-size: 16px; }
+#quick .qrow b { text-align: center; font: 800 18px var(--font-display); font-variant-numeric: tabular-nums; }
+#quick .step { min-height: 54px; padding: 0; font-size: 28px; line-height: 1; }
+#upd { position: fixed; z-index: 140; left: 10px; right: 10px; margin: 0 auto; max-width: 480px; top: calc(10px + env(safe-area-inset-top, 0px)); display: flex; align-items: center; gap: 8px;
+  background: var(--panel); color: var(--fg); border-radius: 18px; box-shadow: var(--shadow); padding: 8px 8px 8px 14px; font-weight: 700; font-size: 16px; line-height: 1.2; }
+#upd span { flex: 1; min-width: 0; }
+#upd #upd-no { padding: 0; width: 48px; flex: none; }
+#upd .btn { min-height: 48px; padding: 0 16px; }
+body.nav #upd { top: auto; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+.menu-ver { text-align: center; color: var(--muted); font-size: 13px; margin: 14px 0 0; }
 .head .chip { flex: 1 1 auto; }
 .collapsible { display: contents !important; }
 #panel.min .collapsible > * { display: none !important; }
 #panel .scroll > .head { order: 0; } #out { order: 1; } #c-kam { order: 2; } #out2 { order: 3; } #c-jak { order: 4; }
-body.empty #stops .stop:first-child, body.empty #c-kam .links, body.empty #c-jak, body.empty #c-kam > h2 { display: none !important; }
+body.empty #c-kam .links, body.empty #c-jak, body.empty #c-kam > h2 { display: none !important; }
 #menu.one #menu-body > details.box > summary { display: none; }
 body.empty #c-kam { border: 0; padding: 0; background: none; }
 body.empty #stops .stop:last-child input { font-size: 19px; padding: 16px 50px 16px 14px; } /* vpravo místo pro mikrofon */
@@ -473,16 +486,16 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
 .ns.tm b { color: var(--go); }
 /* jízdní pruhy */
 /* řadicí pruhy jako na značce: modrá (na dálnici zelená), bílé šipky, bílý rámeček */
-#b-lanes { grid-column: 1 / -1; background: #1f4fa3; margin: 0; padding: 6px 10px; border-radius: 10px; border: 2px solid #fff; }
-#b-lanes.green { background: #0a7a3b; }
+/* jízdní pruhy jako na Mapy.cz / Google: tmavý pruh, kam jet = bílá šipka na světlém poli, ostatní pruhy šedě */
+#b-lanes { grid-column: 1 / -1; background: rgba(0,0,0,.35); margin: 0; padding: 6px 10px; border-radius: 12px; border: 0; }
+#b-lanes.green { background: rgba(0,0,0,.35); }
 #b-lanes .lr { display: flex; justify-content: center; gap: 2px; }
 #b-lanes .lc { text-align: center; font-weight: 700; font-size: 17px; color: #fff; margin-top: 2px; }
-#b-lanes span { width: 56px; height: 60px; display: grid; place-items: center; color: rgba(255,255,255,.38); border-left: 2px dashed rgba(255,255,255,.7); }
+#b-lanes span { width: 56px; height: 60px; display: grid; place-items: center; color: rgba(255,255,255,.35); border-left: 2px dashed rgba(255,255,255,.45); }
 #b-lanes span:first-child { border-left: 0; }
 #b-lanes span.on { color: #fff; }
-#b-lanes .lr span.on { background: #fff; color: #1f4fa3; border-radius: 10px; border-left-color: transparent; box-shadow: inset 0 0 0 3px #1f4fa3; }
-#b-lanes.green .lr span.on { box-shadow: inset 0 0 0 3px #0a7a3b; }
-#b-lanes.green .lr span.on { color: #0a7a3b; }
+#b-lanes .lr span.on { background: rgba(255,255,255,.22); color: #fff; border-radius: 10px; border-left-color: transparent; }
+#b-lanes .lr span.on + span { border-left-color: transparent; }
 #b-lanes .lr span.on + span { border-left-color: transparent; }
 #b-lanes span.end { color: rgba(255,255,255,.85); }
 #b-lanes svg { width: 44px; height: 44px; stroke-width: 2.6; }
@@ -741,6 +754,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
     <button class="tile" id="tile-help"><span class="ti">❓</span><b>Nápověda</b></button>
     <a class="tile" href="/video/navigace-navod.mp4" target="_blank" rel="noopener"><span class="ti">▶️</span><b>Video návod</b></a>
   </div>
+  <p class="menu-ver" id="menu-ver"></p>
   <div id="menu-body">
       <details class="box" id="veh-box">
         <summary>Vozidlo <span class="sum-r" id="veh-sum"></span></summary>
@@ -754,19 +768,20 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
           <p class="hint" id="weight-note">Do 3,5 t jede navigace jako osobní auto, zákazy pro nákladní auta se tě netýkají. Hlídá výšku a šířku (podjezdy, úzká místa) a upozorní na mosty s nižší povolenou hmotností.</p>
           <div class="row">
             <input class="inp grow" id="pname" type="text" placeholder="Název, třeba Moje Iveco" aria-label="Název vozidla">
-            <button class="btn small pri" id="psave">Uložit vozidlo</button>
+            <button class="btn small pri" id="psave">💾 Uložit</button>
           </div>
+          <button class="btn sec" id="pcancel" hidden>Zrušit změny</button>
           <button class="btn pri" id="pedit" hidden>✏️ Upravit vozidlo</button>
           <div class="row"><p class="hint" id="psave-msg" style="flex:1">Uložené vozidlo si aplikace pamatuje i po zavření.</p><button class="btn small ghost" id="pdel" hidden>Smazat</button></div>
           <details class="box bt-help" id="veh-help">
             <summary>Jak založit vlastní vozidlo</summary>
             <div class="inner">
               <ol class="bt-steps">
-                <li>Nahoře v „Uložená vozidla“ vyber <b>Dodávka do 3,5 t</b> (nebo stávající vozidlo, které chceš upravit).</li>
+                <li>Nahoře v „Uložená vozidla“ vyber <b>Dodávka do 3,5 t</b> (nebo stávající vozidlo, které chceš upravit) a ťukni na <b>✏️ Upravit vozidlo</b>.</li>
                 <li>Vyplň <b>Výšku</b> – celou výšku auta včetně nástavby, střešního nosiče, majáku nebo klimatizace. Nejlépe změř metrem a přidej pár centimetrů.</li>
                 <li>Vyplň <b>Šířku</b> – šířku auta bez zrcátek (jak je v technickém průkazu).</li>
                 <li>Vyplň <b>Hmotnost</b> – kolik auto váží i s nákladem (nejvýš 5 t). Podle ní navigace hlídá mosty s omezením hmotnosti.</li>
-                <li>Do pole „Název“ napiš jméno, třeba <b>Moje Iveco</b>, a ťukni na <b>Uložit vozidlo</b>.</li>
+                <li>Do pole „Název“ napiš jméno, třeba <b>Moje Iveco</b>, a ťukni na <b>💾 Uložit</b>. Bez Uložit se nic nezmění.</li>
                 <li>Hotovo. Vozidlo je v seznamu, navigace si ho pamatuje a podle něj počítá každou trasu i objížďku. Nahoře v panelu ho uvidíš na tlačítku s autíčkem.</li>
               </ol>
               <p class="hint">Víc vozidel? Postup zopakuj s jiným názvem a mezi vozidly pak přepínáš v seznamu. Nepotřebné vozidlo vyber a ťukni na „Smazat“. U osobního auta se rozměry nehlídají.</p>
@@ -902,6 +917,8 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
       <li><b>Nahoře</b> je další pokyn: vzdálenost, šipka nebo kruhový objezd s číslem výjezdu a jízdní pruhy (zelené na dálnici, modré jinde). <b>Pruh v bílém rámečku</b> = v tomhle pruhu se drž. Na dálnici se 300 m předem ukáže i sloučení nebo přibývající pruh.</li>
       <li><b>Vlevo</b> je rychlost, kolik zbývá do cíle a čas příjezdu.</li>
       <li>Tlačítkem <b>☰</b> dole se za jízdy dostaneš do Menu (nastavení) – navigace přitom jede dál.</li>
+      <li>Tlačítko s <b>reproduktorem</b> za jízdy: ztlumit hlas, hlasitost − / + a jas − / +.</li>
+      <li>Když je k dispozici nová verze navigace, nahoře se ukáže <b>„Je nová verze – Aktualizovat“</b>. Trasa i jízda po aktualizaci zůstanou. Číslo verze je dole v Menu.</li>
       <li><b>Dole</b> tlačítka: <b>mapa</b> = celá zbývající trasa (zpět tlačítkem Vycentrovat), <b>⚠</b> = silnice je zavřená (hned najde objížďku), <b>reproduktor</b> = ztlumit hlas, <b>Ukončit</b>.</li>
       <li>U kolečka s rychlostí je malá <b>značka s povolenou rychlostí</b> (z mapy OpenStreetMap; kde v mapě chybí, značka se neukáže). Když jedeš o víc než <b>5 km/h rychleji</b>, kolečko zčervená a jednou jemně cinkne. Vypnout jde v Menu → Hlas a hlášení.</li>
       <li>V <b>cíli</b> se navigace asi po 10 sekundách sama ukončí a trasa zmizí. Cíl najdeš příště v seznamu pod „Kam jedeš?“. (Při jízdě nanečisto trasa zůstane.)</li>
@@ -912,7 +929,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
   </div></details>
   <details><summary>⛔ Mosty, podjezdy a varování</summary><div class="hc">
     <ul>
-      <li>Asi 300 m před mostem nebo úzkým místem, které je <b>na tvoje vozidlo těsné</b> (míň než o půl metru vyšší / o 30 cm širší), se ukáže <b>značka s výškou / šířkou</b>. Vysoké mosty (třeba 4,5 m a víc) se nehlásí vůbec.</li>
+      <li>Asi 300 m před mostem nebo úzkým místem, které je <b>na tvoje vozidlo těsné</b> (míň než o půl metru vyšší / o 30 cm širší) a <b>vždy u mostů do 3,5 m</b>, se ukáže <b>značka s výškou / šířkou</b>. Vysoké mosty (třeba 4,5 m a víc) se nehlásí vůbec.</li>
       <li>Kudy se vozidlo nevejde, tudy trasa <b>nevede</b> – navigace ji sama přepočítá jinudy.</li>
       <li>Když k takovému místu přesto jedeš: 800 m předem červené <b>„NEPODJEDEŠ!“</b>, těsně před ním <b>„STŮJ!“</b> přes celou obrazovku.</li>
       <li>Když jedeš do jednosměrky nebo po dálnici v protisměru, ukáže se velké varování <b>JEDEŠ V PROTISMĚRU</b>.</li>
@@ -981,8 +998,13 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
   <button class="round" id="sim-speed" hidden title="Rychlost jízdy nanečisto">×3</button>
   <button class="round" id="overview" title="Ukázat celou trasu" aria-label="Ukázat celou zbývající trasu"><svg class="i" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg></button>
   <button class="round warnbtn" id="block-btn" title="Silnice je zavřená – najít objížďku" aria-label="Silnice je zavřená, najít objížďku"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 9v5M12 17v.5"/></svg></button>
-  <button class="round" id="mute" title="Ztlumit hlas" aria-label="Ztlumit hlas"></button>
+  <button class="round" id="mute" title="Zvuk a jas" aria-label="Zvuk a jas"></button>
   <button class="round stopbtn" id="stop-nav">Ukončit</button>
+</div>
+<div id="quick" hidden role="dialog" aria-label="Zvuk a jas">
+  <button class="btn sec" id="q-mute"></button>
+  <div class="qrow"><span>Hlasitost</span><button class="btn sec step" id="q-vd" aria-label="Ztišit">−</button><b id="q-v"></b><button class="btn sec step" id="q-vu" aria-label="Zesílit">+</button></div>
+  <div class="qrow"><span>Jas</span><button class="btn sec step" id="q-bd" aria-label="Ztmavit">−</button><b id="q-b"></b><button class="btn sec step" id="q-bu" aria-label="Zesvětlit">+</button></div>
 </div>
 <div id="blk" hidden role="dialog" aria-labelledby="blk-t">
   <b id="blk-t">Silnice je zavřená?</b>
@@ -1006,11 +1028,13 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
 </div>
 <div id="toast" hidden role="status"></div>
 <div id="dim" aria-hidden="true"></div>
+<div id="upd" hidden role="status"><span>🔄 Je nová verze navigace</span><button class="btn pri" id="upd-go">Aktualizovat</button><button class="btn sec" id="upd-no" aria-label="Později">✕</button></div>
 <button id="map-fix" hidden>Obnovit mapu</button>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
 function startApp() {
+  var VERZE = "2026-12-18.5"; // ZVÝŠIT při každé změně (ukáže „Je nová verze“ v telefonech)
   "use strict";
   var VALHALLA = "https://valhalla1.openstreetmap.de";
   var PHOTON = "https://photon.komoot.io", NOMI = "https://nominatim.openstreetmap.org", HLEDANI = "https://k38k.pinas.cz/hledani/";
@@ -1029,7 +1053,7 @@ function startApp() {
     straight: '<path d="M12 22V9"/><polygon points="5.5,10.5 12,2.5 18.5,10.5"/>',
     right: '<path d="M7 22v-7a5 5 0 0 1 5-5h3.5"/><polygon points="14.5,3.5 22,10 14.5,16.5"/>',
     slight: '<path d="M8.5 22v-6.5l7-7"/><polygon points="11.5,4.5 20,4 19.5,12.5"/>',
-    sharp: '<path d="M8 2.5v8.5l7.5 7.5"/><polygon points="11.5,21.5 20,21 19.5,12.5"/>',
+    sharp: '<path d="M7 22V7l9.5 9.5"/><polygon points="11.5,20.5 20,20.5 20,12"/>', /* stopka zespodu (dřív vypadala jako šipka do protisměru) */
     uturn: '<path d="M16.5 22V10a4.5 4.5 0 0 0-9 0v5"/><polygon points="2.5,13.5 7.5,21.5 12.5,13.5"/>',
     round: '<circle cx="12" cy="10" r="4.5"/><path d="M12 14.5V22"/><polygon points="15,2.5 21.5,2.5 21.5,9"/>',
     flag: '<path d="M6 22V3"/><polygon points="6,3 19,3 15.5,7.5 19,12 6,12"/>',
@@ -1040,7 +1064,7 @@ function startApp() {
   var MAN = { 1: ["straight"], 2: ["straight"], 3: ["straight"], 4: ["flag"], 5: ["flag"], 6: ["flag"], 7: ["straight"], 8: ["straight"],
     9: ["slight"], 10: ["right"], 11: ["sharp"], 12: ["uturn", 1], 13: ["uturn"], 14: ["sharp", 1], 15: ["right", 1], 16: ["slight", 1],
     17: ["straight"], 18: ["slight"], 19: ["slight", 1], 20: ["slight"], 21: ["slight", 1], 22: ["straight"], 23: ["slight"], 24: ["slight", 1],
-    25: ["merge"], 26: ["round"], 27: ["round"], 28: ["straight"], 29: ["straight"] };
+    25: ["merge"], 26: ["round"], 27: ["round"], 28: ["straight"], 29: ["straight"], 37: ["merge"], 38: ["merge", 1] };
   function icon(type) {
     var m = MAN[type] || ["straight"];
     return '<svg class="i" viewBox="0 0 24 24"' + (m[1] ? ' style="transform:scaleX(-1)"' : "") + ">" + P[m[0]] + "</svg>";
@@ -1891,28 +1915,29 @@ function startApp() {
     updateVehSummary();
     vehLock(vehLocked);
   }
-  // uložené vlastní vozidlo je „zamčené“ (jen ukázat rozměry + Upravit), aby se omylem nepřepsalo
-  var vehLocked = true;
+  // vozidlo je vždy „zamčené“ (jen ukázat rozměry + Upravit); měnit jde jen přes Upravit → Uložit / Zrušit,
+  // aby se nic nepřepsalo omylem (uživatel 18. 12. 2026: „ať tam je Uložit a nedá se to omylem předělat“)
+  var vehLocked = true, vehDirty = false;
   function vehLock(on) {
-    var p = findProfile(vehicles.current), mine = p && vehicles.mine.some(function (x) { return x.id === p.id; });
-    vehLocked = on;
-    var lock = on && mine;
-    $("veh-box").classList.toggle("locked", lock);
-    dimIds.forEach(function (id) { $(id).disabled = lock || !!(p && p.car); });
-    $("pname").parentNode.hidden = lock; $("pedit").hidden = !lock;
-    if (lock) $("psave-msg").textContent = "Uloženo: " + p.name + " · výška " + n(p.h) + " m · šířka " + n(p.w) + " m · " + n(p.t) + " t.";
+    var p = findProfile(vehicles.current), car = !!(p && p.car);
+    vehLocked = on; if (on) vehDirty = false;
+    $("veh-box").classList.toggle("locked", on && !car);
+    dimIds.forEach(function (id) { $(id).disabled = on || car; });
+    $("pname").parentNode.hidden = on || car; $("pcancel").hidden = on || car; $("pedit").hidden = !on || car;
+    if (on && !car) $("psave-msg").textContent = "Uloženo: " + p.name + " · výška " + n(p.h) + " m · šířka " + n(p.w) + " m · " + n(p.t) + " t. Změnit jde jen přes Upravit.";
+    if (car) $("psave-msg").textContent = "U osobního auta se rozměry nehlídají.";
   }
   function num(id) { var v = parseFloat(String($(id).value).replace(",", ".")); return isFinite(v) && v > 0 ? v : undefined; }
   function updateVehSummary() {
     var p = findProfile(vehicles.current);
-    $("veh-sum").textContent = p.name; $("tile-veh").textContent = p.car ? p.name : n(num("h") || "?") + " m · " + n(num("t") || "?") + " t";
-    $("veh-chip-t").textContent = p.car ? p.name : p.name + " · " + n(num("h") || "?") + " m · " + n(num("t") || "?") + " t";
+    $("veh-sum").textContent = p.name; $("tile-veh").textContent = p.car ? p.name : n(p.h || "?") + " m · " + n(p.t || "?") + " t";
+    $("veh-chip-t").textContent = p.car ? p.name : p.name + " · " + n(p.h || "?") + " m · " + n(p.t || "?") + " t";
   }
   $("profile").addEventListener("change", function () { vehLocked = true; vehicles.current = this.value; save("navigace-vozidla", vehicles); applyProfile(); autoRoute(); });
   var dimT = null; // přepočet až 1,2 s po poslední změně rozměru (šipky nahoru/dolů by jinak přepočítávaly a panel skákal)
   dimIds.forEach(function (id) { $(id).addEventListener("change", function () {
     if (id === "t" && num("t") > 5) { $("t").value = 5; toast("Hmotnost jde zadat nejvýš 5 t."); }
-    keepDims(); updateVehSummary(); clearTimeout(dimT); dimT = setTimeout(autoRoute, 1200);
+    vehDirty = true; $("psave-msg").textContent = "Změněno – ťukni na 💾 Uložit (nebo Zrušit změny).";
   }); });
   // změněné rozměry se uloží hned: u vlastního vozidla k němu, u předvolby „Dodávka do 3,5 t“ jako „Moje dodávka“
   // (dřív se bez tlačítka Uložit vozidlo po zavření aplikace vrátily na 2,8 / 2,1 / 3,5)
@@ -1940,10 +1965,14 @@ function startApp() {
     var ex = vehicles.mine.filter(function (x) { return x.name.toLowerCase() === name.toLowerCase(); })[0];
     if (ex) { Object.assign(ex, d); vehicles.current = ex.id; }
     else { var p = Object.assign({ id: "v" + Date.now(), name: name }, d); vehicles.mine.push(p); vehicles.current = p.id; }
-    vehLocked = true; save("navigace-vozidla", vehicles); renderProfiles();
-    toast("Vozidlo uloženo: " + name);
+    vehLocked = true; vehDirty = false; save("navigace-vozidla", vehicles); renderProfiles();
+    toast("Vozidlo uloženo: " + name); autoRoute();
   });
-  $("pedit").addEventListener("click", function () { vehLock(false); $("psave-msg").textContent = "Uprav rozměry nebo název a ťukni na Uložit vozidlo."; $("h").focus(); });
+  $("pedit").addEventListener("click", function () {
+    vehLock(false); if (!$("pname").value) $("pname").value = "Moje dodávka";
+    $("psave-msg").textContent = "Uprav rozměry nebo název a ťukni na 💾 Uložit."; $("h").focus();
+  });
+  $("pcancel").addEventListener("click", function () { vehLocked = true; applyProfile(); toast("Změny vozidla zrušené."); });
   $("pdel").addEventListener("click", function () {
     vehicles.mine = vehicles.mine.filter(function (x) { return x.id !== vehicles.current; });
     vehicles.current = "van"; save("navigace-vozidla", vehicles); renderProfiles();
@@ -1958,7 +1987,13 @@ function startApp() {
     $("menu-t").textContent = sec ? $(sec).querySelector("summary").firstChild.textContent.trim() : "☰ Menu";
     if (sec) { document.querySelectorAll("#menu-body > details.box").forEach(function (d) { d.open = d.id === sec; }); $(sec).open = true; /* ukazuje se jen tahle sekce → od začátku, ne pod lištu */ }
   }
-  function closeMenu() { $("menu").hidden = true; vehLock(true); ttLock(true); }
+  function closeMenu() {
+    if (!vehLocked && vehDirty) {
+      if (confirm("Uložit změny vozidla?")) { $("psave").click(); if (!vehLocked) { openMenu("veh-box"); return; } }
+      else { vehLocked = true; applyProfile(); }
+    }
+    $("menu").hidden = true; vehLock(true); ttLock(true);
+  }
   $("menu-open").addEventListener("click", function () { openMenu(); });
   $("nav-menu").addEventListener("click", function () { openMenu(); }); /* za jízdy: navigace běží dál */
   $("menu-back").addEventListener("click", function () { openMenu(); });
@@ -2064,6 +2099,8 @@ function startApp() {
     $("bright").value = b; $("bright-v").textContent = b + " %";
     $("dim").style.opacity = String(Math.max(0, Math.min(0.7, 1 - (lookCfg.bright || 1))));
     $("sound-sum").textContent = "hlas " + v + " % · jas " + b + " %";
+    $("q-v").textContent = v + " %"; $("q-b").textContent = b + " %";
+    $("q-mute").textContent = voiceCfg.muted ? "🔊 Zapnout hlas" : "🔇 Ztlumit hlas";
   }
   function setVol(v) { voiceCfg.volume = Math.max(0.1, Math.min(1, Math.round(v * 10) / 10)); save("navigace-hlas", voiceCfg); renderSound(); }
   function setBright(b) { lookCfg.bright = Math.max(0.3, Math.min(1, Math.round(b * 10) / 10)); save("navigace-jas", lookCfg); renderSound(); }
@@ -2082,9 +2119,17 @@ function startApp() {
     $("mute").innerHTML = voiceCfg.muted
       ? '<svg class="i" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/></svg>'
       : '<svg class="i" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 8a5 5 0 0 1 0 8M19.5 5a9 9 0 0 1 0 14"/></svg>';
-    $("mute").setAttribute("aria-label", voiceCfg.muted ? "Zapnout hlas" : "Ztlumit hlas");
+    $("mute").setAttribute("aria-label", "Zvuk a jas" + (voiceCfg.muted ? " (hlas vypnutý)" : ""));
   }
-  $("mute").addEventListener("click", function () { voiceCfg.muted = !voiceCfg.muted; save("navigace-hlas", voiceCfg); if (voiceCfg.muted && synth) synth.cancel(); renderMute(); loadVoices(); });
+  // reproduktor za jízdy: rychlý panel – ztlumit, hlasitost −/+, jas −/+ (uživatel 18. 12. 2026)
+  var quickT = null;
+  function quickKeep() { clearTimeout(quickT); quickT = setTimeout(function () { $("quick").hidden = true; }, 8000); }
+  $("mute").addEventListener("click", function () { $("quick").hidden = !$("quick").hidden; renderSound(); if (!$("quick").hidden) quickKeep(); });
+  $("q-mute").addEventListener("click", function () { voiceCfg.muted = !voiceCfg.muted; save("navigace-hlas", voiceCfg); if (voiceCfg.muted && synth) synth.cancel(); renderMute(); renderSound(); loadVoices(); quickKeep(); });
+  $("q-vd").addEventListener("click", function () { setVol((voiceCfg.volume == null ? 1 : voiceCfg.volume) - 0.1); testVoice(); quickKeep(); });
+  $("q-vu").addEventListener("click", function () { setVol((voiceCfg.volume == null ? 1 : voiceCfg.volume) + 0.1); testVoice(); quickKeep(); });
+  $("q-bd").addEventListener("click", function () { setBright((lookCfg.bright || 1) - 0.1); quickKeep(); });
+  $("q-bu").addEventListener("click", function () { setBright((lookCfg.bright || 1) + 0.1); quickKeep(); });
   renderMute();
 
   // ---------- výpočet trasy ----------
@@ -2486,7 +2531,7 @@ function startApp() {
   function hClass(it, vh) {
     if (it.h == null) return it.none ? "ok" : "unk";
     if (vh && it.h < vh + 0.05) return "low";
-    if (vh && it.h < vh + 0.5) return "tight"; // těsné (do 0,5 m nad vozidlem); vyšší mosty se vůbec nehlásí
+    if (vh && it.h < Math.max(vh + 0.5, 3.55)) return "tight"; // těsné: do 0,5 m nad vozidlem a vždy do 3,5 m včetně (uživatel 18. 12. 2026); vyšší se nehlásí
     return "ok";
   }
   function wClass(wd) {
@@ -2574,7 +2619,7 @@ function startApp() {
     while (lo <= hi) { var m = (lo + hi) >> 1; if (L[m].a <= along) { best = m; lo = m + 1; } else hi = m - 1; }
     if (best == null) return 0;
     var x = L[best];
-    if (along <= x.b + 150) return x.v; // krátká mezera bez údaje (křižovatka) → platí dál
+    if (along <= x.b + 400) return x.v; // mezera bez údaje (křižovatka, kus bez dat) → poslední značka platí dál
     return 0;
   }
   var chimeCtx = null;
@@ -2587,6 +2632,32 @@ function startApp() {
   }
   ["pointerdown", "touchend", "keydown"].forEach(function (ev) { document.addEventListener(ev, audioUnlock, { capture: true, passive: true }); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden && chimeCtx) { try { chimeCtx.resume(); } catch (e) {} } });
+  // ---------- verze: „Je nová verze navigace – Aktualizovat“ (uživatel má navigaci na ploše) ----------
+  $("menu-ver").textContent = "Verze navigace " + VERZE;
+  var updLater = 0;
+  function checkUpdate() {
+    if (location.protocol === "file:" || Date.now() < updLater || !$("upd").hidden) return;
+    fetch("./index.html", { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
+      var m = /var VERZE = "([^"]+)"/.exec(t);
+      if (m && m[1] !== VERZE) $("upd").hidden = false;
+    }).catch(function () {});
+  }
+  $("upd-go").addEventListener("click", function () { $("upd").hidden = true; reloadKeep(); }); /* trasa i jízda zůstanou */
+  $("upd-no").addEventListener("click", function () { $("upd").hidden = true; updLater = Date.now() + 30 * 60000; });
+  setTimeout(checkUpdate, 4000); setInterval(checkUpdate, 10 * 60000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) setTimeout(checkUpdate, 2500); });
+  // ---------- stav za jízdy na vlastní server (1× za minutu) – abych viděl, co se v telefonu děje ----------
+  function diag(ev) {
+    if (location.protocol === "file:" || !nav || !nav.active || nav.sim) return;
+    try {
+      var pl = state.plan, a = nav.along || 0, p = nav.curPos || [0, 0];
+      fetch(HLEDANI + "diag", { method: "POST", keepalive: true, body: JSON.stringify({ ev: ev || "min", verze: VERZE, cas: new Date().toISOString(),
+        lim: pl ? pl.limState : null, limN: pl && pl.lim ? pl.lim.length : 0, limNyni: pl ? limitAt(pl, a) : 0, znacka: $("lim").hidden ? "" : $("lim").textContent,
+        kmh: Math.round((nav.speed || 0) * 3.6), cervena: $("speed").classList.contains("over"), zvuk: chimeCtx ? chimeCtx.state : "zadny",
+        ztlumeno: !!voiceCfg.muted, hlidat: voiceCfg.limits !== false, hlasitost: voiceCfg.volume, mimoTrasu: nav.shownAlong == null,
+        poloha: [+(+p[0]).toFixed(3), +(+p[1]).toFixed(3)], vozidlo: vehicles.current, ua: navigator.userAgent.slice(0, 140) }) }).catch(function () {});
+    } catch (e) {}
+  }
   // po samočinném obnovení stránky telefon nepustí hlas ani cinknutí, dokud se neťukne na obrazovku → vyzvat
   function soundAsk() {
     if (voiceCfg.muted || $("snd-ask")) return;
@@ -2608,7 +2679,7 @@ function startApp() {
         o.connect(g); g.connect(chimeCtx.destination); o.start(t + n[1]); o.stop(t + n[1] + 0.65);
       });
     }
-    function fallback() { if (done) return; done = true; say("Pozor, rychlost."); } /* zvuk nejde pustit → aspoň hlasem */
+    function fallback() { if (done) return; done = true; say("Pozor, rychlost."); diag("cink-hlasem"); } /* zvuk nejde pustit → aspoň hlasem */
     try {
       audioUnlock();
       if (chimeCtx.state === "running") { play(); return; }
@@ -2625,7 +2696,7 @@ function startApp() {
     box.hidden = false; if (box.textContent !== String(v)) box.textContent = v;
     if (!nav.over && sp > v + 5) {
       nav.over = true; sd.classList.add("over");
-      if (!voiceCfg.muted && (!nav.chimeAt || Date.now() - nav.chimeAt > 30000)) { nav.chimeAt = Date.now(); chime(); }
+      if (!voiceCfg.muted && (!nav.chimeAt || Date.now() - nav.chimeAt > 30000)) { nav.chimeAt = Date.now(); chime(); setTimeout(function () { diag("prekroceno"); }, 1000); }
     } else if (nav.over && sp <= v + 2) { nav.over = false; sd.classList.remove("over"); }
   }
   function checkHazards(keep) {
@@ -3747,7 +3818,7 @@ function startApp() {
     try { chimeCtx = chimeCtx || new (window.AudioContext || window.webkitAudioContext)(); chimeCtx.resume(); } catch (e) {} // odemkne cinknutí (je to ťuknutí)
     $("speed").classList.remove("over"); $("lim").hidden = true;
     // pojistka: kdyby jízda už běžela, staré časovače a GPS vypnout, ať neběží dvakrát vedle sebe
-    if (nav) { [nav.timer, nav.predT, nav.gpsT].forEach(function (t) { if (t) clearInterval(t); }); if (nav.watch != null) navigator.geolocation.clearWatch(nav.watch); clearTimeout(nav.backT); }
+    if (nav) { [nav.timer, nav.predT, nav.gpsT, nav.diagT].forEach(function (t) { if (t) clearInterval(t); }); if (nav.watch != null) navigator.geolocation.clearWatch(nav.watch); clearTimeout(nav.backT); }
     nav = { active: true, sim: sim, lastIdx: 0, off: 0, spoken: { "0n": true, "0f": true }, k: -1, speed: 0, follow: true, lastFix: null,
       rerouting: false, lastReroute: 0, simAlong: 0, simX: 3, arrived: false, along: 0, lastDraw: null, curPos: state.plan.pts[0], trAsked: {} };
     document.body.classList.add("nav"); map.resize();
@@ -3763,6 +3834,7 @@ function startApp() {
     var p0 = state.plan.pts[0]; puck.setLngLat(ll(p0)).setRotation(0).addTo(map);
     mapReady.then(function () { setSrc("alts", { type: "FeatureCollection", features: [] }); drawProgress(0, p0); });
     requestWake();
+    nav.diagT = setInterval(diag, 60000); setTimeout(function () { diag("start"); }, 20000);
     var first = state.plan.mans[0];
     var firstTxt = fixText(first.verbal_pre_transition_instruction || first.instruction);
     if (/Poté|Potom/.test(firstTxt)) nav.spoken["1f"] = true; // další manévr už zazněl v úvodní větě
@@ -3827,6 +3899,7 @@ function startApp() {
     if (nav.timer) clearInterval(nav.timer);
     if (nav.predT) clearInterval(nav.predT);
     if (nav.gpsT) clearInterval(nav.gpsT);
+    if (nav.diagT) clearInterval(nav.diagT);
     if (nav.watch != null) navigator.geolocation.clearWatch(nav.watch);
     nav.watch = null;
     nav.active = false; detour = null; clearPreview(); clearTimeout(nav.backT); if (synth) synth.cancel();
