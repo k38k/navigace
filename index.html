@@ -358,6 +358,36 @@ details.bt-help { background: var(--panel); }
 #menu-body > details.box { background: var(--panel); box-shadow: var(--shadow); }
 #menu-body > details.box > summary { font-size: 19px; padding-top: 16px; padding-bottom: 16px; }
 #menu-body > details.box details.bt-help { background: var(--panel-2); }
+/* zkušební uspořádání 18. 12. 2026 – jako běžné navigace: na začátku jen „Kam jedeš?“, po zadání cíle nahoře karta s časem a JET,
+   všechno ostatní v Menu (velké dlaždice) */
+.menubtn { flex: none; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px 0 12px; border: 0; border-radius: 22px; background: var(--accent); color: #fff; font: 800 17px/1 var(--font-display); box-shadow: var(--shadow); cursor: pointer; }
+.menubtn span { font-size: 22px; line-height: 1; }
+.head .chip { flex: 1 1 auto; }
+.collapsible { display: contents !important; }
+#panel.min .collapsible > * { display: none !important; }
+#panel .scroll > .head { order: 0; } #out { order: 1; } #c-kam { order: 2; } #out2 { order: 3; } #c-jak { order: 4; }
+body.empty #stops .stop:first-child, body.empty #c-kam .links, body.empty #c-jak, body.empty #c-kam > h2 { display: none !important; }
+#menu.one #menu-body > details.box > summary { display: none; }
+body.empty #c-kam { border: 0; padding: 0; background: none; }
+body.empty #stops .stop:last-child input { font-size: 19px; padding: 16px 14px; }
+body.routed #c-kam > h2 { display: none; }
+details.card > summary.ct { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; font-size: 15px; letter-spacing: .02em; text-transform: none; color: var(--fg); margin: 0; }
+details.card > summary.ct::-webkit-details-marker { display: none; }
+details.card > summary.ct::after { content: "▾"; margin-left: 4px; color: var(--muted); }
+details.card[open] > summary.ct::after { content: "▴"; }
+details.card > summary .sum-r { margin-left: auto; font: 600 13px var(--font-body, inherit); color: var(--muted); text-transform: none; letter-spacing: 0; }
+details.card:not([open]) { gap: 0; }
+.recent { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.recent li button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 6px; border: 0; background: none; color: var(--fg); font: 600 16px/1.2 inherit; text-align: left; border-radius: 12px; cursor: pointer; }
+.recent li button:hover, .recent li button:active { background: var(--panel-2); }
+.recent li .ri { width: 36px; height: 36px; border-radius: 50%; background: var(--panel-2); display: grid; place-items: center; flex: none; font-size: 17px; }
+.recent li small { display: block; color: var(--muted); font-weight: 500; font-size: 13px; }
+#menu-home { margin-bottom: 14px; }
+#menu-home .tile { min-height: 110px; background: var(--panel); box-shadow: var(--shadow); border: 0; }
+#menu-home .tile b { font-size: 17px; }
+#menu.one #menu-home { display: none; }
+#menu.one #menu-body > details.box:not([open]) { display: none; }
+#menu:not(.one) #menu-body { display: none; }
 /* rámečky v hlavním okně (18. 12. 2026: „všechno zapalíčkovat do okýnek“) */
 .card { background: var(--panel); border: 1.5px solid var(--line); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 .card > h2.ct { margin: 0 0 -2px; font: 800 13px/1.2 var(--font-display); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -622,14 +652,14 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
   <button class="handle" id="handle" aria-label="Zobrazit nebo skrýt panel"></button>
   <div class="scroll">
     <div class="head">
-      <span class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 4 21l8-4 8 4z"/></svg></span>
-      <h1>Navigace</h1>
+      <button class="menubtn" id="menu-open" aria-label="Menu"><span>☰</span>Menu</button>
       <button class="chip" id="veh-chip" title="Vozidlo"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span id="veh-chip-t">Vozidlo</span></button>
       <button class="helpbtn" id="help-btn" title="Nápověda" aria-label="Nápověda">?</button>
     </div>
 
     <section class="card" id="c-kam"><h2 class="ct">Kam jedeš</h2>
     <div class="stops" id="stops"></div>
+    <ul class="recent" id="recent" hidden></ul>
     <p class="hint stops-hint" id="stops-hint" hidden>Pořadí změníš tažením za tři čárky vpravo. Trasa se hned přepočítá.</p>
     <div class="links">
       <button class="link" id="add-stop"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Přidat zastávku</button>
@@ -640,7 +670,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
 
     <div class="collapsible">
       <div id="out" class="result" aria-live="polite"></div>
-      <section class="card" id="c-jak"><h2 class="ct">Jak jet</h2>
+      <details class="card" id="c-jak"><summary class="ct">Možnosti trasy <span class="sum-r" id="jak-sum"></span></summary>
       <div class="seg three" role="radiogroup" aria-label="Typ trasy">
         <label><input type="radio" name="pref" value="main" checked>Hlavní silnice</label>
         <label><input type="radio" name="pref" value="fast">Nejrychlejší</label>
@@ -667,20 +697,9 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
           <p class="hint">Placené tunely (třeba v Rakousku Tauern, Arlberg, Karawanky) se objedou, pokud jsou v mapě označené jako placené. Když jinudy cesta nevede, projede se jimi.</p>
         </div>
       </details>
-      </section>
+      </details>
       <div id="out2" class="result"></div>
 
-      <section class="card" id="c-menu"><h2 class="ct">Menu</h2>
-      <div class="tgrid">
-        <button class="tile" data-sec="veh-box"><span class="ti">🚐</span><b>Vozidlo</b><small id="tile-veh"></small></button>
-        <button class="tile" data-sec="sound-box"><span class="ti">🔊</span><b>Zvuk a jas</b></button>
-        <button class="tile" data-sec="voice-box"><span class="ti">🗣️</span><b>Hlas</b></button>
-        <button class="tile" data-sec="look-box"><span class="ti">🌗</span><b>Vzhled a doprava</b></button>
-        <button class="tile" id="tile-help"><span class="ti">❓</span><b>Nápověda</b></button>
-        <a class="tile" href="/video/navigace-navod.mp4" target="_blank" rel="noopener"><span class="ti">▶️</span><b>Video návod</b></a>
-      </div>
-      <button class="menubig" id="menu-open"><span class="mi">☰</span><span class="mt"><b>Celé menu</b><small>všechna nastavení na jednom místě</small></span><span class="ma">›</span></button>
-      </section>
     </div>
   </div>
 </div>
@@ -704,7 +723,15 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
 </div>
 <div id="menu" hidden role="dialog" aria-labelledby="menu-t">
  <div class="hw">
-  <div class="hbar"><h2 id="menu-t">☰ Menu</h2><button class="btn pri" id="menu-close">Zavřít</button></div>
+  <div class="hbar"><button class="btn sec" id="menu-back" hidden>‹ Zpět</button><h2 id="menu-t">☰ Menu</h2><button class="btn pri" id="menu-close">Zavřít</button></div>
+  <div class="tgrid" id="menu-home">
+    <button class="tile" data-sec="veh-box"><span class="ti">🚐</span><b>Vozidlo a rychlost</b><small id="tile-veh"></small></button>
+    <button class="tile" data-sec="voice-box"><span class="ti">🗣️</span><b>Hlas a hlášení</b></button>
+    <button class="tile" data-sec="sound-box"><span class="ti">🔊</span><b>Zvuk a jas</b></button>
+    <button class="tile" data-sec="look-box"><span class="ti">🌗</span><b>Vzhled a doprava</b></button>
+    <button class="tile" id="tile-help"><span class="ti">❓</span><b>Nápověda</b></button>
+    <a class="tile" href="/video/navigace-navod.mp4" target="_blank" rel="noopener"><span class="ti">▶️</span><b>Video návod</b></a>
+  </div>
   <div id="menu-body">
       <details class="box" id="veh-box">
         <summary>Vozidlo <span class="sum-r" id="veh-sum"></span></summary>
@@ -1331,6 +1358,7 @@ function startApp() {
       box.appendChild(row);
     });
     $("stops-hint").hidden = state.stops.length < 3;
+    uiState();
     syncMarkers();
   }
   // přesun bodu v seznamu (A, B, C…) a nový výpočet trasy
@@ -1403,6 +1431,30 @@ function startApp() {
     if (rev) reverse(i, lat, lon);
   }
   var routeT = null;
+  // stav okna: „empty“ = ještě není cíl (jen pole Kam jedeš? a nedávné cíle), „routed“ = je trasa
+  function uiState() {
+    var last = state.stops[state.stops.length - 1], empty = !state.plan && !last && state.stops.length === 2;
+    document.body.classList.toggle("empty", empty);
+    document.body.classList.toggle("routed", !!state.plan);
+    var ul = $("recent"); ul.textContent = "";
+    var rec = empty ? (load("navigace-nedavne") || []) : [];
+    rec.slice(0, 5).forEach(function (x) {
+      var li = el("li"), b = el("button"); b.type = "button";
+      b.appendChild(el("span", "ri", "🕘"));
+      var t = el("span"); var parts = String(x.label).split(", ");
+      t.appendChild(document.createTextNode(parts[0])); if (parts.length > 1) t.appendChild(el("small", null, parts.slice(1).join(", ")));
+      b.appendChild(t);
+      b.addEventListener("click", function () { state.stops[state.stops.length - 1] = { lat: x.lat, lon: x.lon, label: x.label }; renderStops(); autoRoute(); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+    ul.hidden = !rec.length;
+    var js = $("jak-sum"); if (js) { var ch = document.querySelector('input[name="pref"]:checked'); js.textContent = ch ? ch.parentNode.textContent.trim() : ""; }
+  }
+  function rememberDest() {
+    var d = state.stops[state.stops.length - 1]; if (!d || d.auto || !d.label) return;
+    var rec = (load("navigace-nedavne") || []).filter(function (x) { return x.label !== d.label; });
+    rec.unshift({ lat: d.lat, lon: d.lon, label: d.label }); save("navigace-nedavne", rec.slice(0, 8));
+  }
   function showSpinner() {
     var out = $("out"); out.textContent = ""; $("out2").textContent = "";
     var p = el("p", "hint"); p.innerHTML = '<span class="spinner"></span> '; p.appendChild(document.createTextNode("Počítám trasu…")); out.appendChild(p);
@@ -1850,10 +1902,13 @@ function startApp() {
   // ---------- menu (vozidlo, zvuk, vzhled a doprava, hlas) ----------
   function openMenu(sec) {
     $("menu").hidden = false; $("menu").scrollTop = 0;
+    $("menu").classList.toggle("one", !!sec); $("menu-back").hidden = !sec;
+    $("menu-t").textContent = sec ? $(sec).querySelector("summary").firstChild.textContent.trim() : "☰ Menu";
     if (sec) { document.querySelectorAll("#menu-body > details.box").forEach(function (d) { d.open = d.id === sec; }); $(sec).open = true; setTimeout(function () { $(sec).scrollIntoView({ block: "start" }); }, 30); }
   }
   function closeMenu() { $("menu").hidden = true; vehLock(true); ttLock(true); }
   $("menu-open").addEventListener("click", function () { openMenu(); });
+  $("menu-back").addEventListener("click", function () { openMenu(); });
   document.querySelectorAll(".tile[data-sec]").forEach(function (b) { b.addEventListener("click", function () { openMenu(b.dataset.sec); }); });
   $("tile-help").addEventListener("click", function () { $("help-btn").click(); });
   $("menu-close").addEventListener("click", closeMenu);
@@ -2312,7 +2367,7 @@ function startApp() {
     });
   }
   function clearRoute() {
-    busy++; hzSeq++; state.legs = []; state.plan = null; $("out").textContent = ""; $("out2").textContent = "";
+    busy++; hzSeq++; state.legs = []; state.plan = null; $("out").textContent = ""; $("out2").textContent = ""; uiState();
     mapReady.then(function () { ["alts", "route", "done", "hz", "tr"].forEach(function (s) { setSrc(s, { type: "FeatureCollection", features: [] }); }); });
   }
 
@@ -3433,7 +3488,7 @@ function startApp() {
   }
   function render(fit) {
     var plan = state.plan; drawRoute(); if (fit) fitRoute();
-    $("out").textContent = ""; $("out2").textContent = "";
+    $("out").textContent = ""; $("out2").textContent = ""; rememberDest(); uiState();
     // rámečky: Trasa (čas, start) do #out; Na trase, Další trasy a Pokyny do #out2 (mezi nimi je rámeček Jak jet)
     function card(where, title, cls) { var c = el("section", "card" + (cls ? " " + cls : "")); if (title) c.appendChild(el("h2", "ct", title)); $(where).appendChild(c); return c; }
     var out = card("out", "Trasa", "go-card");

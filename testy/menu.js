@@ -8,7 +8,7 @@ start(async ({ p, check, OUT }) => {
   await p.click("#menu-open"); await p.waitForTimeout(400);
   check("velké tlačítko otevře menu", await p.locator("#menu").isVisible());
   await p.screenshot({ path: OUT + "/menu-1.png" });
-  await p.click("#veh-box > summary"); await p.waitForTimeout(300);
+  await p.click("#menu-home .tile[data-sec=veh-box]"); await p.waitForTimeout(300);
   await p.selectOption("#profile", "van"); await p.waitForTimeout(300);
   check("předvolba dodávky jde upravit", !(await p.locator("#h").isDisabled()));
   await p.fill("#h", "2.9"); await p.dispatchEvent("#h", "change"); await p.waitForTimeout(300);
@@ -18,7 +18,7 @@ start(async ({ p, check, OUT }) => {
   await p.screenshot({ path: OUT + "/menu-2-vozidlo-ulozeno.png" });
   await p.click("#pedit"); await p.waitForTimeout(200);
   check("Upravit odemkne", !(await p.locator("#h").isDisabled()) && await p.locator("#psave").isVisible());
-  await p.click("#look-box > summary"); await p.waitForTimeout(300);
+  await p.click("#menu-back"); await p.click("#menu-home .tile[data-sec=look-box]"); await p.waitForTimeout(300);
   await p.fill("#tt-key", "TESTKLIC123"); await p.click("#tt-save"); await p.waitForTimeout(300);
   check("klíč: po Uložit je Upravit a pole jen ke čtení", await p.locator("#tt-edit").isVisible() && !(await p.locator("#tt-save").isVisible()) && await p.locator("#tt-key").evaluate(e => e.readOnly));
   await p.locator("#tt-key").scrollIntoViewIfNeeded(); await p.screenshot({ path: OUT + "/menu-3-klic.png" });
@@ -31,7 +31,7 @@ start(async ({ p, check, OUT }) => {
   await p.click("#menu-close"); await p.waitForTimeout(300);
   await p.click("#menu-open"); await p.waitForTimeout(300);
   check("Menu v hlavičce otevře menu", await p.locator("#menu").isVisible()); await p.click("#menu-close");
-  await p.evaluate(() => { window.__t.state.stops[1] = { lat: 49.4, lon: 15.59, label: "Jihlava" }; });
+  await p.evaluate(() => { window.__t.state.stops[1] = { lat: 49.4, lon: 15.59, label: "Jihlava" }; document.body.classList.remove("empty"); });
   await p.click("#new-route"); await p.waitForTimeout(400);
   const tx = await p.locator("#toast").innerText().catch(() => "?");
   check("Smazat trasu smaže cíl a ukáže hlášku", (await p.inputValue("#stop-1")) === "" && /smazan/.test(tx), tx + " | " + await p.inputValue("#stop-1"));
