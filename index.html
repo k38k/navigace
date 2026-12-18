@@ -1284,7 +1284,7 @@ function startApp() {
 
   // ---------- když mapa zmizí (prohlížeč jí sebral grafickou paměť) ----------
   var glLostAt = 0;
-  map.on("webglcontextlost", function () { glLostAt = Date.now(); checkMapLost(); });
+  map.on("webglcontextlost", function () { glLostAt = Date.now(); checkMapLost(); if (document.visibilityState === "visible") checkAfterResume(); });
   map.on("webglcontextrestored", function () {
     glLostAt = 0; $("map-fix").hidden = true;
     // po návratu paměti se mapa sama nevykreslí; načíst styl znovu (trasa a body se doplní v setupLayers)
@@ -1299,15 +1299,41 @@ function startApp() {
     }, 3000);
   }
   // pojistka: znovu načíst stránku a vrátit trasu (při jízdě i navigaci)
-  $("map-fix").addEventListener("click", function () {
+  function reloadKeep() {
     try {
       sessionStorage.setItem("navigace-obnova", JSON.stringify({ stops: state.stops, sel: state.legs.length === 1 ? state.legs[0].sel : 0, nav: !!(nav.active && !nav.sim) }));
+      sessionStorage.setItem("navigace-obnoveno", String(Date.now()));
     } catch (e) {}
     location.reload();
-  });
+  }
+  $("map-fix").addEventListener("click", reloadKeep);
+  // po návratu z pozadí: kreslí mapa? Když ne (telefon jí sebral grafiku a nevrátil), stránka se sama obnoví
+  // i s trasou a jízdou (uživatel 18. 12. 2026: „když navigaci shodím do pozadí a otevřu, mapa se nevykreslí“)
+  var hiddenAt = 0;
+  function mapAlive(done) {
+    var gl = null; try { gl = map.painter && map.painter.context && map.painter.context.gl; } catch (e) {}
+    if (glLostAt || (gl && gl.isContextLost && gl.isContextLost())) { done(false); return; }
+    var ok = false, f = function () { ok = true; };
+    map.once("render", f);
+    map.resize(); map.triggerRepaint();
+    setTimeout(function () { map.off("render", f); done(ok); }, 2500);
+  }
+  function checkAfterResume() {
+    setTimeout(function () {
+      if (document.visibilityState !== "visible") return;
+      mapAlive(function (ok) {
+        if (ok || document.visibilityState !== "visible") return;
+        var last = +(sessionStorage.getItem("navigace-obnoveno") || 0);
+        if (Date.now() - last < 30000) { $("map-fix").hidden = false; return; } // před chvílí už obnovené → nezacyklit, nabídnout tlačítko
+        reloadKeep();
+      });
+    }, 1200);
+  }
   // návrat do aplikace: překreslit mapu, při jízdě nechat displej svítit, jinak obnovit polohu startu
+  window.addEventListener("pageshow", function (e) { if (e.persisted) checkAfterResume(); });
   document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState !== "visible") return;
+    if (document.visibilityState !== "visible") { hiddenAt = Date.now(); return; }
+    checkAfterResume();
     setTimeout(function () { map.resize(); map.triggerRepaint(); }, 200);
     if (nav.active) { requestWake(); if (!nav.sim) gpsStart(); } // po návratu do aplikace příjem polohy probudit
     else if (!state.stops[0] || state.stops[0].auto) useMyLocation(true);
