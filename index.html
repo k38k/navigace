@@ -2155,7 +2155,8 @@ function startApp() {
       if (routeOpts.roads[g.key] === false) off += t.km[g.key];
     });
     if (!tot) return base;
-    return base * (w / tot) * (1 + 8 * off / tot);
+    // „hlavní silnice“: každý km místních uliček navíc jako 1 min (aby se nezkracovalo přes centrum)
+    return base * (w / tot) * (1 + 8 * off / tot) + (routeOpts.mode === "main" ? t.km.minor * 60 : 0);
   }
   function mainShare(t) {
     if (!t.km) return null; var tot = 0; GROUPS.forEach(function (g) { tot += t.km[g.key]; });
@@ -2202,26 +2203,43 @@ function startApp() {
       return b2;
     }
     var lanesP = laneData(body); // pruhy se zjišťují souběžně s trasou
+    // navíc výpočet „jako nákladní“: drží se hlavních silnic a z centra vyjede hned na hlavní, ne jednosměrkami
+    // a uličkami „jen dopravní obsluha“ (Pelhřimov, uživatel 18. 12. 2026) – je to jen další kandidát, vybírá score()
+    var truckP = null;
+    if (!c.car && routeOpts.mode === "main" && !a.via) {
+      var tb = Object.assign({}, body, { costing: "truck", costing_options: { truck: Object.assign({}, c.opts, { weight: Math.max(c.dims.t || 3.5, 1), axle_load: 2, length: 6, top_speed: 130 }) } });
+      delete tb.alternates;
+      var tLanes = laneData(tb);
+      truckP = Promise.race([post("/route", tb).then(function (j) { return { trip: j.trip, lanes: tLanes }; }),
+        new Promise(function (res) { setTimeout(function () { res(null); }, fast ? 6000 : 15000); })]).catch(function () { return null; });
+    }
     return post("/route", body).then(null, function (e) {
       if (e.code !== 442 && e.code !== 171) throw e;
       body = snapped(); lanesP = laneData(body);
       return post("/route", body);
     }).then(function (j) {
+      return (truckP || Promise.resolve(null)).then(function (tr) { return [j, tr]; });
+    }).then(function (jr) {
+      var j = jr[0], tr = jr[1];
       var trips = [j.trip].concat((j.alternates || []).map(function (x) { return x.trip; }));
+      // stejnou trasu jako už nalezenou nepřidávat
+      if (tr && tr.trip && !trips.some(function (t) { return Math.abs(t.summary.length - tr.trip.summary.length) < Math.max(0.05, t.summary.length * 0.002); })) { tr.trip.truck = true; trips.push(tr.trip); } else tr = null;
       trips.forEach(function (t, i) { t.idx = i; t.pts = decode(t.legs[0].shape); });
-      function attachLanes(L) {
+      function attachLanes(L, only) {
         if (L) trips.forEach(function (t, i) {
-          var x = L[i];
+          if (!!t.truck !== !!only) return;
+          var x = L[only ? 0 : i];
           if (x && Math.abs(x.len - t.summary.length) < Math.max(0.3, t.summary.length * 0.01)) { t.lanes = x.lanes; t.pass = x.pass; }
         });
       }
       var classes = Promise.all(trips.map(function (t) { return classify(t, c); }));
       if (fast) {
         lanesP.then(function (L) { attachLanes(L); refreshLanes(); });
+        if (tr) tr.lanes.then(function (L) { attachLanes(L, true); refreshLanes(); });
         classes = Promise.race([classes, new Promise(function (res) { setTimeout(res, 2500); })]);
       }
-      return Promise.all([classes, fast ? null : lanesP]).then(function (r) {
-        attachLanes(r[1]);
+      return Promise.all([classes, fast ? null : lanesP, fast || !tr ? null : tr.lanes]).then(function (r) {
+        attachLanes(r[1]); attachLanes(r[2], true);
         var sel;
         // nesmyslné objezdy (Pelhřimov → Nymburk přes Prahu) nenabízet: jiná trasa smí být nejvýš o 12 % (a 3 min)
         // pomalejší a o 12 % (a 2 km) delší než nejlepší z nalezených (uživatel 18. 12. 2026)
