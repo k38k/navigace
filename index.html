@@ -358,8 +358,21 @@ details.bt-help { background: var(--panel); }
 #menu-body > details.box { background: var(--panel); box-shadow: var(--shadow); }
 #menu-body > details.box > summary { font-size: 19px; padding-top: 16px; padding-bottom: 16px; }
 #menu-body > details.box details.bt-help { background: var(--panel-2); }
+/* rámečky v hlavním okně (18. 12. 2026: „všechno zapalíčkovat do okýnek“) */
+.card { background: var(--panel); border: 1.5px solid var(--line); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.card > h2.ct { margin: 0 0 -2px; font: 800 13px/1.2 var(--font-display); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.card.go-card { border-color: var(--accent); border-width: 2px; }
+#out:empty, #out2:empty { display: none; }
+.card.na:not(:has(.msg, #hz-box > *, #tr-box > *)) { display: none; } /* prázdný rámeček neukazovat */
+.tgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 92px; padding: 10px 6px; border: 1.5px solid var(--line); border-radius: 16px;
+  background: var(--panel-2); color: var(--fg); font: inherit; text-align: center; text-decoration: none; cursor: pointer; }
+.tile .ti { font-size: 30px; line-height: 1; }
+.tile b { font: 800 16px/1.15 var(--font-display); }
+.tile small { font-size: 12px; color: var(--muted); line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile:active { transform: scale(.97); }
 .menubig {
-  width: 100%; display: flex; align-items: center; gap: 14px; margin-top: 10px; padding: 14px 16px; min-height: 68px; border: 0; border-radius: 16px;
+  width: 100%; display: flex; align-items: center; gap: 14px; margin-top: 0; padding: 14px 16px; min-height: 68px; border: 0; border-radius: 16px;
   background: var(--accent); color: #fff; text-align: left; cursor: pointer; box-shadow: var(--shadow);
 }
 .menubig .mi { font-size: 30px; line-height: 1; }
@@ -615,6 +628,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
       <button class="helpbtn" id="help-btn" title="Nápověda" aria-label="Nápověda">?</button>
     </div>
 
+    <section class="card" id="c-kam"><h2 class="ct">Kam jedeš</h2>
     <div class="stops" id="stops"></div>
     <p class="hint stops-hint" id="stops-hint" hidden>Pořadí změníš tažením za tři čárky vpravo. Trasa se hned přepočítá.</p>
     <div class="links">
@@ -622,8 +636,11 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
       <button class="link" id="new-route"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Smazat trasu</button>
       <button class="link" id="swap"><svg class="i" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>Prohodit</button>
     </div>
+    </section>
 
     <div class="collapsible">
+      <div id="out" class="result" aria-live="polite"></div>
+      <section class="card" id="c-jak"><h2 class="ct">Jak jet</h2>
       <div class="seg three" role="radiogroup" aria-label="Typ trasy">
         <label><input type="radio" name="pref" value="main" checked>Hlavní silnice</label>
         <label><input type="radio" name="pref" value="fast">Nejrychlejší</label>
@@ -650,10 +667,20 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
           <p class="hint">Placené tunely (třeba v Rakousku Tauern, Arlberg, Karawanky) se objedou, pokud jsou v mapě označené jako placené. Když jinudy cesta nevede, projede se jimi.</p>
         </div>
       </details>
+      </section>
+      <div id="out2" class="result"></div>
 
-      <div id="out" class="result" aria-live="polite"></div>
-
-      <button class="menubig" id="menu-open"><span class="mi">☰</span><span class="mt"><b>Menu</b><small>vozidlo, zvuk, vzhled a doprava, hlas</small></span><span class="ma">›</span></button>
+      <section class="card" id="c-menu"><h2 class="ct">Menu</h2>
+      <div class="tgrid">
+        <button class="tile" data-sec="veh-box"><span class="ti">🚐</span><b>Vozidlo</b><small id="tile-veh"></small></button>
+        <button class="tile" data-sec="sound-box"><span class="ti">🔊</span><b>Zvuk a jas</b></button>
+        <button class="tile" data-sec="voice-box"><span class="ti">🗣️</span><b>Hlas</b></button>
+        <button class="tile" data-sec="look-box"><span class="ti">🌗</span><b>Vzhled a doprava</b></button>
+        <button class="tile" id="tile-help"><span class="ti">❓</span><b>Nápověda</b></button>
+        <a class="tile" href="/video/navigace-navod.mp4" target="_blank" rel="noopener"><span class="ti">▶️</span><b>Video návod</b></a>
+      </div>
+      <button class="menubig" id="menu-open"><span class="mi">☰</span><span class="mt"><b>Celé menu</b><small>všechna nastavení na jednom místě</small></span><span class="ma">›</span></button>
+      </section>
     </div>
   </div>
 </div>
@@ -796,7 +823,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
           <div><label class="lbl" for="voice">Hlas</label><select class="inp" id="voice"></select></div>
           <div><label class="lbl" for="rate">Rychlost řeči</label><select class="inp" id="rate">
             <option value="1">Normální</option><option value="1.15">Rychlejší</option><option value="1.3">Rychlá</option></select></div>
-          <div class="chips"><label><input type="checkbox" id="hz-unknown" checked>Hlásit i podjezdy bez údaje o výšce</label></div>
+          <div class="chips"><label><input type="checkbox" id="hz-unknown">Hlásit i podjezdy bez údaje o výšce</label></div>
           <button class="btn small sec" id="voice-test">Vyzkoušet hlas</button>
           <p class="hint" id="voice-note"></p>
         </div>
@@ -845,11 +872,11 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
   </div></details>
   <details><summary>⛔ Mosty, podjezdy a varování</summary><div class="hc">
     <ul>
-      <li>Asi 300 m před mostem nebo úzkým místem se ukáže <b>značka s výškou / šířkou</b> a jestli projedeš.</li>
+      <li>Asi 300 m před mostem nebo úzkým místem, které je <b>na tvoje vozidlo těsné</b> (míň než o půl metru vyšší / o 30 cm širší), se ukáže <b>značka s výškou / šířkou</b>. Vysoké mosty (třeba 4,5 m a víc) se nehlásí vůbec.</li>
       <li>Kudy se vozidlo nevejde, tudy trasa <b>nevede</b> – navigace ji sama přepočítá jinudy.</li>
       <li>Když k takovému místu přesto jedeš: 800 m předem červené <b>„NEPODJEDEŠ!“</b>, těsně před ním <b>„STŮJ!“</b> přes celou obrazovku.</li>
       <li>Když jedeš do jednosměrky nebo po dálnici v protisměru, ukáže se velké varování <b>JEDEŠ V PROTISMĚRU</b>.</li>
-      <li>Výšky a šířky jsou z mapy OpenStreetMap. Kde chybí, ukáže se žlutý otazník – <b>vždy sleduj i dopravní značky</b>.</li>
+      <li>Výšky a šířky jsou z mapy OpenStreetMap a z evidence mostů a podjezdů ŘSD (silnice I.–III. třídy a dálnice). Mosty bez údaje se nehlásí (zapnout jde v Menu → Hlas) – <b>vždy sleduj i dopravní značky</b>.</li>
     </ul>
   </div></details>
   <details><summary>🚦 Kolony, uzavírky a objížďky</summary><div class="hc">
@@ -858,6 +885,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
       <li>Barvy na trase: <span class="tag" style="background:#eab308;color:#111">žlutá</span> pomalý provoz, <span class="tag" style="background:#f97316;color:#fff">oranžová</span> kolona, <span class="tag" style="background:#dc2626;color:#fff">červená</span> stojí, <span class="tag" style="background:#7f1d1d;color:#fff">tmavě červená</span> uzavřeno.</li>
       <li>Provoz se kontroluje každé 3 minuty. Asi 30 km před kolonou nebo uzavírkou navigace najde <b>objížďku jen kolem toho místa</b>: sjede z trasy co nejblíž, klidně i po menších silnicích, a hned za místem tě vrátí zpátky na trasu (na mapě „↩ zpět na trasu“; až tam dojedeš, řekne „Jsi zpátky na trase“).</li>
       <li>Nabídne až 3 možnosti: <b style="color:#9333ea">nejrychlejší</b>, <b style="color:#16a34a">nejkratší</b> a <b style="color:#ea580c">jinou cestu</b> (s návratem o kus dál). U každé vidíš jen, o kolik minut a km je to víc (+) nebo míň (−) než zůstat na trase.</li>
+      <li>U <b>kolony</b> nabídne jen objížďku, která je aspoň <b>o 5 minut rychlejší</b> než čekat v koloně (a nemá přes 15 km navíc). Jinak jen krátce napíše „Objížďka by nebyla rychlejší“ a jedeš dál. U <b>uzavírky</b> objížďku hledá vždy.</li>
       <li>Všechny objížďky dodržují výšku, šířku a váhu tvého vozidla.</li>
       <li>Objížďku vybereš ťuknutím na řádek v okně nebo na čáru v mapě. Pak dáš <b>„Jet: …“</b>, nebo <b>„Zůstat na trase“</b>. Sama trasu kvůli provozu nikdy nezmění.</li>
       <li>Když dáš <b>⚠ Silnice je zavřená</b>, navigace hned jede nejrychlejší objížďkou a ostatní ti ještě nabídne.</li>
@@ -1376,7 +1404,7 @@ function startApp() {
   }
   var routeT = null;
   function showSpinner() {
-    var out = $("out"); out.textContent = "";
+    var out = $("out"); out.textContent = ""; $("out2").textContent = "";
     var p = el("p", "hint"); p.innerHTML = '<span class="spinner"></span> '; p.appendChild(document.createTextNode("Počítám trasu…")); out.appendChild(p);
   }
   // naposledy zadané body si navigace pamatuje (když se zavře, cíl i zastávky zůstanou; „Nová trasa“ je smaže)
@@ -1773,7 +1801,7 @@ function startApp() {
   function num(id) { var v = parseFloat(String($(id).value).replace(",", ".")); return isFinite(v) && v > 0 ? v : undefined; }
   function updateVehSummary() {
     var p = findProfile(vehicles.current);
-    $("veh-sum").textContent = p.name;
+    $("veh-sum").textContent = p.name; $("tile-veh").textContent = p.car ? p.name : n(num("h") || "?") + " m · " + n(num("t") || "?") + " t";
     $("veh-chip-t").textContent = p.car ? p.name : p.name + " · " + n(num("h") || "?") + " m · " + n(num("t") || "?") + " t";
   }
   $("profile").addEventListener("change", function () { vehLocked = true; vehicles.current = this.value; save("navigace-vozidla", vehicles); applyProfile(); autoRoute(); });
@@ -1822,10 +1850,12 @@ function startApp() {
   // ---------- menu (vozidlo, zvuk, vzhled a doprava, hlas) ----------
   function openMenu(sec) {
     $("menu").hidden = false; $("menu").scrollTop = 0;
-    if (sec) { $(sec).open = true; setTimeout(function () { $(sec).scrollIntoView({ block: "start" }); }, 30); }
+    if (sec) { document.querySelectorAll("#menu-body > details.box").forEach(function (d) { d.open = d.id === sec; }); $(sec).open = true; setTimeout(function () { $(sec).scrollIntoView({ block: "start" }); }, 30); }
   }
   function closeMenu() { $("menu").hidden = true; vehLock(true); ttLock(true); }
   $("menu-open").addEventListener("click", function () { openMenu(); });
+  document.querySelectorAll(".tile[data-sec]").forEach(function (b) { b.addEventListener("click", function () { openMenu(b.dataset.sec); }); });
+  $("tile-help").addEventListener("click", function () { $("help-btn").click(); });
   $("menu-close").addEventListener("click", closeMenu);
   $("veh-chip").addEventListener("click", function () { openMenu("veh-box"); });
   // ---------- klid v panelu při psaní ----------
@@ -1910,8 +1940,8 @@ function startApp() {
     u.rate = voiceCfg.rate; u.pitch = 1.05; u.volume = voiceCfg.volume == null ? 1 : voiceCfg.volume;
     synth.speak(u);
   }
-  $("hz-unknown").checked = voiceCfg.hzUnknown !== false;
-  $("hz-unknown").addEventListener("change", function () { voiceCfg.hzUnknown = this.checked; save("navigace-hlas", voiceCfg); });
+  $("hz-unknown").checked = voiceCfg.hzUnk === true; // od 18. 12. 2026 výchozí vypnuto (hlásilo každý most na dálnici)
+  $("hz-unknown").addEventListener("change", function () { voiceCfg.hzUnk = this.checked; save("navigace-hlas", voiceCfg); });
   if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; }
   else { $("voice-note").textContent = "Tenhle prohlížeč neumí mluvit. Zkus Chrome, Edge nebo Safari."; }
   $("voice").addEventListener("change", function () { voiceCfg.name = this.value; save("navigace-hlas", voiceCfg); loadVoices(); });
@@ -2100,9 +2130,18 @@ function startApp() {
       }
       return Promise.all([classes, fast ? null : lanesP]).then(function (r) {
         attachLanes(r[1]);
-        var sel = 0;
-        trips.forEach(function (t, i) { if (score(t) < score(trips[sel])) sel = i; });
-        return { trips: trips, sel: sel };
+        var sel;
+        // nesmyslné objezdy (Pelhřimov → Nymburk přes Prahu) nenabízet: jiná trasa smí být nejvýš o 12 % (a 3 min)
+        // pomalejší a o 12 % (a 2 km) delší než nejlepší z nalezených (uživatel 18. 12. 2026)
+        // o víc než 12 % delší trasa projde, jen když ušetří aspoň 10 % času (přes Prahu +39 km a −2 min = nesmysl)
+        var minT = Math.min.apply(null, trips.map(function (t) { return t.summary.time; })), minL = Math.min.apply(null, trips.map(function (t) { return t.summary.length; }));
+        var isShort = function (t) { return t.summary.length <= minL * 1.12 + 2; };
+        var tShort = Math.min.apply(null, trips.filter(isShort).map(function (t) { return t.summary.time; }));
+        var keep = trips.filter(function (t) { return isShort(t) ? t.summary.time <= minT * 1.12 + 180 : t.summary.time <= tShort * 0.9; });
+        if (!keep.length) keep = trips;
+        sel = 0;
+        keep.forEach(function (t, i) { if (score(t) < score(keep[sel])) sel = i; });
+        return { trips: keep, sel: sel };
       });
     });
   }
@@ -2266,14 +2305,14 @@ function startApp() {
       if (e.code === 442 || e.code === 171) t = "Trasa nenalezena. Některý bod nejspíš leží tam, kam se autem nedá dojet (pěší zóna) nebo kam vozidlo kvůli výšce či šířce neprojede. Posuň bod na silnici, nebo zkontroluj rozměry.";
       else if (e.code === 154 || e.code === 155) t = "Trasa je na veřejný výpočetní server příliš dlouhá.";
       else t = "Výpočet trasy se nepovedl (" + (e.message || "chyba sítě") + "). Server s trasami je nejspíš chvíli přetížený nebo vypadl signál.";
-      $("out").textContent = ""; $("out").appendChild(el("p", "msg err", t));
+      $("out").textContent = ""; $("out2").textContent = ""; $("out").appendChild(el("p", "msg err", t));
       var again = el("button", "btn pri", "Zkusit znovu"); again.addEventListener("click", function () { autoRoute(); });
       $("out").appendChild(again);
       return false;
     });
   }
   function clearRoute() {
-    busy++; hzSeq++; state.legs = []; state.plan = null; $("out").textContent = "";
+    busy++; hzSeq++; state.legs = []; state.plan = null; $("out").textContent = ""; $("out2").textContent = "";
     mapReady.then(function () { ["alts", "route", "done", "hz", "tr"].forEach(function (s) { setSrc(s, { type: "FeatureCollection", features: [] }); }); });
   }
 
@@ -2319,7 +2358,7 @@ function startApp() {
   function hClass(it, vh) {
     if (it.h == null) return it.none ? "ok" : "unk";
     if (vh && it.h < vh + 0.05) return "low";
-    if (vh && it.h < vh + 0.4) return "tight";
+    if (vh && it.h < vh + 0.5) return "tight"; // těsné (do 0,5 m nad vozidlem); vyšší mosty se vůbec nehlásí
     return "ok";
   }
   function wClass(wd) {
@@ -2446,7 +2485,8 @@ function startApp() {
       var dq = items[q].along - along, x = items[q];
       if (dq < -15) continue; if (dq > Math.max(800, (v || 0) * 30)) break;
       if (dq > bigD && hzClass(x, vehHeight()) !== "low") continue;
-      if (x.kind === "weight" || x.h != null || x.wd != null || (hClass(x, vehHeight()) === "unk" && $("hz-unknown").checked)) { bi = x; bd = Math.max(0, dq); break; }
+      var cq = hzClass(x, vehHeight()); // velká značka jen u míst, kde je to na vozidlo těsné (mosty 4,5 m a víc ne – uživatel 18. 12. 2026)
+      if (x.kind === "weight" || cq === "low" || cq === "tight" || (cq === "unk" && $("hz-unknown").checked)) { bi = x; bd = Math.max(0, dq); break; }
     }
     if (bi) {
       var vd = hzVerdict(bi);
@@ -2605,7 +2645,7 @@ function startApp() {
   // při plánování jen to, co je pro vozidlo opravdu důležité (nevejde se / těsně / tonáž); celý seznam mostů uživatel nechce
   function hzImportant(x) { return x.kind === "weight" || hzClass(x, vehHeight()) === "low" || hzClass(x, vehHeight()) === "tight"; }
   function drawHazards() {
-    mapReady.then(function () { var hz = state.plan && state.plan.hz; setSrc("hz", hzFeatures(hz && !nav.active ? hz.filter(hzImportant) : hz, vehHeight())); });
+    mapReady.then(function () { var hz = state.plan && state.plan.hz; setSrc("hz", hzFeatures(hz ? hz.filter(hzImportant) : hz, vehHeight())); /* na mapě jen místa těsná pro vozidlo */ });
   }
   function renderHazards() {
     var box = $("hz-box"); if (!box) return;
@@ -2680,7 +2720,7 @@ function startApp() {
           areaCache[key].push({ pos: g, h: ph.h });
         });
         var all = []; Object.keys(areaCache).forEach(function (k2) { all = all.concat(areaCache[k2]); });
-        setSrc("mh", hzFeatures(all, vehHeight()));
+        var vh = vehHeight(); setSrc("mh", hzFeatures(all.filter(function (x) { return hClass(x, vh) !== "ok"; }), vh)); // jen těsné pro vozidlo
       }).catch(function () { tiles.forEach(function (t) { delete areaCache[t[0] + "/" + t[1]]; }); });
     }, 700);
   }
@@ -3234,14 +3274,26 @@ function startApp() {
     var closed = items.some(function (t) { return t.closed; });
     var token = {}, keep = refresh && detour && detour.r;
     if (keep) { detour.token = token; detour.busy = true; }
-    else { detour = { pending: true, items: items, plan: plan, ttl: ttl, token: token }; askDialog(ttl(), info, "Hledám objížďku…", null, "Zavřít", closed); }
+    // u kolony za jízdy okno ukázat, až když se najde objížďka, která se vyplatí (ať zbytečně neruší)
+    else { detour = { pending: true, items: items, plan: plan, ttl: ttl, token: token }; if (closed || !driving) askDialog(ttl(), info, "Hledám objížďku…", null, "Zavřít", closed); }
     var prevKind = keep && detour.vars ? detour.vars[detour.sel].kind : null;
     detourVariants(opts, items, span).then(function (vars) {
       if (!detour || detour.token !== token || state.plan !== plan) return;
+      var found = vars.length;
+      // kolona (silnice není zavřená): nabídnout jen objížďky, které jsou aspoň o 5 min rychlejší než čekání v koloně
+      // a nemají přes 15 km navíc – objížďka +20 km a +20 min je nesmysl (uživatel 18. 12. 2026)
+      if (!closed) vars = vars.filter(function (v) { return v.plan.time - (remTime + delay) <= -300 && v.plan.length * 1000 - remDist <= 15000; });
+      if (!vars.length && found && !closed) {
+        if (keep || driving) { detour = null; clearPreview(); $("tr-ask").hidden = true; if (driving && !refresh) toast("Objížďka by nebyla rychlejší – zůstaň na trase."); return; }
+        detour = null; clearPreview();
+        askDialog(ttl(), info, "Objížďka se nevyplatí: žádná není rychlejší aspoň o 5 minut. Zůstaň na trase.", null, "Rozumím", closed);
+        return;
+      }
       if (!vars.length && keep) { detour.busy = false; detour.at = nav.along; return; } // obnova se nepovedla → nechat původní nabídku
       var r = vars[0];
       if (!r) {
         detour = null; clearPreview();
+        if (driving && !closed) { $("tr-ask").hidden = true; return; } // kolona: bez objížďky nic neotravovat
         askDialog(ttl(), info, "Objížďka nevede: jiná cesta mimo omezení není. Zůstaň na trase.", null, "Rozumím", closed);
         if (driving && !refresh) say("Objížďka nevede. Pokračuj po trase.", true);
         return;
@@ -3318,7 +3370,7 @@ function startApp() {
     var again = !!askedAt(it);
     nav.trAsked[it.id] = now; nav.trAskList.push({ along: it.along, t: now, d: it.along - nav.along }); nav.trPending = it;
     var dist = Math.max(0, it.along - nav.along);
-    say((again ? "Pozor, stále platí: " : "Pozor, ") + (dist > 50 ? "za " + sayDist(dist) + " " : "na trase ") + (it.sev === "heavy" ? "stojící kolona" : it.sev === "light" ? "pomalý provoz" : TR_SAY[it.cat] || "dopravní omezení") + (it.blocked ? ", " + laneText(it) : "") + (it.delay >= 60 ? ", zdržení asi " + Math.round(it.delay / 60) + " minut" : "") + ". Hledám objížďku.", true);
+    say((again ? "Pozor, stále platí: " : "Pozor, ") + (dist > 50 ? "za " + sayDist(dist) + " " : "na trase ") + (it.sev === "heavy" ? "stojící kolona" : it.sev === "light" ? "pomalý provoz" : TR_SAY[it.cat] || "dopravní omezení") + (it.blocked ? ", " + laneText(it) : "") + (it.delay >= 60 ? ", zdržení asi " + Math.round(it.delay / 60) + " minut" : "") + (it.closed ? ". Hledám objížďku." : "."), true);
     offerDetour([it]);
   }
   $("tr-yes").addEventListener("click", acceptDetour);
@@ -3381,7 +3433,10 @@ function startApp() {
   }
   function render(fit) {
     var plan = state.plan; drawRoute(); if (fit) fitRoute();
-    var out = $("out"); out.textContent = "";
+    $("out").textContent = ""; $("out2").textContent = "";
+    // rámečky: Trasa (čas, start) do #out; Na trase, Další trasy a Pokyny do #out2 (mezi nimi je rámeček Jak jet)
+    function card(where, title, cls) { var c = el("section", "card" + (cls ? " " + cls : "")); if (title) c.appendChild(el("h2", "ct", title)); $(where).appendChild(c); return c; }
+    var out = card("out", "Trasa", "go-card");
     var sum = el("div", "summary");
     sum.appendChild(el("span", "big", fmtTime(plan.time)));
     sum.appendChild(el("span", "km", fmtKm(plan.length)));
@@ -3406,6 +3461,7 @@ function startApp() {
     var asb = el("button", "btn sec", "⛽ Karta AS24 na trase"); asb.style.cssText = "width:100%;border-left:6px solid #ff6a00";
     asb.addEventListener("click", function () { as24Open(); }); out.appendChild(asb);
 
+    out = card("out2", "Na trase", "na");
     var c = costing();
     if (!c.car) {
       var hb = el("div"); hb.id = "hz-box"; hb.style.cssText = "display:flex;flex-direction:column;gap:8px"; out.appendChild(hb);
@@ -3436,8 +3492,9 @@ function startApp() {
         all.addEventListener("click", function () { state.showAlts = true; render(false); fitRoute(); });
         vs.appendChild(all);
       }
-      out.appendChild(vs);
+      card("out2", "Další trasy").appendChild(vs);
     }
+    out = $("out2");
     var det = el("details", "box"), sm = el("summary", null, "Pokyny na trase"); sm.appendChild(el("span", "sum-r", String(plan.mans.length)));
     det.appendChild(sm);
     var inner = el("div", "inner"), ol = el("ol", "steps");
