@@ -99,3 +99,4 @@ TomTom Routing (traffic, cs-CZ, lanes) funguje s klíčem uživatele, ale neumí
   - `.collapsible` má `display: contents`, pořadí přes CSS `order`: hlavička (`#menu-open` = velké „☰ Menu“, vozidlo, ?) → `#out` karta Trasa → `#c-kam` body trasy → `#out2` → `#c-jak` sbalené „Možnosti trasy“ (`details.card`, `#jak-sum`).
   - Menu: úvodní `#menu-home` s 6 dlaždicemi; `openMenu(sec)` přidá `#menu.one` (jen ta sekce, bez summary) a `#menu-back` „‹ Zpět“. Dlaždice z hlavního okna (`#c-menu`) zrušené.
   - Testy: `NAVI=soubor.html node testy/x.js` spustí test na jiném souboru (zkušební verze).
+- V cíli (18. 12. 2026): při ostré jízdě (`!nav.sim`) po 10 s `stopNav()` → `clearAfterArrival()` (trasa smazaná, `body.empty`, toast „Jsi v cíli. Trasa je smazaná.“); nanečisto trasa zůstane. Test `testy/cil.js`. Kontrola vzhledu všech obrazovek a velikostí: `testy/vzhled.js` (mikrofon v poli je schválně, pole musí mít vpravo ≥ 44 px místa).

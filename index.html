@@ -369,7 +369,7 @@ details.bt-help { background: var(--panel); }
 body.empty #stops .stop:first-child, body.empty #c-kam .links, body.empty #c-jak, body.empty #c-kam > h2 { display: none !important; }
 #menu.one #menu-body > details.box > summary { display: none; }
 body.empty #c-kam { border: 0; padding: 0; background: none; }
-body.empty #stops .stop:last-child input { font-size: 19px; padding: 16px 14px; }
+body.empty #stops .stop:last-child input { font-size: 19px; padding: 16px 50px 16px 14px; } /* vpravo místo pro mikrofon */
 body.routed #c-kam > h2 { display: none; }
 details.card > summary.ct { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; font-size: 15px; letter-spacing: .02em; text-transform: none; color: var(--fg); margin: 0; }
 details.card > summary.ct::-webkit-details-marker { display: none; }
@@ -892,6 +892,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
       <li><b>Nahoře</b> je další pokyn: vzdálenost, šipka nebo kruhový objezd s číslem výjezdu a jízdní pruhy (zelené na dálnici, modré jinde). <b>Pruh v bílém rámečku</b> = v tomhle pruhu se drž. Na dálnici se 300 m předem ukáže i sloučení nebo přibývající pruh.</li>
       <li><b>Vlevo</b> je rychlost, kolik zbývá do cíle a čas příjezdu.</li>
       <li><b>Dole</b> tlačítka: <b>mapa</b> = celá zbývající trasa (zpět tlačítkem Vycentrovat), <b>⚠</b> = silnice je zavřená (hned najde objížďku), <b>reproduktor</b> = ztlumit hlas, <b>Ukončit</b>.</li>
+      <li>V <b>cíli</b> se navigace asi po 10 sekundách sama ukončí a trasa zmizí. Cíl najdeš příště v seznamu pod „Kam jedeš?“. (Při jízdě nanečisto trasa zůstane.)</li>
       <li><b>⛽ AS24</b> (oranžové kulaté tlačítko vpravo, při plánování „⛽ Karta AS24 na trase“) = stanice, kde vezmou <b>kartu AS24</b> (vlastní stanice AS 24 a partnerské benzinky – většinou ORLEN), do 2 km od trasy před tebou, seřazené podle vzdálenosti. U dálnice jen ty na tvé straně. Ťukni na stanici a na <b>Zajet tam</b> – přidá se jako zastávka a trasa se přepočítá. Seznam stanic se bere od AS24 a obnovuje se každý týden.</li>
       <li>Když sjedeš z trasy, navigace ji sama přepočítá.</li>
       <li>Ťukni na <b>„!“ v mapě</b> (kolona, oprava) nebo na značku mostu a ukáže se, co tam je a proč.</li>
@@ -1904,7 +1905,7 @@ function startApp() {
     $("menu").hidden = false; $("menu").scrollTop = 0;
     $("menu").classList.toggle("one", !!sec); $("menu-back").hidden = !sec;
     $("menu-t").textContent = sec ? $(sec).querySelector("summary").firstChild.textContent.trim() : "☰ Menu";
-    if (sec) { document.querySelectorAll("#menu-body > details.box").forEach(function (d) { d.open = d.id === sec; }); $(sec).open = true; setTimeout(function () { $(sec).scrollIntoView({ block: "start" }); }, 30); }
+    if (sec) { document.querySelectorAll("#menu-body > details.box").forEach(function (d) { d.open = d.id === sec; }); $(sec).open = true; /* ukazuje se jen tahle sekce → od začátku, ne pod lištu */ }
   }
   function closeMenu() { $("menu").hidden = true; vehLock(true); ttLock(true); }
   $("menu-open").addEventListener("click", function () { openMenu(); });
@@ -3659,6 +3660,7 @@ function startApp() {
     guidance(a);
   }
   function stopNav() {
+    var doneReal = nav.arrived && !nav.sim; clearTimeout(nav.endT);
     if (nav.timer) clearInterval(nav.timer);
     if (nav.predT) clearInterval(nav.predT);
     if (nav.gpsT) clearInterval(nav.gpsT);
@@ -3672,7 +3674,16 @@ function startApp() {
     if (puck) puck.remove();
     syncMarkers();
     map.easeTo({ pitch: 0, bearing: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 400 });
+    if (doneReal) { clearAfterArrival(); return; }
     if (state.plan) { render(false); setTimeout(fitRoute, 450); }
+  }
+  // po dojetí do cíle: trasa pryč, zůstane jen „Kam jedeš?“ (cíl je v nedávných cílech)
+  function clearAfterArrival() {
+    lowAvoid = [];
+    state.stops = [null, null]; state.legs = []; state.plan = null; state.showAlts = true; state.exclude = [];
+    clearTimeout(routeT); clearRoute(); renderStops(); saveStops();
+    useMyLocation(true);
+    toast("Jsi v cíli. Trasa je smazaná.");
   }
   $("stop-nav").addEventListener("click", stopNav);
   $("sim-speed").addEventListener("click", function () { nav.simX = nav.simX === 1 ? 3 : nav.simX === 3 ? 8 : 1; this.textContent = "×" + nav.simX; });
@@ -3840,6 +3851,8 @@ function startApp() {
     if (isEnd(m) && k === ms.length - 1 && dist < 25 && !nav.arrived) {
       nav.arrived = true; $("b-dist").textContent = "Cíl"; $("b-text").textContent = "Jste v cíli."; $("n-time").textContent = "V cíli"; $("b-sign").hidden = true; $("b-prog").firstChild.style.width = "100%";
       $("ns-km").textContent = "0 m"; $("ns-time").textContent = "0 min"; $("b-lanes").hidden = true;
+      // v cíli: po chvíli navigaci ukončit a trasu smazat, ať na mapě zbytečně nevisí (uživatel 18. 12. 2026; nanečisto zůstane)
+      if (!nav.sim) { clearTimeout(nav.endT); nav.endT = setTimeout(function () { if (nav.active && nav.arrived) stopNav(); }, 10000); }
     }
   }
   // předstih: dálnice / sjezdy 2 km, mimo město 1 km, ve městě 400 m (aby se dalo včas zařadit)
