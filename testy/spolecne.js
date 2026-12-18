@@ -2,7 +2,7 @@
 // Použití: const { start } = require("./spolecne"); start(async ({ p, check, OUT }) => { ... });
 const { chromium } = require("/home/k38k/server/video/node_modules/playwright-core");
 const R = "/home/k38k/.local/chromium/root";
-const APP = "file:///home/k38k/server/navigace/index.html", OUT = "/home/k38k/server/snimky/kontrola";
+const APP = "file:///home/k38k/server/navigace/" + (process.env.NAVI || "index.html"), OUT = "/home/k38k/server/snimky/kontrola";
 require("fs").mkdirSync(OUT, { recursive: true });
 exports.APP = APP;
 exports.start = async (fn, opt = {}) => {
