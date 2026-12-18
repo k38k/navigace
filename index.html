@@ -311,7 +311,8 @@ svg.rb text { font: 900 10px var(--font-display); fill: #1f4fa3; stroke: none; }
 }
 #n-time { font: 800 24px/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--go); }
 #n-sub { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-#navbar .sp { flex: 1; min-width: 0; }
+#navbar .sp { display: none; } /* příjezd a cíl jsou v bočním panelu vlevo; v liště se zalamovaly (18. 12. 2026) */
+#navbar { justify-content: space-between; padding-left: 10px; }
 .round { width: 60px; height: 60px; border-radius: 50%; border: 0; background: var(--panel-2); display: grid; place-items: center; flex: none; font-weight: 700; }
 .round.stopbtn { background: var(--stop); color: #fff; width: auto; border-radius: 30px; padding: 0 22px; font-family: var(--font-display); font-size: 18px; }
 .round svg.i { width: 26px; height: 26px; }
@@ -331,17 +332,17 @@ svg.rb text { font: 900 10px var(--font-display); fill: #1f4fa3; stroke: none; }
   border: 0; border-radius: 24px; padding: 14px 20px; min-height: 52px; background: var(--fg); color: var(--bg); font-weight: 700; font-size: 16px; box-shadow: var(--shadow); white-space: nowrap;
 }
 #speed {
-  width: 72px; height: 72px; margin: 0 auto; border-radius: 50%; background: var(--panel); box-shadow: var(--shadow);
+  width: 84px; height: 84px; margin: 0 auto; border-radius: 50%; background: var(--panel); box-shadow: var(--shadow);
   display: grid; place-items: center; text-align: center; line-height: 1;
 }
-#speed b { font: 800 26px var(--font-display); font-variant-numeric: tabular-nums; display: block; }
+#speed b { font: 800 32px var(--font-display); font-variant-numeric: tabular-nums; display: block; }
 /* povolená rychlost (značka) a překročení o víc než 5 km/h (kolečko zčervená) – 18. 12. 2026 */
 #speed { position: relative; transition: background .25s, color .25s; }
-#lim { position: absolute; top: -12px; right: -16px; width: 42px; height: 42px; border-radius: 50%; background: #fff; color: #111; border: 5px solid #d32f2f;
-  display: grid; place-items: center; font: 800 17px/1 var(--font-display); font-variant-numeric: tabular-nums; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+#lim { position: absolute; top: -12px; right: -22px; width: 50px; height: 50px; border-radius: 50%; background: #fff; color: #111; border: 6px solid #d32f2f;
+  display: grid; place-items: center; font: 800 20px/1 var(--font-display); font-variant-numeric: tabular-nums; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
 #speed.over { background: #d32f2f; color: #fff; }
 #speed.over small { color: #fff; }
-#speed small { font-size: 10px; color: var(--muted); }
+#speed small { font-size: 12px; color: var(--muted); }
 /* otevřené okno AS24 / objížďky: Vycentrovat by bylo pod ním, zavření okna mapu vycentruje samo */
 body:has(#as-panel:not([hidden])) #recenter, body:has(#tr-ask:not([hidden])) #recenter { display: none; }
 #recenter {
@@ -462,11 +463,12 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
 /* ---------- boční panel při jízdě ---------- */
 #navside {
   position: fixed; z-index: 20; left: max(12px, env(safe-area-inset-left, 0px)); top: 50%; transform: translateY(-38%);
-  display: flex; flex-direction: column; gap: 8px; width: 96px;
+  display: flex; flex-direction: column; gap: 8px; width: 120px;
 }
-.ns { background: var(--panel); border-radius: 16px; box-shadow: var(--shadow); padding: 8px 6px; text-align: center; line-height: 1.1; }
-.ns small { display: block; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-.ns b { display: block; font: 800 21px/1.15 var(--font-display); font-variant-numeric: tabular-nums; margin-top: 2px; }
+/* větší čísla vlevo (uživatel 18. 12. 2026: „trošičku zvětšit“) */
+.ns { background: var(--panel); border-radius: 16px; box-shadow: var(--shadow); padding: 9px 6px; text-align: center; line-height: 1.1; }
+.ns small { display: block; font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.ns b { display: block; font: 800 27px/1.15 var(--font-display); font-variant-numeric: tabular-nums; margin-top: 2px; white-space: nowrap; }
 .ns.km b { color: var(--accent); }
 .ns.tm b { color: var(--go); }
 /* jízdní pruhy */
@@ -609,9 +611,9 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
 @media (max-height: 560px) {
   /* telefon na šířku: okna AS24 a objížďky smí přes horní pruh, ale ne pod spodní lištu a ne mimo obrazovku (13. 12. 2026) */
   #as-panel, #tr-ask { max-height: calc(100vh - 112px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; }
-  #navside { top: auto; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: none; width: 84px; gap: 6px; }
-  .ns { padding: 5px 4px; } .ns b { font-size: 17px; }
-  #speed { width: 58px; height: 58px; } #speed b { font-size: 21px; }
+  #navside { top: auto; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: none; width: 100px; gap: 6px; }
+  .ns { padding: 5px 4px; } .ns small { font-size: 11px; } .ns b { font-size: 21px; }
+  #speed { width: 64px; height: 64px; } #speed b { font-size: 24px; }
 }
 
 
@@ -642,12 +644,13 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
   #b-text { font-size: 16px; }
   #b-lanes span { width: 50px; height: 50px; }
   #b-lanes svg { width: 38px; height: 38px; }
-  #navside { width: 84px; }
+  #navside { width: 106px; }
   #navbar .sp { display: none; } /* příjezd je v bočním panelu, tlačítka potřebují místo */
   #navbar { justify-content: space-between; padding-left: 10px; gap: 8px; }
   .round { width: 54px; height: 54px; }
   .round.stopbtn { padding: 0 16px; font-size: 17px; }
-  .ns b { font-size: 18px; }
+  .ns b { font-size: 23px; }
+  #navbar .round { flex-shrink: 1; min-width: 44px; }
 }
 </style>
 </head>
@@ -898,6 +901,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
     <ul>
       <li><b>Nahoře</b> je další pokyn: vzdálenost, šipka nebo kruhový objezd s číslem výjezdu a jízdní pruhy (zelené na dálnici, modré jinde). <b>Pruh v bílém rámečku</b> = v tomhle pruhu se drž. Na dálnici se 300 m předem ukáže i sloučení nebo přibývající pruh.</li>
       <li><b>Vlevo</b> je rychlost, kolik zbývá do cíle a čas příjezdu.</li>
+      <li>Tlačítkem <b>☰</b> dole se za jízdy dostaneš do Menu (nastavení) – navigace přitom jede dál.</li>
       <li><b>Dole</b> tlačítka: <b>mapa</b> = celá zbývající trasa (zpět tlačítkem Vycentrovat), <b>⚠</b> = silnice je zavřená (hned najde objížďku), <b>reproduktor</b> = ztlumit hlas, <b>Ukončit</b>.</li>
       <li>U kolečka s rychlostí je malá <b>značka s povolenou rychlostí</b> (z mapy OpenStreetMap; kde v mapě chybí, značka se neukáže). Když jedeš o víc než <b>5 km/h rychleji</b>, kolečko zčervená a jednou jemně cinkne. Vypnout jde v Menu → Hlas a hlášení.</li>
       <li>V <b>cíli</b> se navigace asi po 10 sekundách sama ukončí a trasa zmizí. Cíl najdeš příště v seznamu pod „Kam jedeš?“. (Při jízdě nanečisto trasa zůstane.)</li>
@@ -973,6 +977,7 @@ body.nav .maplibregl-ctrl-top-right { display: none; }
 <button id="recenter" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 3 4 21l8-4 8 4z"/></svg>Vycentrovat</button>
 <div id="navbar" hidden>
   <div class="sp"><div id="n-time">–</div><div id="n-sub"></div></div>
+  <button class="round" id="nav-menu" title="Menu – nastavení bez ukončení navigace" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <button class="round" id="sim-speed" hidden title="Rychlost jízdy nanečisto">×3</button>
   <button class="round" id="overview" title="Ukázat celou trasu" aria-label="Ukázat celou zbývající trasu"><svg class="i" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg></button>
   <button class="round warnbtn" id="block-btn" title="Silnice je zavřená – najít objížďku" aria-label="Silnice je zavřená, najít objížďku"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 9v5M12 17v.5"/></svg></button>
@@ -1309,7 +1314,13 @@ function startApp() {
   // pojistka: znovu načíst stránku a vrátit trasu (při jízdě i navigaci)
   function reloadKeep() {
     try {
-      sessionStorage.setItem("navigace-obnova", JSON.stringify({ stops: state.stops, sel: state.legs.length === 1 ? state.legs[0].sel : 0, nav: !!(nav.active && !nav.sim) }));
+      var ob = { stops: state.stops, sel: state.legs.length === 1 ? state.legs[0].sel : 0, nav: !!(nav.active && !nav.sim) };
+      // za jízdy: po obnovení počítat od místa, kde auto je, ke zbývajícím zastávkám (ne od původního startu)
+      if (ob.nav && state.plan && nav.curPos) {
+        var li = 0; while (li < state.plan.legEnds.length - 1 && state.plan.legEnds[li] < nav.lastIdx) li++;
+        ob.pos = nav.curPos; ob.rest = (state.legStops || []).slice(li + 1).filter(function (i) { return i >= 0 && state.stops[i]; });
+      }
+      sessionStorage.setItem("navigace-obnova", JSON.stringify(ob));
       sessionStorage.setItem("navigace-obnoveno", String(Date.now()));
     } catch (e) {}
     location.reload();
@@ -1499,6 +1510,12 @@ function startApp() {
     save("navigace-body", { at: Date.now(), stops: state.stops.map(function (x) { return x ? { lat: x.lat, lon: x.lon, label: x.label, auto: !!x.auto } : null; }) });
   }
   function autoRoute() {
+    // za jízdy (změna vozidla / možností v Menu): přepočítat od místa, kde auto je, ne od původního startu
+    if (nav.active && state.plan && nav.curPos) {
+      clearTimeout(routeT);
+      routeT = setTimeout(function () { if (nav.active && !nav.rerouting && nav.curPos) reroute(nav.curPos, "Nastavení změněno, přepočítávám trasu."); }, 700);
+      return;
+    }
     saveStops();
     state.exclude = [];
     clearTimeout(routeT);
@@ -1943,6 +1960,7 @@ function startApp() {
   }
   function closeMenu() { $("menu").hidden = true; vehLock(true); ttLock(true); }
   $("menu-open").addEventListener("click", function () { openMenu(); });
+  $("nav-menu").addEventListener("click", function () { openMenu(); }); /* za jízdy: navigace běží dál */
   $("menu-back").addEventListener("click", function () { openMenu(); });
   document.querySelectorAll(".tile[data-sec]").forEach(function (b) { b.addEventListener("click", function () { openMenu(b.dataset.sec); }); });
   $("tile-help").addEventListener("click", function () { $("help-btn").click(); });
@@ -2560,18 +2578,44 @@ function startApp() {
     return 0;
   }
   var chimeCtx = null;
-  function chime() {
+  // telefon pustí zvuk z webu až po ťuknutí: odemknout při každém dotyku (i po obnovení stránky / návratu z pozadí)
+  function audioUnlock() {
     try {
       chimeCtx = chimeCtx || new (window.AudioContext || window.webkitAudioContext)();
-      if (chimeCtx.state === "suspended") chimeCtx.resume();
-      var vol = (voiceCfg.volume == null ? 1 : voiceCfg.volume) * 0.35, t = chimeCtx.currentTime;
-      [[1046.5, 0], [784, 0.22]].forEach(function (n) { // jemné „ding-dong“
+      if (chimeCtx.state !== "running") chimeCtx.resume();
+    } catch (e) {}
+  }
+  ["pointerdown", "touchend", "keydown"].forEach(function (ev) { document.addEventListener(ev, audioUnlock, { capture: true, passive: true }); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && chimeCtx) { try { chimeCtx.resume(); } catch (e) {} } });
+  // po samočinném obnovení stránky telefon nepustí hlas ani cinknutí, dokud se neťukne na obrazovku → vyzvat
+  function soundAsk() {
+    if (voiceCfg.muted || $("snd-ask")) return;
+    var b = el("button", "btn pri", "🔊 Ťukni sem – zapnout hlas"); b.id = "snd-ask";
+    b.style.cssText = "position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(100px + env(safe-area-inset-bottom,0px));min-height:56px;font-size:18px;padding:0 22px;white-space:nowrap;box-shadow:var(--shadow)";
+    function off() { document.removeEventListener("pointerdown", off, true); if (b.parentNode) b.remove(); setTimeout(function () { say("Hlas zapnutý."); }, 150); }
+    document.addEventListener("pointerdown", off, true);
+    document.body.appendChild(b);
+  }
+  function chime() {
+    var done = false;
+    function play() {
+      if (done) return; done = true;
+      var vol = (voiceCfg.volume == null ? 1 : voiceCfg.volume) * 0.6, t = chimeCtx.currentTime;
+      [[1046.5, 0], [784, 0.22]].forEach(function (n) { /* „ding-dong“ */
         var o = chimeCtx.createOscillator(), g = chimeCtx.createGain();
         o.type = "sine"; o.frequency.value = n[0];
         g.gain.setValueAtTime(0.0001, t + n[1]); g.gain.exponentialRampToValueAtTime(vol, t + n[1] + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + n[1] + 0.6);
         o.connect(g); g.connect(chimeCtx.destination); o.start(t + n[1]); o.stop(t + n[1] + 0.65);
       });
-    } catch (e) {}
+    }
+    function fallback() { if (done) return; done = true; say("Pozor, rychlost."); } /* zvuk nejde pustit → aspoň hlasem */
+    try {
+      audioUnlock();
+      if (chimeCtx.state === "running") { play(); return; }
+      var r = chimeCtx.resume();
+      if (r && r.then) r.then(function () { if (chimeCtx.state === "running") play(); else fallback(); }, fallback);
+      setTimeout(fallback, 700);
+    } catch (e) { fallback(); }
   }
   // značka s povolenou rychlostí u kolečka; nad limit + 5 km/h kolečko zčervená a jednou cinkne
   // (znovu až po zpomalení pod limit a dalším překročení, nejdřív za 30 s)
@@ -4493,10 +4537,18 @@ function startApp() {
   try { obnova = JSON.parse(sessionStorage.getItem("navigace-obnova") || "null"); sessionStorage.removeItem("navigace-obnova"); } catch (e) {}
   if (obnova && obnova.stops && obnova.stops.filter(Boolean).length >= 2) {
     state.stops = obnova.stops; renderStops();
-    mapReady.then(function () { return findRoute(); }).then(function (ok) {
+    var fromNow = obnova.nav && obnova.pos && obnova.rest && obnova.rest.length;
+    // čerstvá poloha (v pozadí se poloha neaktualizuje), jinak poslední známá
+    var posP = !fromNow ? Promise.resolve(null) : new Promise(function (res) {
+      var t = setTimeout(function () { res(obnova.pos); }, 8000);
+      try { navigator.geolocation.getCurrentPosition(function (g) { clearTimeout(t); res([g.coords.latitude, g.coords.longitude]); }, function () { clearTimeout(t); res(obnova.pos); }, { enableHighAccuracy: true, maximumAge: 15000, timeout: 7500 }); } catch (e) { clearTimeout(t); res(obnova.pos); }
+    });
+    mapReady.then(function () { return posP; }).then(function (p) {
+      return p ? findRoute({ from: { lat: p[0], lon: p[1] }, restIdx: obnova.rest }) : findRoute();
+    }).then(function (ok) {
       if (!ok) return;
-      if (state.legs.length === 1 && state.legs[0].trips[obnova.sel]) { state.legs[0].sel = obnova.sel; buildPlan(); render(false); }
-      if (obnova.nav) startNav(false);
+      if (!fromNow && state.legs.length === 1 && state.legs[0].trips[obnova.sel]) { state.legs[0].sel = obnova.sel; buildPlan(); render(false); }
+      if (obnova.nav) { startNav(false); soundAsk(); }
       toast("Mapa obnovena.");
     });
   } else {
